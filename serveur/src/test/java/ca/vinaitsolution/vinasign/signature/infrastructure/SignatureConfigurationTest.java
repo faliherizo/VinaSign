@@ -18,11 +18,11 @@ class SignatureConfigurationTest {
     void un_magasin_pkcs12_est_refuse_en_production_et_accepte_ailleurs(@TempDir Path dossier) {
         String magasin = Certificats.magasin(dossier, "RSA", "essai".toCharArray()).toString();
         assertThrows(IllegalStateException.class,
-                () -> configuration.cleDeSignature(new CachetProprietes("production", "pkcs12", null, null, magasin, "essai", null)));
+                () -> configuration.cleDeSignature(new CachetProprietes("production", "pkcs12", null, null, magasin, "essai", null, null, null)));
         assertEquals(AlgorithmeSignature.RSA_SHA256,
-                configuration.cleDeSignature(new CachetProprietes("bac-a-sable", "pkcs12", null, null, magasin, "essai", null)).algorithme());
+                configuration.cleDeSignature(new CachetProprietes("bac-a-sable", "pkcs12", null, null, magasin, "essai", null, null, null)).algorithme());
         assertThrows(IllegalStateException.class,
-                () -> configuration.cleDeSignature(new CachetProprietes("poste", "pkcs12", null, null, magasin, null, null)), "mot de passe requis");
+                () -> configuration.cleDeSignature(new CachetProprietes("poste", "pkcs12", null, null, magasin, null, null, null, null)), "mot de passe requis");
     }
 
     @Test
@@ -39,7 +39,7 @@ class SignatureConfigurationTest {
         var cachet = new SignatureConfiguration(id -> {
             demandees.add(id);
             return client;
-        }).cleDeSignature(new CachetProprietes("production", "key-vault", "https://coffre.vault.azure.net/keys/cachet/1", pem, null, null, null));
+        }).cleDeSignature(new CachetProprietes("production", "key-vault", "https://coffre.vault.azure.net/keys/cachet/1", pem, null, null, null, null, null));
         assertEquals(AlgorithmeSignature.RSA_SHA256, cachet.algorithme());
         assertEquals(java.util.List.of("https://coffre.vault.azure.net/keys/cachet/1"), demandees);
         assertEquals(cert, cachet.chaine().get(0));
@@ -47,11 +47,11 @@ class SignatureConfigurationTest {
 
     @Test
     void sans_fournisseur_le_serveur_demarre_mais_ne_scelle_rien() {
-        var absente = configuration.cleDeSignature(new CachetProprietes("poste", null, null, null, null, null, null));
+        var absente = configuration.cleDeSignature(new CachetProprietes("poste", null, null, null, null, null, null, null, null));
         assertTrue(absente.chaine().isEmpty());
         assertThrows(IllegalStateException.class, () -> absente.signerEmpreinte(new byte[32]));
         assertThrows(IllegalStateException.class, absente::algorithme);
-        assertFalse(new CachetProprietes("poste", "pkcs12", null, null, "m", "secret", null).toString().contains("secret"));
+        assertFalse(new CachetProprietes("poste", "pkcs12", null, null, "m", "secret", null, null, null).toString().contains("secret"));
     }
 
     @Test
@@ -67,6 +67,52 @@ class SignatureConfigurationTest {
     @Test
     void le_fournisseur_key_vault_exige_un_identifiant_de_cle_valide() {
         assertThrows(IllegalArgumentException.class,
-                () -> configuration.cleDeSignature(new CachetProprietes("production", "key-vault", "pas-une-url", null, null, null, null)));
+                () -> configuration.cleDeSignature(new CachetProprietes("production", "key-vault", "pas-une-url", null, null, null, null, null, null)));
+    }
+
+    @Test
+    void le_fournisseur_pkcs11_ouvre_la_cle_du_module_y_compris_en_production() throws Exception {
+        var jeton = new ca.vinaitsolution.vinasign.signature.cle.JetonSoftHsm("EC", false);
+        String pem = "-----BEGIN CERTIFICATE-----\n" + Base64.getMimeEncoder().encodeToString(jeton.certificat.getEncoded())
+                + "\n-----END CERTIFICATE-----\n";
+        var cle = configuration.cleDeSignature(new CachetProprietes("production", "pkcs11", null, pem, null,
+                ca.vinaitsolution.vinasign.signature.cle.JetonSoftHsm.PIN, null, jeton.configuration.toString(), jeton.etiquette));
+        assertEquals(AlgorithmeSignature.ECDSA_SHA256, cle.algorithme());
+        assertTrue(cle.toString().startsWith("ClePkcs11["));
+    }
+
+    /** VS-171 : sans les services de confiance, le registre des fournisseurs seul ; avec eux, le cachet propre d'abord. */
+    @Test
+    void les_cachets_propres_ne_s_ajoutent_au_registre_qu_avec_les_services_de_confiance() {
+        var organisation = new ca.vinaitsolution.vinasign.commun.domain.IdentifiantOrganisation(java.util.UUID.randomUUID());
+        var plateforme = org.mockito.Mockito.mock(ca.vinaitsolution.vinasign.signature.application.port.Cachet.class);
+        var registre = new CachetsParFournisseur(java.util.Map.of("vina", plateforme), o -> "vina");
+        var adaptateurs = new SignatureConfiguration.AdaptateursProprietes("vina", java.util.Map.of());
+        var proprietes = new CachetProprietes("poste", null, null, null, null, null, null, null, null);
+        var horloge = java.time.Clock.systemUTC();
+        org.springframework.beans.factory.support.StaticListableBeanFactory sans = new org.springframework.beans.factory.support.StaticListableBeanFactory();
+
+        assertSame(registre, configuration.cachetsDesOrganisations(registre, sans.getBeanProvider(
+                ca.vinaitsolution.vinasign.commun.application.port.CachetsEmis.class), o -> "vina", adaptateurs, proprietes, horloge));
+
+        var certificat = Certificats.pour(Certificats.paire("EC").getPublic());
+        ca.vinaitsolution.vinasign.commun.application.port.CachetsEmis.CachetEmis sien = new ca.vinaitsolution.vinasign.commun.application.port.CachetsEmis.CachetEmis() {
+            @Override
+            public byte[] signerEmpreinte(byte[] sha256) {
+                return new byte[0];
+            }
+
+            @Override
+            public java.util.List<java.security.cert.X509Certificate> chaine() {
+                return java.util.List.of(certificat);
+            }
+        };
+        org.springframework.beans.factory.support.StaticListableBeanFactory avec = new org.springframework.beans.factory.support.StaticListableBeanFactory();
+        avec.addBean("cachetsEmis", (ca.vinaitsolution.vinasign.commun.application.port.CachetsEmis) o -> java.util.Optional.of(sien));
+        var cachets = configuration.cachetsDesOrganisations(registre, avec.getBeanProvider(ca.vinaitsolution.vinasign.commun.application.port.CachetsEmis.class),
+                o -> "vina", adaptateurs, proprietes, horloge);
+
+        assertInstanceOf(CachetsPropresDesOrganisations.class, cachets);
+        assertEquals(certificat.getSubjectX500Principal().getName(), cachets.de(organisation).titulaire(), "cachet PAdES sur la clé de l'organisation");
     }
 }

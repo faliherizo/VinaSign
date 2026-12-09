@@ -1,0 +1,112 @@
+{
+  "title": "VinaSign — statut des certificats (CRL et OCSP)",
+  "uid": "vinasign-confiance-statut",
+  "schemaVersion": 39,
+  "tags": [
+    "vinasign",
+    "confiance",
+    "VS-182"
+  ],
+  "time": {
+    "from": "now-24h",
+    "to": "now"
+  },
+  "templating": {
+    "list": [
+      {
+        "name": "site",
+        "type": "query",
+        "query": "label_values(vinasign_statut_sonde_sain, site)",
+        "includeAll": true,
+        "multi": true
+      }
+    ]
+  },
+  "panels": [
+    {
+      "type": "stat",
+      "title": "Sondes saines",
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 24,
+        "h": 6
+      },
+      "targets": [
+        {
+          "expr": "vinasign_statut_sonde_sain{site=~\"$site\"}",
+          "legendFormat": "{{site}} · {{autorite}} · {{service}}"
+        }
+      ],
+      "options": {
+        "colorMode": "background",
+        "textMode": "value_and_name"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "0": {
+                  "text": "alerte"
+                },
+                "1": {
+                  "text": "sain"
+                }
+              }
+            }
+          ],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#B3261E",
+                "value": null
+              },
+              {
+                "color": "#1B5E20",
+                "value": 1
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "type": "state-timeline",
+      "title": "Historique des sondes",
+      "gridPos": {
+        "x": 0,
+        "y": 6,
+        "w": 24,
+        "h": 10
+      },
+      "targets": [
+        {
+          "expr": "vinasign_statut_sonde_sain{site=~\"$site\"}",
+          "legendFormat": "{{site}} · {{autorite}} · {{service}}"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "0": {
+                  "text": "alerte",
+                  "color": "#B3261E"
+                },
+                "1": {
+                  "text": "sain",
+                  "color": "#1B5E20"
+                }
+              }
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

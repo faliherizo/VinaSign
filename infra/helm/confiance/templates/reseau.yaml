@@ -1,0 +1,63 @@
+{{- $nom := include "confiance.nom" . -}}
+# Refus par défaut : le connecteur interne n'est joignable que depuis l'espace de noms de la plateforme ; le connecteur
+# public, de partout (outils de signature, vérificateurs).
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: {{ $nom }}
+  namespace: {{ .Release.Namespace }}
+spec:
+  podSelector:
+    matchLabels: { app.kubernetes.io/name: {{ $nom }} }
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels: { kubernetes.io/metadata.name: {{ .Values.plateforme.espaceDeNoms }} }
+      ports:
+        - { port: interne }
+    - ports:
+        - { port: public }
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: {{ $nom }}
+  namespace: {{ .Release.Namespace }}
+  {{- with .Values.entree.annotations }}
+  annotations:
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
+spec:
+  ingressClassName: {{ required "entree.classe est requise" .Values.entree.classe }}
+  rules:
+    - host: {{ required "entree.hote est requis" .Values.entree.hote }}
+      http:
+        paths:
+          - { path: /, pathType: Prefix, backend: { service: { name: {{ $nom }}-public, port: { name: public } } } }
+---
+apiVersion: secrets-store.csi.x-k8s.io/v1
+kind: SecretProviderClass
+metadata:
+  name: {{ $nom }}
+  namespace: {{ .Release.Namespace }}
+spec:
+  provider: azure
+  parameters:
+    clientID: {{ .Values.coffre.identiteClientId | quote }}
+    keyvaultName: {{ required "coffre.nom est requis" .Values.coffre.nom | quote }}
+    tenantId: {{ required "coffre.locataire est requis" .Values.coffre.locataire | quote }}
+    objects: |
+      array:
+      {{- range $variable, $secret := .Values.coffre.secrets }}
+        - |
+          objectName: {{ $secret }}
+          objectType: secret
+      {{- end }}
+  secretObjects:
+    - secretName: {{ $nom }}
+      type: Opaque
+      data:
+      {{- range $variable, $secret := .Values.coffre.secrets }}
+        - { objectName: {{ $secret }}, key: {{ $variable }} }
+      {{- end }}

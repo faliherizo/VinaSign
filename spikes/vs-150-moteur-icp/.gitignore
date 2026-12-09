@@ -1,0 +1,4 @@
+# Construction et résultats d’exécution : régénérés par lancer.sh. resultats/ contient une clé privée d’essai
+# (cachet-cle.pem), que gitleaks refuserait à juste titre.
+target/
+resultats/

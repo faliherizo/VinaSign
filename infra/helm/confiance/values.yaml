@@ -1,0 +1,59 @@
+# Services de confiance (VS-ADR-010). Une version (release) par site : values-site-a.yaml, values-site-b.yaml. Chaque site
+# est autonome (base, HSM, horloge) et sert de repli à l'autre ; le basculement se fait au DNS public (Terraform), jamais
+# dans l'application. Tout ce qui dépend de l'environnement est requis (fonction required).
+image:
+  registre: ""
+  etiquette: ""
+  politique: IfNotPresent
+
+site: ""
+
+repliques: 2
+# Mise à l'échelle sur l'UC : la porte de performance (perf/horodatage.sh) vise 50 requêtes/s par site, P95 ≤ 300 ms.
+echelle:
+  minimum: 2
+  maximum: 6
+  cibleUc: 60
+
+ports:
+  interne: 8443
+  public: 8080
+
+# Variables non secrètes : politiques, durées, adresse publique, clients mTLS autorisés, fichiers de configuration des
+# modules PKCS#11 (partitions du HSM du site, VS-153).
+environnement: {}
+
+ressources:
+  requests: { cpu: "500m", memory: "768Mi" }
+  limits: { cpu: "2", memory: "1536Mi" }
+
+# Client du HSM réseau du site (VS-153) : configuration SunPKCS11 et bibliothèque du fabricant, montées en lecture seule
+# depuis un ConfigMap et un volume fournis par l'exploitation.
+hsm:
+  configMap: ""
+  volumeBibliotheque: ""
+
+# chronyd tourne sur l'hôte (infra/chrony/chrony.conf) ; le service le lit par son socket, en lecture seule.
+chrony:
+  socketHote: /run/chrony
+
+# Espace de noms de la plateforme, seul admis sur le connecteur interne (en plus du mTLS).
+plateforme:
+  espaceDeNoms: vinasign
+
+coffre:
+  nom: ""
+  locataire: ""
+  identiteClientId: ""
+  secrets:
+    VINASIGN_CONFIANCE_BD_URL: confiance-bd-url
+    VINASIGN_CONFIANCE_BD_UTILISATEUR: confiance-bd-utilisateur
+    VINASIGN_CONFIANCE_BD_MOT_DE_PASSE: confiance-bd-mdp
+    VINASIGN_CONFIANCE_TSA_PIN: confiance-tsa-pin
+    VINASIGN_CONFIANCE_AC_PIN: confiance-ac-pin
+    VINASIGN_CONFIANCE_OCSP_PIN: confiance-ocsp-pin
+
+entree:
+  classe: ""
+  hote: ""
+  annotations: {}

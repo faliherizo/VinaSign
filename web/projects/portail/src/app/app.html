@@ -29,7 +29,12 @@
     }
     @if (session.aLeRole(roles.administrateur)) {
       <a routerLink="/facturation" routerLinkActive="actif" ariaCurrentWhenActive="page">{{ i18n.t('nav.facturation') }}</a>
+      <a routerLink="/fournisseurs" routerLinkActive="actif" ariaCurrentWhenActive="page">{{ i18n.t('nav.fournisseurs') }}</a>
     }
+    @if (session.aLeRole(roles.operateur)) {
+      <a routerLink="/cachets" routerLinkActive="actif" ariaCurrentWhenActive="page">{{ i18n.t('nav.cachets') }}</a>
+    }
+    <a routerLink="/verifier" routerLinkActive="actif" ariaCurrentWhenActive="page">{{ i18n.t('nav.verifier') }}</a>
     <a routerLink="/etat" routerLinkActive="actif" ariaCurrentWhenActive="page">{{ i18n.t('nav.etat') }}</a>
     @if (!session.utilisateur()) {
       <a routerLink="/inscription" routerLinkActive="actif" ariaCurrentWhenActive="page">{{ i18n.t('nav.inscription') }}</a>

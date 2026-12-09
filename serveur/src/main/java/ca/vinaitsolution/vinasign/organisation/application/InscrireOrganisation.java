@@ -3,6 +3,7 @@ package ca.vinaitsolution.vinasign.organisation.application;
 import ca.vinaitsolution.vinasign.commun.application.port.ExecutionOrganisation;
 import ca.vinaitsolution.vinasign.commun.application.port.GenerateurIdentifiant;
 import ca.vinaitsolution.vinasign.commun.application.port.PublicationEvenements;
+import ca.vinaitsolution.vinasign.commun.domain.Acteur;
 import ca.vinaitsolution.vinasign.commun.domain.Condensats;
 import ca.vinaitsolution.vinasign.commun.domain.EvenementMetier;
 import ca.vinaitsolution.vinasign.commun.domain.IdentifiantOrganisation;
@@ -17,9 +18,11 @@ import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.Base64;
+import java.util.HashMap;
 import java.util.HexFormat;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.UUID;
 import java.util.function.Supplier;
 
@@ -103,8 +106,9 @@ public class InscrireOrganisation {
         return ports.inscriptions().aValider().stream().map(VueInscription::de).toList();
     }
 
-    public VueInscription valider(UUID id) {
-        return avancer(trouver(id).valider(outils.horloge().instant()));
+    /** @param validateur administrateur de la plateforme qui a vérifié l'organisation : demandeur de son cachet (VS-171) */
+    public VueInscription valider(UUID id, Acteur validateur) {
+        return avancer(trouver(id).valider(outils.horloge().instant()), Optional.of(validateur));
     }
 
     public VueInscription refuser(UUID id, String motif) {
@@ -112,12 +116,18 @@ public class InscrireOrganisation {
     }
 
     private VueInscription avancer(Inscription suivante) {
+        return avancer(suivante, Optional.empty());
+    }
+
+    private VueInscription avancer(Inscription suivante, Optional<Acteur> validateur) {
         auNomDe(suivante, () -> {
             ports.inscriptions().remplacer(suivante);
             if (suivante.estAcceptee()) {
                 IdentifiantOrganisation org = new IdentifiantOrganisation(suivante.id());
                 organisations.inscrire(org, suivante.nomOrganisation());
-                ports.publication().publier(new EvenementMetier(INSCRITE, org, Map.of("courriel", suivante.courriel())));
+                Map<String, String> attributs = new HashMap<>(Map.of("courriel", suivante.courriel(), "organisation", suivante.nomOrganisation()));
+                validateur.ifPresent(v -> attributs.put("validateur", v.reference()));
+                ports.publication().publier(new EvenementMetier(INSCRITE, org, attributs));
             }
             return null;
         });

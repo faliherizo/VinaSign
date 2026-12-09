@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 390 1372" width="390" height="1372" role="img" aria-labelledby="titre desc">
+<title id="titre">Fournisseur de confiance de l&#x27;organisation — choix du fournisseur (390 px)</title>
+<desc id="desc">Administrateur de l&#x27;organisation : choix du fournisseur de confiance et de la juridiction, listes tirées des référentiels ; effet expliqué avant l&#x27;enregistrement.</desc>
+<rect x="0" y="0" width="390" height="1372" fill="#f4f6f9"/>
+<rect x="0" y="0" width="390" height="112" rx="0" fill="#ffffff"/>
+<rect x="16" y="16" width="32" height="32" rx="8" fill="#0b57a4"/><path d="M24 33.5l5 5L40 26" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="60" y="39" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="20" fill="#172231" text-anchor="start" font-weight="700">VinaSign</text>
+<rect x="16" y="64" width="126" height="44" rx="6" fill="#ffffff" stroke="#6c7889" stroke-width="1"/>
+<text x="79" y="92" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="16" fill="#0b57a4" text-anchor="middle" font-weight="700">Français ▾</text>
+<rect x="154" y="64" width="161" height="44" rx="6" fill="#ffffff" stroke="#6c7889" stroke-width="1"/>
+<text x="234" y="92" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="16" fill="#0b57a4" text-anchor="middle" font-weight="700">Se déconnecter</text>
+<rect x="0" y="112" width="390" height="92" rx="0" fill="#ffffff"/>
+<line x1="0" y1="112" x2="390" y2="112" stroke="#d5dce5" stroke-width="1"/>
+<text x="16" y="141" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="16" fill="#0a4f96" text-anchor="start" text-decoration="underline">Accueil</text>
+<text x="103" y="141" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="16" fill="#0a4f96" text-anchor="start" text-decoration="underline">Enveloppes</text>
+<text x="216" y="141" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="16" fill="#0a4f96" text-anchor="start" text-decoration="underline">Facturation</text>
+<text x="16" y="185" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="16" fill="#0b57a4" text-anchor="start" font-weight="700" text-decoration="underline">Confiance</text>
+<rect x="16" y="196" width="77" height="4" rx="0" fill="#0b57a4"/>
+<text x="121" y="185" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="16" fill="#0a4f96" text-anchor="start" text-decoration="underline">État du service</text>
+<line x1="0" y1="204" x2="390" y2="204" stroke="#d5dce5" stroke-width="1"/>
+<text x="16" y="250" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="26" fill="#172231" text-anchor="start" font-weight="700">Confiance</text>
+<text x="16" y="276" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="16" fill="#4a5768" text-anchor="start">Qui signe le cachet de votre organisation</text>
+<text x="16" y="300" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="16" fill="#4a5768" text-anchor="start">et horodate vos documents.</text>
+<rect x="16" y="354" width="358" height="253" rx="8" fill="#ffffff" stroke="#d5dce5" stroke-width="1"/>
+<rect x="28" y="344" width="231" height="20" rx="0" fill="#f4f6f9"/>
+<text x="36" y="360" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="16" fill="#172231" text-anchor="start" font-weight="700">Fournisseur de confiance</text>
+<circle cx="44" cy="392.5" r="11" fill="#ffffff" stroke="#0b57a4" stroke-width="2"/>
+<circle cx="44" cy="392.5" r="6" fill="#0b57a4"/>
+<text x="72" y="394" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="16" fill="#172231" text-anchor="start" font-weight="700">VinaSign Trust (par défaut)</text>
+<text x="72" y="418" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="15" fill="#4a5768" text-anchor="start">Cachet émis par l&#x27;AC Vina,</text>
+<text x="72" y="440" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="15" fill="#4a5768" text-anchor="start">horodatage VinaSign Time. Aucun</text>
+<text x="72" y="462" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="15" fill="#4a5768" text-anchor="start">tiers sur le chemin de signature.</text>
+<circle cx="44" cy="500.0" r="11" fill="#ffffff" stroke="#6c7889" stroke-width="2"/>
+<text x="72" y="502" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="16" fill="#172231" text-anchor="start" font-weight="700">Autorité tierce configurée</text>
+<text x="72" y="525" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="15" fill="#4a5768" text-anchor="start">Pour une exigence contractuelle de</text>
+<text x="72" y="548" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="15" fill="#4a5768" text-anchor="start">votre organisation. Disponible sur</text>
+<text x="72" y="570" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="15" fill="#4a5768" text-anchor="start">demande.</text>
+<text x="16" y="644" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="16" fill="#172231" text-anchor="start" font-weight="700">Juridiction</text>
+<rect x="16" y="662" width="358" height="44" rx="6" fill="#ffffff" stroke="#6c7889" stroke-width="1"/>
+<text x="28" y="690" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="16" fill="#172231" text-anchor="start">Québec (Canada)</text>
+<text x="350" y="690" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="16" fill="#172231" text-anchor="start">▾</text>
+<text x="16" y="720" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="15" fill="#4a5768" text-anchor="start">Détermine les politiques et la terminologie</text>
+<text x="16" y="743" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="15" fill="#4a5768" text-anchor="start">appliquées.</text>
+<rect x="16" y="778" width="135" height="44" rx="6" fill="#0b57a4" stroke="#0b57a4" stroke-width="1"/>
+<text x="83" y="806" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="16" fill="#ffffff" text-anchor="middle" font-weight="700">Enregistrer</text>
+<rect x="163" y="778" width="99" height="44" rx="6" fill="#ffffff" stroke="#6c7889" stroke-width="1"/>
+<text x="212" y="806" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="16" fill="#0b57a4" text-anchor="middle" font-weight="700">Annuler</text>
+<rect x="16" y="846" width="358" height="212" rx="8" fill="#ffffff" stroke="#d5dce5" stroke-width="1"/>
+<text x="32" y="876" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="18" fill="#172231" text-anchor="start" font-weight="700">Votre cachet actuel</text>
+<text x="32" y="907" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="14" fill="#4a5768" text-anchor="start">Émis par</text>
+<text x="32" y="926" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="15" fill="#172231" text-anchor="start">AC Signatures (VinaSign)</text>
+<text x="32" y="960" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="14" fill="#4a5768" text-anchor="start">Valide jusqu&#x27;au</text>
+<text x="32" y="978" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="15" fill="#172231" text-anchor="start">2030-03-02</text>
+<text x="32" y="1012" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="14" fill="#4a5768" text-anchor="start">Renouvellement</text>
+<text x="32" y="1031" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="15" fill="#172231" text-anchor="start">Automatique, 60 jours avant l&#x27;échéance</text>
+<rect x="16" y="1082" width="358" height="172" rx="4" fill="#e8f1fb"/>
+<rect x="16" y="1082" width="6" height="172" rx="0" fill="#0b57a4"/>
+<text x="38" y="1110" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="16" fill="#172231" text-anchor="start" font-weight="700">i Ce que voient vos destinataires</text>
+<text x="38" y="1138" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="15" fill="#172231" text-anchor="start">Adobe Reader reconnaît la racine VinaSign</text>
+<text x="38" y="1160" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="15" fill="#172231" text-anchor="start">après son inscription à sa liste de</text>
+<text x="38" y="1182" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="15" fill="#172231" text-anchor="start">confiance. D&#x27;ici là, vos destinataires</text>
+<text x="38" y="1205" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="15" fill="#172231" text-anchor="start">vérifient sur VinaSign Verify, ou</text>
+<text x="38" y="1228" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="15" fill="#172231" text-anchor="start">installent la racine.</text>
+<line x1="0" y1="1295" x2="390" y2="1295" stroke="#d5dce5" stroke-width="1"/>
+<text x="16" y="1322" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="15" fill="#4a5768" text-anchor="start">Besoin d&#x27;aide ? Écrivez à l&#x27;administrateur de</text>
+<text x="16" y="1344" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="15" fill="#4a5768" text-anchor="start">votre organisation. État du service.</text>
+</svg>

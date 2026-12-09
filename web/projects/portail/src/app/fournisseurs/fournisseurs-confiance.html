@@ -1,0 +1,29 @@
+<h1>{{ i18n.t('fournisseurs.titre') }}</h1>
+<p class="aide">{{ i18n.t('fournisseurs.aide') }}</p>
+@if (erreur()) {
+  <p class="bandeau erreur" role="alert">{{ i18n.t(erreur()) }}</p>
+}
+@if (confirmation()) {
+  <p class="bandeau succes" role="status">{{ i18n.t(confirmation()) }}</p>
+}
+@if (donnees(); as d) {
+  @for (c of d.choix; track c.juridiction) {
+    <section class="vs-carte" [attr.aria-labelledby]="'juridiction-' + c.juridiction">
+      <h2 [id]="'juridiction-' + c.juridiction">{{ libelle(d.juridictions, c.juridiction) }}</h2>
+      <p class="effectif">
+        {{ i18n.t('fournisseurs.effectif') }} <strong>{{ libelle(d.fournisseurs, c.fournisseur) }}</strong>
+        @if (!c.choisi) { <span class="defaut">({{ i18n.t('fournisseurs.parDefaut') }})</span> }
+      </p>
+      <form class="choix" (submit)="$event.preventDefault(); enregistrer(c)">
+        <label [for]="'fournisseur-' + c.juridiction">{{ i18n.t('fournisseurs.choisir') }}</label>
+        <select [id]="'fournisseur-' + c.juridiction" [value]="selection()[c.juridiction]" (change)="choisir(c.juridiction, $any($event.target).value)">
+          @for (f of proposes(d, c.juridiction); track f.code) {
+            <option [value]="f.code" [selected]="f.code === selection()[c.juridiction]">{{ f.libelle }}</option>
+          }
+        </select>
+        <button type="submit" class="principal" [disabled]="envoi() || selection()[c.juridiction] === c.fournisseur"
+                [attr.aria-describedby]="'juridiction-' + c.juridiction">{{ i18n.t('fournisseurs.enregistrer') }}</button>
+      </form>
+    </section>
+  }
+}

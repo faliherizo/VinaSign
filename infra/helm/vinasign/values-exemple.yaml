@@ -8,10 +8,19 @@ serveur:
     VINASIGN_DB_UTILISATEUR: vinasign_admin
     VINASIGN_DB_ROLE_APPLICATIF: vinasign_application
     VINASIGN_ORIGINES_AUTORISEES: https://portail.exemple.test,https://signer.exemple.test
+    # VS-163 : VinaSign Time sur les deux sites de Vina, chacun repli de l'autre ; aucune autorité tierce.
+    VINASIGN_HORODATAGE_URL: https://confiance-a.exemple.test/tsa,https://confiance-b.exemple.test/tsa
+    # VS-193 : archivage immuable auto-hébergé (MinIO, verrou d'objet en conformité), répliqué entre les deux sites.
+    VINASIGN_STOCKAGE_ADAPTATEUR: s3-verrouille
+    VINASIGN_STOCKAGE_S3_POINT: https://archive-a.exemple.test
+    VINASIGN_STOCKAGE_S3_COMPARTIMENT: documents
 coffre:
   nom: coffre-exemple
   locataire: 00000000-0000-0000-0000-000000000000
   identiteClientId: 00000000-0000-0000-0000-000000000000
+  secrets:
+    VINASIGN_STOCKAGE_S3_IDENTIFIANT: vinasign-archive-identifiant
+    VINASIGN_STOCKAGE_S3_SECRET: vinasign-archive-secret
 entree:
   classe: webapprouting.kubernetes.azure.com
   hotes:

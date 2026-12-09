@@ -11,7 +11,7 @@
 
 | Jalon | Date | Critère de passage |
 |---|---|---|
-| **J0 — Décisions** | 18 déc. 2026 | ADR VS-001 à 007 acceptés ; autorité partenaire et prestataire SMS présélectionnés ; équipe nommée ; dépôt `vinasign` créé |
+| **J0 — Décisions** | 18 déc. 2026 | ADR VS-001 à 007 et VS-ADR-010 acceptés ; HSM commandés ; auditeur WebTrust présélectionné ; prestataire SMS présélectionné ; équipe nommée ; dépôt `vinasign` créé |
 | **J1 — Moteur extrait** | 12 mars 2027 | En intégration, une application de test signe par l'API en mode document (PAdES-B-LTA, pyHanko « VALID ») et en mode empreinte (CMS vérifié par `openssl`) ; clé dans Key Vault |
 | **J2 — Prêt à intégrer** | 23 avr. 2027 | SDK Java et TypeScript, iframe et bac à sable publiés au registre privé ; webhooks signés ; OpenAPI figé en v1 |
 | **J3 — Décision de pilote** | 21 mai 2027 | Test d'intrusion indépendant sans constat élevé ouvert ; avis juridique reçu ; PRA éprouvé ; EFVP signée ; SAD et Télésoin au vert en préproduction |
@@ -74,8 +74,9 @@ temps mort.
 | Travail | Responsable | Livrable |
 |---|---|---|
 | Valider les ADR VS-001 à 007 | Direction technique | ADR « Accepté » |
-| Présélectionner l'autorité de certification (cachets d'organisation, puis certificats à la volée en V2) | Architecte et direction | Grille comparative et devis (Notarius et au moins une autre autorité) |
-| Choisir l'autorité d'horodatage principale et celle de repli, le relais courriel et la passerelle SMS | Architecte | Décision et estimation des coûts unitaires |
+| Commander les HSM : deux unités réseau FIPS 140-3 niveau 3 et un HSM hors ligne pour la racine ([VS-ADR-010](../adr/VS-ADR-010-services-de-confiance-operes-par-vina.md) ; plus d'autorité de certification ni d'horodatage tierce) | Architecte et direction | Devis comparés, bon de commande (livraison en 8 à 12 semaines) |
+| Présélectionner l'auditeur WebTrust for CAs ; nommer l'architecte sécurité et ICP et les titulaires des rôles séparés | Direction | Lettre de mission ; rôles nommés |
+| Choisir le relais courriel et la passerelle SMS | Architecte | Décision et estimation des coûts unitaires |
 | Mandater le conseiller juridique (LCCJTI, renseignements de santé, terminologie) | Direction | Mandat signé, échéance au S10 |
 | Fixer les objectifs de niveau de service, le RPO et le RTO du pilote avec le SAD et Télésoin | Architecte et produit | Annexe au dossier d'architecture |
 | Créer le dépôt `vinasign`, y transférer ces documents et réserver les domaines | Responsable technique | Dépôt initialisé |
@@ -90,6 +91,8 @@ temps mort.
 | Développeur·se frontend Angular | 100 % | Interface du signataire, iframe, puis portail |
 | QA et automatisation | 50 % | Bacs à sable, e2e, BDD, intrusion |
 | DevSecOps | 25 % | Terraform, Key Vault, CI, supervision |
+| Architecte sécurité et ICP | 50 % | Piste Confiance : cérémonies, profils, politiques, audits ([§ 7](#7-piste-confiance--sans-tiers)) |
+| Développeur·se backend Java, piste Confiance | 100 % | Service `confiance` (VS-E15 à VS-E19) |
 | Conseiller·ère juridique, auditeur·rice SOC 2, testeur·se d'intrusion | Externe | Mandats ponctuels |
 | **Total interne** | **≈ 4,25 équivalents temps plein** | |
 
@@ -112,8 +115,9 @@ temps mort.
   expérience tactile ni mode document. Elle valide le moteur et l'intégration, mais ne produit rien de vendable.
 - **Coûts externes et récurrents**, à chiffrer en phase 0 :
   - Key Vault Premium, puis Managed HSM ;
-  - certificats de cachet ;
-  - horodatage ;
+  - HSM et infrastructure cryptographique de la piste Confiance, puis audits WebTrust annuels (ordres de grandeur au
+    [document stratégique](VinaSign_Roadmap_Implementation_Trust.md), § 11.2) : ils remplacent les certificats de
+    cachet et l'horodatage tiers ;
   - SMS et relais courriel ;
   - hébergement Azure pour deux régions ;
   - test d'intrusion indépendant ;
@@ -126,9 +130,24 @@ temps mort.
 | Risque | Probabilité | Impact | Mesure |
 |---|---|---|---|
 | L'équipe est mobilisée par l'appel d'offres IQ ou le CLM en production (questions d'IQ, attribution) | Élevée | Élevé | Phase 0 après le 4 décembre ; un des deux développeurs backend dédié sans interruption |
-| Délai de contractualisation avec l'autorité de certification | Moyenne | Élevé (bloque la production) | Démarrer en phase 0 ; certificat de démonstration jusqu'à J3 |
+| Livraison des HSM ou retard de la piste Confiance au-delà de T2 (4 juin 2027, date de J4) | Moyenne | Élevé (le pilote n'a pas de cachet de production) | Commande en phase 0 ; SoftHSM2 jusqu'à C8 ; décision à J3 : décaler J4 ou ouvrir le pilote sous un fournisseur tiers configuré (VS-157), retiré à T2 |
+| Racine Vina non reconnue par Adobe Reader avant l'audit (« validité inconnue ») | Élevée | Moyen | VinaSign Verify, racine déployée chez les organisations pilotes, certificat de réalisation ; voir la [feuille de route Confiance](09-Feuille-de-route-confiance.md), § 7 |
 | L'avis juridique impose le mode document ou un niveau plus élevé pour la santé | Moyenne | Moyen | Mode empreinte et niveaux déjà prévus ; l'avis est attendu avant J3 |
 | L'équipe `soins-virtuel` n'est pas disponible en S9 | Moyenne | Élevé (pilote décalé) | Capacité réservée en phase 0 ; exemples fournis par le SDK dès J2 |
 | Le portage du moteur du CLM révèle un couplage plus fort que prévu | Faible | Moyen | VS-030 en S2 ; ports déjà isolés (`CachetElectronique`, `FournisseurSignature`) |
 | IQ refuse la bascule de son CLM | Moyenne | Faible pour VinaSign | IQ reste sur le moteur local ; le retrait est retardé et documenté |
 | Vélocité réelle inférieure de 20 % | Moyenne | Moyen | J4 glisse d'un sprint ; le périmètre V1 (E12, E13) absorbe le décalage, jamais les portes de qualité |
+
+## 7. Piste Confiance — sans tiers
+
+Piste parallèle, menée par l'architecte sécurité et ICP et un développeur, à environ 16 points par sprint. Détail des
+jalons, du calendrier par sprint (C1 à C14) et des risques : [feuille de route Confiance](09-Feuille-de-route-confiance.md).
+Stories : épics VS-E15 à VS-E20 du [backlog](05-Backlog-et-stories.md), 211 points.
+
+| Jalon | Date | Lien avec la piste principale |
+|---|---|---|
+| **T0 — Décisions** | 18 déc. 2026 | Avec J0 |
+| **T1 — Laboratoire** | 26 févr. 2027 | Avant J1 : le moteur extrait signe et horodate avec le service `confiance` (SoftHSM2) ; la démonstration OVH quitte l'ICP OpenSSL |
+| **T2 — Indépendance en production** | 4 juin 2027 | Condition de J4 : le pilote signe sans aucun tiers sur le chemin de confiance |
+| **T3 — Exploitation auditable** | 30 sept. 2027 | Avec J6 ; aucune promesse « qualifiée » ni « reconnue » |
+| **T4 — Reconnaissance** | 2028 | Avec la V2 : audit WebTrust sur une période, puis demande Adobe AATL |

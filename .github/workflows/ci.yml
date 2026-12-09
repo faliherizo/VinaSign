@@ -30,6 +30,9 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: '22' }
       # La SBOM CycloneDX est produite par le parent Spring Boot (META-INF/sbom), embarquée dans le jar.
+      # Module PKCS#11 des essais du cachet (VS-152) : SoftHSM2, chargé dans la JVM des tests.
+      - name: SoftHSM2
+        run: sudo apt-get update -q && sudo apt-get install -y -q softhsm2
       - name: Tests, architecture, couverture par classe et agrégée, SBOM
         working-directory: serveur
         run: mvn -B verify
@@ -43,6 +46,37 @@ jobs:
             serveur/target/site/jacoco/
             serveur/target/classes/META-INF/sbom/application.cdx.json
 
+  # Services de confiance (VS-151, VS-ADR-010) : déployable séparé, mêmes portes que le serveur.
+  confiance:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '21', cache: maven }
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      # Clé de la TSA (VS-160) dans SoftHSM2, chargé dans la JVM des tests ; openssl vérifie les jetons (déjà présent).
+      - name: SoftHSM2
+        run: sudo apt-get update -q && sudo apt-get install -y -q softhsm2
+      # Hiérarchie d'AC (VS-170) : chaque certificat émis par les essais passe pkilint (RFC 5280), zéro erreur.
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - name: pkilint
+        run: pip install -q pkilint==0.13.5
+      - name: Tests (mTLS, journal, TSA, AC, scénarios BDD de src/bdd), architecture, couverture par classe et agrégée
+        working-directory: confiance
+        run: mvn -B verify
+      - name: Cliquet (aucune baisse de couverture)
+        run: node qualite/cliquet.mjs --module confiance
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: confiance-rapports
+          path: |
+            confiance/target/site/jacoco/
+            confiance/target/bdd/
+
   mutation:
     if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
@@ -53,11 +87,23 @@ jobs:
         with: { distribution: temurin, java-version: '21', cache: maven }
       - uses: actions/setup-node@v4
         with: { node-version: '22' }
+      # Module PKCS#11 des essais du cachet (VS-152) : SoftHSM2, chargé dans la JVM des tests.
+      - name: SoftHSM2
+        run: sudo apt-get update -q && sudo apt-get install -y -q softhsm2
       - name: Mutation (PIT, MSI ≥ 80 %)
         working-directory: serveur
         run: mvn -B -Pmutation verify
       - name: Cliquet (couverture et MSI)
         run: node qualite/cliquet.mjs
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - name: pkilint (essais de la hiérarchie d'AC)
+        run: pip install -q pkilint==0.13.5
+      - name: Mutation des services de confiance (PIT, MSI ≥ 80 %)
+        working-directory: confiance
+        run: mvn -B -Pmutation verify
+      - name: Cliquet des services de confiance (couverture et MSI)
+        run: node qualite/cliquet.mjs --module confiance
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: mutation, path: serveur/target/pit-reports/ }

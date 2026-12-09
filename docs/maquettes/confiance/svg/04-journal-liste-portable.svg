@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 820" width="1280" height="820" role="img" aria-labelledby="titre desc">
+<title id="titre">Journal des opérations de confiance — journal filtré (1280 px)</title>
+<desc id="desc">Journal chaîné et ancré des opérations de confiance, filtrable par type d&#x27;opération et période, exportable avec ses preuves d&#x27;intégrité.</desc>
+<rect x="0" y="0" width="1280" height="820" fill="#f4f6f9"/>
+<rect x="0" y="0" width="1280" height="64" rx="0" fill="#ffffff"/>
+<rect x="64" y="16" width="32" height="32" rx="8" fill="#0b57a4"/><path d="M72 33.5l5 5L88 26" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="108" y="39" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="20" fill="#172231" text-anchor="start" font-weight="700">VinaSign Confiance</text>
+<rect x="318" y="19" width="128" height="26" rx="13" fill="#fff3df" stroke="#8a4600" stroke-width="1"/>
+<text x="328" y="37" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="14" fill="#8a4600" text-anchor="start" font-weight="700">! Laboratoire</text>
+<text x="815" y="38" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="15" fill="#4a5768" text-anchor="start">Officier de sécurité</text>
+<rect x="1014" y="10" width="161" height="44" rx="6" fill="#ffffff" stroke="#6c7889" stroke-width="1"/>
+<text x="1094" y="38" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="16" fill="#0b57a4" text-anchor="middle" font-weight="700">Se déconnecter</text>
+<rect x="0" y="64" width="1280" height="48" rx="0" fill="#ffffff"/>
+<line x1="0" y1="64" x2="1280" y2="64" stroke="#d5dce5" stroke-width="1"/>
+<text x="64" y="93" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="16" fill="#0a4f96" text-anchor="start" text-decoration="underline">Supervision</text>
+<text x="187" y="93" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="16" fill="#0a4f96" text-anchor="start" text-decoration="underline">Demandes</text>
+<text x="282" y="93" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="16" fill="#0a4f96" text-anchor="start" text-decoration="underline">Révocations</text>
+<text x="405" y="93" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="16" fill="#0b57a4" text-anchor="start" font-weight="700" text-decoration="underline">Journal</text>
+<rect x="405" y="104" width="59" height="4" rx="0" fill="#0b57a4"/>
+<text x="492" y="93" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="16" fill="#0a4f96" text-anchor="start" text-decoration="underline">Ancres publiées</text>
+<line x1="0" y1="112" x2="1280" y2="112" stroke="#d5dce5" stroke-width="1"/>
+<text x="64" y="180" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="32" fill="#172231" text-anchor="start" font-weight="700">Journal des opérations de confiance</text>
+<rect x="64" y="224" width="1152" height="82" rx="4" fill="#ebf6ee"/>
+<rect x="64" y="224" width="6" height="82" rx="0" fill="#1b6a34"/>
+<text x="86" y="252" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="16" fill="#1b6a34" text-anchor="start" font-weight="700">✓ Chaîne intègre : 18 412 entrées vérifiées</text>
+<text x="86" y="279" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="15" fill="#172231" text-anchor="start">Dernier ancrage par un jeton VinaSign Time le 2027-03-10 à 10 h 00. Vérification refaite à chaque consultation.</text>
+<text x="64" y="342" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="16" fill="#172231" text-anchor="start" font-weight="700">Type d&#x27;opération</text>
+<rect x="64" y="360" width="368" height="44" rx="6" fill="#ffffff" stroke="#6c7889" stroke-width="1"/>
+<text x="76" y="388" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="16" fill="#172231" text-anchor="start">Toutes</text>
+<text x="408" y="388" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="16" fill="#172231" text-anchor="start">▾</text>
+<text x="456" y="342" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="16" fill="#172231" text-anchor="start" font-weight="700">Du</text>
+<rect x="456" y="360" width="368" height="44" rx="6" fill="#ffffff" stroke="#6c7889" stroke-width="1"/>
+<text x="468" y="388" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="16" fill="#172231" text-anchor="start">2027-03-01</text>
+<text x="848" y="342" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="16" fill="#172231" text-anchor="start" font-weight="700">Au</text>
+<rect x="848" y="360" width="368" height="44" rx="6" fill="#ffffff" stroke="#6c7889" stroke-width="1"/>
+<text x="860" y="388" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="16" fill="#172231" text-anchor="start">2027-03-10</text>
+<rect x="64" y="428" width="1152" height="206" rx="8" fill="#ffffff" stroke="#d5dce5" stroke-width="1"/>
+<rect x="65" y="430" width="1150" height="35" rx="7" fill="#eaeff5"/>
+<text x="76" y="452" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="15" fill="#172231" text-anchor="start" font-weight="700">Horodatage (UTC)</text>
+<text x="305" y="452" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="15" fill="#172231" text-anchor="start" font-weight="700">Opération</text>
+<text x="531" y="452" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="15" fill="#172231" text-anchor="start" font-weight="700">Acteur</text>
+<text x="748" y="452" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="15" fill="#172231" text-anchor="start" font-weight="700">Objet</text>
+<text x="1017" y="452" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="15" fill="#172231" text-anchor="start" font-weight="700">Empreinte chaînée</text>
+<line x1="64" y1="464" x2="1216" y2="464" stroke="#d5dce5" stroke-width="1"/>
+<text x="76" y="488" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="15" fill="#172231" text-anchor="start">2027-03-10 14:31:02</text>
+<text x="305" y="488" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="15" fill="#172231" text-anchor="start">Révocation confirmée</text>
+<text x="531" y="488" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="15" fill="#172231" text-anchor="start">M. Roy (2e contrôle)</text>
+<text x="748" y="488" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="15" fill="#172231" text-anchor="start">4F:2A:…:55</text>
+<text x="1017" y="488" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="13" fill="#172231" text-anchor="start">9c1e…a04b</text>
+<line x1="64" y1="507" x2="1216" y2="507" stroke="#d5dce5" stroke-width="1"/>
+<text x="76" y="530" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="15" fill="#172231" text-anchor="start">2027-03-10 14:31:02</text>
+<text x="305" y="530" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="15" fill="#172231" text-anchor="start">Révocation demandée</text>
+<text x="531" y="530" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="15" fill="#172231" text-anchor="start">A. Tremblay</text>
+<text x="748" y="530" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="15" fill="#172231" text-anchor="start">4F:2A:…:55</text>
+<text x="1017" y="531" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="13" fill="#172231" text-anchor="start">77d0…3e19</text>
+<line x1="64" y1="550" x2="1216" y2="550" stroke="#d5dce5" stroke-width="1"/>
+<text x="76" y="572" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="15" fill="#172231" text-anchor="start">2027-03-02 16:05:44</text>
+<text x="305" y="572" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="15" fill="#172231" text-anchor="start">Certificat émis</text>
+<text x="531" y="572" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="15" fill="#172231" text-anchor="start">M. Roy</text>
+<text x="748" y="572" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="15" fill="#172231" text-anchor="start">Cachet Rivière-Claire</text>
+<text x="1017" y="574" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="13" fill="#172231" text-anchor="start">e5b2…910c</text>
+<line x1="64" y1="592" x2="1216" y2="592" stroke="#d5dce5" stroke-width="1"/>
+<text x="76" y="615" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="15" fill="#172231" text-anchor="start">2027-03-01 08:00:00</text>
+<text x="305" y="615" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="15" fill="#172231" text-anchor="start">CRL publiée</text>
+<text x="531" y="615" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="15" fill="#172231" text-anchor="start">Système</text>
+<text x="748" y="615" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="15" fill="#172231" text-anchor="start">AC Signatures n° 1 280</text>
+<text x="1017" y="616" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="13" fill="#172231" text-anchor="start">41aa…7d22</text>
+<rect x="64" y="658" width="224" height="44" rx="6" fill="#0b57a4" stroke="#0b57a4" stroke-width="1"/>
+<text x="176" y="686" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="16" fill="#ffffff" text-anchor="middle" font-weight="700">Exporter (JSON signé)</text>
+<rect x="300" y="658" width="197" height="44" rx="6" fill="#ffffff" stroke="#6c7889" stroke-width="1"/>
+<text x="399" y="686" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="16" fill="#0b57a4" text-anchor="middle" font-weight="700">Vérifier un export</text>
+<line x1="0" y1="742" x2="1280" y2="742" stroke="#d5dce5" stroke-width="1"/>
+<text x="64" y="770" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="15" fill="#4a5768" text-anchor="start">Console d&#x27;exploitation de l&#x27;ICP Vina — réseau d&#x27;administration seulement, connexion avec MFA. Aide : procédures d&#x27;exploitation, plan de</text>
+<text x="64" y="792" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="15" fill="#4a5768" text-anchor="start">compromission.</text>
+</svg>

@@ -1,0 +1,5 @@
+# Site B (repli du site A, et inversement). Les numéros de série étant aléatoires sur 127 bits, aucun état n'est partagé
+# entre les sites pour émettre (DeuxSitesTsaIntegreTest).
+site: b
+entree:
+  hote: confiance-b.exemple.test

@@ -1,0 +1,89 @@
+<h1>{{ i18n.t('verification.titre') }}</h1>
+<p class="intro">{{ i18n.t('verification.intro') }}</p>
+
+@if (!rapport()) {
+  <section class="vs-carte depot" aria-labelledby="titre-depot" (drop)="deposer($event)" (dragover)="survoler($event)">
+    <h2 id="titre-depot">{{ i18n.t('verification.depot') }}</h2>
+    <p>{{ i18n.t('verification.glisser') }}</p>
+    <label class="choix" for="document">{{ i18n.t('verification.choisir') }}</label>
+    <input id="document" type="file" accept="application/pdf,.pdf" [disabled]="occupe()" (change)="choisir($event)"
+           aria-describedby="aide-depot" />
+    <p id="aide-depot" class="aide">{{ i18n.t('verification.aide') }}</p>
+    @if (occupe()) {
+      <p class="vs-chargement" role="status">{{ i18n.t('verification.enCours') }} {{ fichier() }}</p>
+    }
+    @if (erreur(); as e) {
+      <p class="bandeau erreur" role="alert">{{ i18n.t(e) }}</p>
+    }
+  </section>
+}
+
+@if (rapport(); as r) {
+  <section class="vs-carte" aria-labelledby="titre-resultat">
+    <h2 id="titre-resultat">{{ i18n.t('verification.resultat') }}</h2>
+    <p class="fichier">{{ fichier() }}</p>
+    @switch (verdict()) {
+      @case ('valide') {
+        <p class="verdict valide" role="status"><span class="pastille" aria-hidden="true">✓</span>{{ i18n.t('verification.valide') }}</p>
+        @if (autonome()) {
+          <p>{{ i18n.t('verification.autonome') }}</p>
+        }
+      }
+      @case ('hors-liste') {
+        <p class="verdict attention" role="alert"><span class="pastille" aria-hidden="true">!</span>{{ i18n.t('verification.horsListe') }}</p>
+        <p>{{ i18n.t('verification.horsListeAction') }}</p>
+      }
+      @case ('modifie') {
+        <p class="verdict invalide" role="alert"><span class="pastille" aria-hidden="true">✕</span>{{ i18n.t('verification.modifie') }}</p>
+        <p>{{ i18n.t('verification.modifieAction') }}</p>
+      }
+      @default {
+        <p class="verdict attention" role="alert"><span class="pastille" aria-hidden="true">!</span>{{ i18n.t('verification.sansSignature') }}</p>
+      }
+    }
+
+    @if (verdict() !== 'modifie') {
+      <ol class="signatures">
+        @for (s of signatures(); track $index) {
+          <li>
+            <h3>{{ i18n.t('verification.signature') }} {{ $index + 1 }}</h3>
+            <dl>
+              <dt>{{ i18n.t('verification.signataire') }}</dt><dd>{{ s.signataire }}</dd>
+              @if (s.horodatage) {
+                <dt>{{ i18n.t('verification.le') }}</dt><dd><time [attr.datetime]="s.horodatage">{{ date(s.horodatage) }}</time></dd>
+              }
+            </dl>
+          </li>
+        }
+      </ol>
+    }
+
+    <details class="technique">
+      <summary>{{ i18n.t('verification.technique') }}</summary>
+      <div class="defilement" tabindex="0" role="region" [attr.aria-label]="i18n.t('verification.technique')">
+        <table>
+          <thead><tr><th scope="col">{{ i18n.t('verification.controle') }}</th><th scope="col">{{ i18n.t('verification.valeur') }}</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">{{ i18n.t('verification.format') }}</th><td>{{ r.niveau || '—' }}</td></tr>
+            <tr><th scope="row">{{ i18n.t('verification.integrite') }}</th><td>{{ resultat(r.integre) }}</td></tr>
+            <tr><th scope="row">{{ i18n.t('verification.listeConfiance') }}</th><td>{{ resultat(r.surListeDeConfiance) }}</td></tr>
+            @for (s of r.signatures; track $index) {
+              <tr>
+                <th scope="row">{{ i18n.t(s.horodatageDeDocument ? 'verification.horodatageDocument' : 'verification.signature') }} {{ $index + 1 }}</th>
+                <td>
+                  {{ s.signataire }} · {{ i18n.t('verification.signatureValide') }} {{ resultat(s.valide) }} ·
+                  {{ i18n.t('verification.ancre') }} {{ resultat(s.ancreDeConfiance) }}
+                  @if (s.horodatage) { · <time [attr.datetime]="s.horodatage">{{ s.horodatage }}</time> }
+                  <br />{{ i18n.t('verification.etsi') }} {{ libelle('indications', s.indication) }}
+                  @if (s.sousIndication; as sous) { — {{ libelle('sousIndications', sous) }} }
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </details>
+    <button type="button" class="principal" (click)="recommencer()">{{ i18n.t('verification.autre') }}</button>
+  </section>
+}
+<p class="confidentialite">{{ i18n.t('verification.confidentialite') }}</p>

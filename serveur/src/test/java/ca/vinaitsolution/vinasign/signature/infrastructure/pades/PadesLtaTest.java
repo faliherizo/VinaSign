@@ -77,6 +77,9 @@ class PadesLtaTest {
     private KeyPair cleCa;
     private X509Certificate ca;
     private final KeyPairGenerator generateur = cles();
+    /** Dernier cachet émis par l'AC de test, et sa date de révocation si l'essai le révoque (CRL et OCSP). */
+    private volatile BigInteger dernierCachet;
+    private volatile Date cachetRevoqueLe;
 
     @BeforeEach
     void demarrer() throws Exception {
@@ -97,6 +100,12 @@ class PadesLtaTest {
         X509Certificate tsa = certificat(new X500Name("CN=Autorité d'horodatage"), cleTsa, new X500Name("CN=AC de test"), cleCa, null, true);
         serveur.createContext("/tsa", ex -> repondre(ex, jeton(ex.getRequestBody().readAllBytes(), cleTsa, tsa)));
         serveur.start();
+    }
+
+    /** Vérificateur dont la liste de confiance ne contient que l'AC de test (VS-190). */
+    private ca.vinaitsolution.vinasign.signature.infrastructure.verification.VerificateurPades verificateur() throws Exception {
+        byte[] ancre = ca.getEncoded();
+        return new ca.vinaitsolution.vinasign.signature.infrastructure.verification.VerificateurPades(() -> List.of(ancre), HORLOGE);
     }
 
     @AfterEach
@@ -132,12 +141,51 @@ class PadesLtaTest {
                 assertNull(reponse.getResponses()[0].getCertStatus(), "statut « bon »");
             }
         }
-        var rapport = new ca.vinaitsolution.vinasign.signature.infrastructure.verification.VerificateurPades().pdf(scelle);
+        var rapport = verificateur().pdf(scelle);
         assertTrue(rapport.integre(), "vérification indépendante : intègre");
         assertEquals("PAdES-B-LTA", rapport.niveau());
         assertTrue(rapport.signatures().stream().anyMatch(x -> x.horodatageDeDocument() && x.valide()));
+        assertTrue(rapport.signatures().stream().allMatch(x -> x.ancreDeConfiance()), "cachet et TSA remontent à l'AC de test");
+        assertTrue(rapport.surListeDeConfiance(), rapport.toString());
         byte[] p7s = cachet.signerDetache("contenu".getBytes());
         assertNotNull(p7s);
+    }
+
+    /**
+     * VS-163 : sur tout le chemin de signature, d'horodatage et de statut (scellement LTA, renouvellement, CMS détaché,
+     * empreinte), seuls les points de service de Vina sont appelés. Chaque requête sortante de la JVM passe par le
+     * sélecteur de mandataire par défaut, qui les relève toutes ; ici, Vina est le serveur d'essai, qui sert la TSA,
+     * l'OCSP et la CRL que portent les certificats.
+     */
+    @Test
+    void aucun_hote_tiers_n_est_appele_pour_signer_horodater_et_collecter_le_statut(@TempDir Path dossier) throws Exception {
+        List<java.net.URI> appels = java.util.Collections.synchronizedList(new java.util.ArrayList<>());
+        java.net.ProxySelector precedent = java.net.ProxySelector.getDefault();
+        java.net.ProxySelector.setDefault(new java.net.ProxySelector() {
+            @Override
+            public List<java.net.Proxy> select(java.net.URI uri) {
+                appels.add(uri);
+                return List.of(java.net.Proxy.NO_PROXY);
+            }
+
+            @Override
+            public void connectFailed(java.net.URI uri, java.net.SocketAddress adresse, java.io.IOException e) {
+            }
+        });
+        try {
+            CachetPades cachet = new CachetPades(new ClePkcs12(magasin(dossier, base + "/crl", base + "/ocsp"), "secret".toCharArray()),
+                    base + "/tsa", HORLOGE);
+            byte[] scelle = cachet.scellerPdf(pdf(), "VS-163");
+            cachet.renouvelerHorodatage(scelle);
+            cachet.signerDetache("contenu".getBytes());
+            cachet.signerEmpreinte(MessageDigest.getInstance("SHA-256").digest("contenu".getBytes()));
+        } finally {
+            java.net.ProxySelector.setDefault(precedent);
+        }
+        java.net.URI vina = java.net.URI.create(base);
+        assertTrue(appels.stream().map(java.net.URI::getPath).toList().containsAll(List.of("/tsa", "/ocsp", "/crl")), appels.toString());
+        assertTrue(appels.stream().allMatch(u -> vina.getHost().equals(u.getHost()) && vina.getPort() == u.getPort()),
+                "hôtes appelés hors de Vina : " + appels);
     }
 
     /** VS-132 : le renouvellement ajoute données de validation et nouvel horodatage ; l'échéance est celle du certificat de l'autorité. */
@@ -155,7 +203,7 @@ class PadesLtaTest {
             assertEquals(2, signatures.stream().filter(x -> "ETSI.RFC3161".equals(x.getSubFilter())).count());
         }
         assertEquals(echeance, cachet.echeanceHorodatage(renouvele).orElseThrow());
-        var rapport = new ca.vinaitsolution.vinasign.signature.infrastructure.verification.VerificateurPades().pdf(renouvele);
+        var rapport = verificateur().pdf(renouvele);
         assertTrue(rapport.integre(), "toujours intègre après renouvellement");
         assertEquals("PAdES-B-LTA", rapport.niveau());
 
@@ -164,6 +212,117 @@ class PadesLtaTest {
         assertTrue(sansAutorite.echeanceHorodatage(simple).isEmpty(), "PAdES-B-B : aucun horodatage, rien à renouveler");
         assertTrue(assertThrows(IllegalStateException.class, () -> sansAutorite.renouvelerHorodatage(simple)).getMessage().contains("Aucune autorité"));
         assertThrows(IllegalStateException.class, () -> cachet.echeanceHorodatage("pas un pdf".getBytes()));
+    }
+
+    /**
+     * VS-194 : preuve autonome. Une fois l'archive renouvelée, l'autorité, la liste de révocation et l'horodatage sont
+     * arrêtés ; le chemin de certification du cachet et celui de l'autorité d'horodatage se valident encore, révocation
+     * comprise, avec les seuls certificats et listes du DSS et l'ancre de confiance.
+     */
+    @Test
+    void l_archive_renouvelee_se_valide_hors_ligne_avec_le_seul_dss(@TempDir Path dossier) throws Exception {
+        CachetPades cachet = new CachetPades(new ClePkcs12(magasin(dossier, base + "/crl", base + "/ocsp"), "secret".toCharArray()), base + "/tsa", HORLOGE);
+        byte[] archive = cachet.renouvelerHorodatage(cachet.scellerPdf(pdf(), "Archive"));
+        serveur.stop(0);
+        List<X509Certificate> certificats = new java.util.ArrayList<>();
+        List<java.security.cert.CRL> listes = new java.util.ArrayList<>();
+        java.security.cert.CertificateFactory usine = java.security.cert.CertificateFactory.getInstance("X.509");
+        try (PDDocument doc = PDDocument.load(archive)) {
+            COSDictionary dss = doc.getDocumentCatalog().getCOSObject().getCOSDictionary(COSName.getPDFName("DSS"));
+            for (byte[] c : flux((COSArray) dss.getDictionaryObject(COSName.getPDFName("Certs")))) {
+                certificats.add((X509Certificate) usine.generateCertificate(new java.io.ByteArrayInputStream(c)));
+            }
+            for (byte[] l : flux((COSArray) dss.getDictionaryObject(COSName.getPDFName("CRLs")))) {
+                listes.add(usine.generateCRL(new java.io.ByteArrayInputStream(l)));
+            }
+        }
+        java.util.Collection<Object> contenu = new java.util.ArrayList<>(certificats);
+        contenu.addAll(listes);
+        java.security.cert.PKIXParameters parametres = new java.security.cert.PKIXParameters(java.util.Set.of(new java.security.cert.TrustAnchor(ca, null)));
+        parametres.addCertStore(java.security.cert.CertStore.getInstance("Collection", new java.security.cert.CollectionCertStoreParameters(contenu)));
+        parametres.setRevocationEnabled(true);
+        parametres.setDate(Date.from(HORLOGE.instant().plusSeconds(3_600)));
+        java.security.cert.CertPathValidator validateur = java.security.cert.CertPathValidator.getInstance("PKIX");
+        for (String sujet : List.of("CN=Cachet IQ", "CN=Autorité d'horodatage")) {
+            X509Certificate feuille = certificats.stream().filter(c -> new X500Name(c.getSubjectX500Principal().getName()).equals(new X500Name(sujet))).findFirst().orElseThrow();
+            assertDoesNotThrow(() -> validateur.validate(usine.generateCertPath(List.of(feuille)), parametres), sujet + " validé hors ligne");
+        }
+        assertTrue(verificateur().pdf(archive).surListeDeConfiance(), "le vérificateur reconnaît l'archive sans réseau");
+    }
+
+    /** VS-192 : une archive PAdES-B-LTA saine réussit la validation d'ETSI EN 319 102-1, signature et horodatages compris. */
+    @Test
+    void une_archive_lta_saine_est_total_passed(@TempDir Path dossier) throws Exception {
+        CachetPades cachet = new CachetPades(new ClePkcs12(magasin(dossier, base + "/crl", base + "/ocsp"), "secret".toCharArray()), base + "/tsa", HORLOGE);
+        var rapport = verificateur().pdf(cachet.scellerPdf(pdf(), "Archive"));
+        assertTrue(rapport.signatures().stream().allMatch(s -> "total-passed".equals(s.indication()) && s.sousIndication() == null),
+                rapport.toString());
+    }
+
+    /**
+     * VS-192 : un cachet révoqué avant sa preuve d'existence (jeton de la signature) est indéterminé ; révoqué après,
+     * la signature garde sa valeur. Le statut est lu dans les CRL et réponses OCSP du document.
+     */
+    @Test
+    void la_revocation_du_cachet_compte_selon_la_preuve_d_existence(@TempDir Path dossier) throws Exception {
+        cachetRevoqueLe = Date.from(Instant.parse("2020-01-01T00:00:00Z"));
+        CachetPades avant = new CachetPades(new ClePkcs12(magasin(dossier, base + "/crl", base + "/ocsp"), "secret".toCharArray()), base + "/tsa", HORLOGE);
+        var revoque = verificateur().pdf(avant.scellerPdf(pdf(), "Archive")).signatures().get(0);
+        assertEquals("indeterminate", revoque.indication(), "même décision que l'oracle EU DSS");
+        assertEquals("revoked-no-poe", revoque.sousIndication());
+
+        cachetRevoqueLe = Date.from(Instant.now().plusSeconds(3_600));
+        CachetPades apres = new CachetPades(new ClePkcs12(magasin(Files.createDirectories(dossier.resolve("b")), base + "/crl", base + "/ocsp"),
+                "secret".toCharArray()), base + "/tsa", HORLOGE);
+        assertEquals("total-passed", verificateur().pdf(apres.scellerPdf(pdf(), "Archive")).signatures().get(0).indication(),
+                "révoqué après le jeton : la preuve d'existence protège la signature");
+    }
+
+    /**
+     * VS-192 : corpus soumis à l'oracle (EU DSS, conformite/oracle-dss) — chaque cas, l'ancre, et l'indication rendue par
+     * VinaSign pour la signature du cachet. L'oracle compare et n'admet que les écarts motivés de conformite/oracle-dss/ecarts.json.
+     */
+    @Test
+    void le_corpus_de_validation_est_ecrit_pour_l_oracle(@TempDir Path dossier) throws Exception {
+        Path corpus = Files.createDirectories(Path.of("target/corpus-validation"));
+        Files.writeString(corpus.resolve("ancre.pem"), "-----BEGIN CERTIFICATE-----\n"
+                + java.util.Base64.getMimeEncoder(64, "\n".getBytes()).encodeToString(ca.getEncoded()) + "\n-----END CERTIFICATE-----\n");
+        java.util.Map<String, byte[]> cas = new java.util.LinkedHashMap<>();
+        cas.put("lta-sain", sceller(dossier.resolve("a"), null, base + "/tsa"));
+        cas.put("lta-revoque-avant-preuve", sceller(dossier.resolve("b"), Instant.parse("2020-01-01T00:00:00Z"), base + "/tsa"));
+        cas.put("lta-revoque-apres-preuve", sceller(dossier.resolve("c"), Instant.now().plusSeconds(3_600), base + "/tsa"));
+        cas.put("b-b-avec-crl", sceller(dossier.resolve("d"), null, ""));
+        byte[] altere = cas.get("b-b-avec-crl").clone();
+        int page = new String(altere, java.nio.charset.StandardCharsets.ISO_8859_1).indexOf("/MediaBox [0");
+        altere[page + "/MediaBox [0".length()] = '1';
+        cas.put("b-b-altere", altere);
+        StringBuilder attendu = new StringBuilder("{\n");
+        for (var e : cas.entrySet()) {
+            Files.write(corpus.resolve(e.getKey() + ".pdf"), e.getValue());
+            var s = verificateur().pdf(e.getValue()).signatures().get(0);
+            attendu.append("  \"").append(e.getKey()).append("\": {\"indication\": \"").append(s.indication()).append("\", \"sousIndication\": ")
+                    .append(s.sousIndication() == null ? "null" : "\"" + s.sousIndication() + "\"").append("},\n");
+        }
+        Files.writeString(corpus.resolve("vinasign.json"), attendu.substring(0, attendu.length() - 2) + "\n}\n");
+        assertEquals(5, cas.size());
+        assertTrue(Files.readString(corpus.resolve("vinasign.json")).contains("\"lta-sain\": {\"indication\": \"total-passed\""));
+    }
+
+    private byte[] sceller(Path dossier, Instant revocation, String tsa) throws Exception {
+        cachetRevoqueLe = revocation == null ? null : Date.from(revocation);
+        CachetPades cachet = new CachetPades(new ClePkcs12(magasin(Files.createDirectories(dossier), base + "/crl", base + "/ocsp"),
+                "secret".toCharArray()), tsa, HORLOGE);
+        return cachet.scellerPdf(pdf(), "Corpus");
+    }
+
+    private static List<byte[]> flux(COSArray tableau) throws java.io.IOException {
+        List<byte[]> sortie = new java.util.ArrayList<>();
+        for (int i = 0; i < tableau.size(); i++) {
+            try (var in = ((COSStream) tableau.getObject(i)).createInputStream()) {
+                sortie.add(in.readAllBytes());
+            }
+        }
+        return sortie;
     }
 
     /** Un horodatage de document dont le jeton ne porte pas le certificat de l'autorité : échéance impossible à établir, signalé. */
@@ -339,7 +498,8 @@ class PadesLtaTest {
         KeyPair cle = generateur.generateKeyPair();
         CRLDistPoint cdp = new CRLDistPoint(new DistributionPoint[]{new DistributionPoint(new DistributionPointName(
                 new GeneralNames(new GeneralName(GeneralName.uniformResourceIdentifier, crl))), null, null)});
-        JcaX509v3CertificateBuilder b = new JcaX509v3CertificateBuilder(new X500Name("CN=AC de test"), BigInteger.valueOf(System.nanoTime()),
+        dernierCachet = BigInteger.valueOf(System.nanoTime());
+        JcaX509v3CertificateBuilder b = new JcaX509v3CertificateBuilder(new X500Name("CN=AC de test"), dernierCachet,
                 new Date(0), new Date(4102444800000L), new X500Name("CN=Cachet IQ"), cle.getPublic());
         b.addExtension(Extension.cRLDistributionPoints, false, cdp);
         if (ocsp != null) {
@@ -368,6 +528,9 @@ class PadesLtaTest {
         try {
             X509v2CRLBuilder b = new X509v2CRLBuilder(new X500Name("CN=AC de test"), Date.from(HORLOGE.instant()));
             b.setNextUpdate(Date.from(HORLOGE.instant().plusSeconds(86_400)));
+            if (cachetRevoqueLe != null) {
+                b.addCRLEntry(dernierCachet, cachetRevoqueLe, org.bouncycastle.asn1.x509.CRLReason.keyCompromise);
+            }
             return new JcaX509CRLConverter().getCRL(b.build(new JcaContentSignerBuilder("SHA256withRSA").build(cleCa.getPrivate()))).getEncoded();
         } catch (Exception e) {
             throw new IllegalStateException(e);
@@ -381,7 +544,9 @@ class PadesLtaTest {
             var b = new org.bouncycastle.cert.ocsp.jcajce.JcaBasicOCSPRespBuilder(ca.getPublicKey(),
                     new JcaDigestCalculatorProviderBuilder().build().get(org.bouncycastle.cert.ocsp.CertificateID.HASH_SHA1));
             for (var r : req.getRequestList()) {
-                b.addResponse(r.getCertID(), org.bouncycastle.cert.ocsp.CertificateStatus.GOOD);
+                b.addResponse(r.getCertID(), cachetRevoqueLe != null && r.getCertID().getSerialNumber().equals(dernierCachet)
+                        ? new org.bouncycastle.cert.ocsp.RevokedStatus(cachetRevoqueLe, org.bouncycastle.asn1.x509.CRLReason.keyCompromise)
+                        : org.bouncycastle.cert.ocsp.CertificateStatus.GOOD);
             }
             var basic = b.build(new JcaContentSignerBuilder("SHA256withRSA").build(cleCa.getPrivate()),
                     new org.bouncycastle.cert.X509CertificateHolder[]{new org.bouncycastle.cert.jcajce.JcaX509CertificateHolder(ca)}, new Date());

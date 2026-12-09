@@ -1,0 +1,4 @@
+# Site A (principal). Le site B porte la même configuration, avec sa base, son HSM et son horloge.
+site: a
+entree:
+  hote: confiance-a.exemple.test

@@ -35,6 +35,10 @@
     "Portail — connexion": {
       "chemin": "/connexion?retour=%2Ffacturation",
       "titre": "Connexion|Sign in"
+    },
+    "Portail — vérification publique": {
+      "chemin": "/verifier",
+      "titre": "Vérifier un document signé|Verify a signed document"
     }
   },
   "cas": {

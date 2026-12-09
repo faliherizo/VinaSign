@@ -9,13 +9,17 @@ import { SessionPortail } from './connexion/session-portail';
 
 /**
  * Écran de travail de la personne qui vient de se connecter, selon ses rôles ; null sans rôle utile au portail (la vitrine
- * reste alors affichée). Les enveloppes d'abord : c'est l'usage courant ; la facturation pour l'administrateur seul.
+ * reste alors affichée). Les enveloppes d'abord : c'est l'usage courant ; la facturation pour l'administrateur seul ; les
+ * demandes de cachet pour l'opérateur d'enregistrement de la plateforme.
  */
 export function ecranDeTravail(session: SessionPortail): string | null {
   if (session.aLeRole(ROLES.preparateur) || session.aLeRole(ROLES.auditeur)) {
     return '/enveloppes';
   }
-  return session.aLeRole(ROLES.administrateur) ? '/facturation' : null;
+  if (session.aLeRole(ROLES.administrateur)) {
+    return '/facturation';
+  }
+  return session.aLeRole(ROLES.operateur) ? '/cachets' : null;
 }
 
 /**

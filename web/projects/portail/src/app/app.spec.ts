@@ -50,9 +50,19 @@ describe('App (portail)', () => {
     expect(el.querySelector('a[href="/facturation"]')).toBeNull();
     expect(el.querySelector('a[href="/inscription"]')).toBeNull();
 
+    expect(el.querySelector('a[href="/cachets"]')).toBeNull();
+
+    client.chargerUtilisateur(utilisateur(['operateur-enregistrement'], { name: 'Alix' }));
+    detecter();
+    expect(el.querySelector('a[href="/cachets"]')?.textContent).toBe('nav.cachets');
+    expect(el.querySelector('a[href="/facturation"]')).toBeNull();
+    expect(el.querySelector('a[href="/fournisseurs"]')).toBeNull();
+
     client.chargerUtilisateur(utilisateur(['administrateur-organisation'], { name: 'Alix' }));
     detecter();
     expect(el.querySelector('a[href="/facturation"]')?.textContent).toBe('Facturation');
+    expect(el.querySelector('a[href="/fournisseurs"]')).not.toBeNull();
+    expect(el.querySelector('a[href="/cachets"]')).toBeNull();
     (el.querySelector('.outils button') as HTMLButtonElement).click();
     await Promise.resolve();
     detecter();

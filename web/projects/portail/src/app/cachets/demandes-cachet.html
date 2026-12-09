@@ -1,0 +1,44 @@
+<h1>{{ i18n.t('cachets.titre') }}</h1>
+<p class="aide">{{ i18n.t('cachets.aide') }}</p>
+@if (erreur()) {
+  <p class="bandeau erreur" role="alert">{{ i18n.t(erreur()) }}</p>
+}
+@if (confirmation()) {
+  <p class="bandeau succes" role="status">{{ i18n.t(confirmation()) }}</p>
+}
+@if (inactif()) {
+  <p class="vs-vide">{{ i18n.t('cachets.inactif') }}</p>
+} @else if (demandes(); as liste) {
+  @if (liste.length === 0) {
+    <p class="vs-vide">{{ i18n.t('cachets.aucune') }}</p>
+  } @else {
+    <ul class="demandes" [attr.aria-label]="i18n.t('cachets.titre')">
+      @for (d of liste; track d.id) {
+        <li class="vs-carte">
+          <h2 [id]="'demande-' + d.id">{{ d.sujet }}</h2>
+          <dl class="details">
+            <div><dt>{{ i18n.t('cachets.demandeur') }}</dt><dd>{{ d.demandeur }}</dd></div>
+            <div><dt>{{ i18n.t('cachets.demandeLe') }}</dt><dd>{{ date(d.demandeLe) }}</dd></div>
+          </dl>
+          <div class="decision">
+            <button type="button" class="principal" (click)="approuver(d)" [disabled]="envoi()" [attr.aria-describedby]="'demande-' + d.id">
+              {{ i18n.t('cachets.approuver') }}
+            </button>
+            <form class="refus" (submit)="$event.preventDefault(); refuser(d)">
+              <label [for]="'motif-' + d.id">{{ i18n.t('cachets.motif') }}</label>
+              <select [id]="'motif-' + d.id" [value]="choix()[d.id] ?? ''" (change)="choisir(d.id, $any($event.target).value)">
+                <option value="" disabled>{{ i18n.t('cachets.choisirMotif') }}</option>
+                @for (m of motifs(); track m.code) {
+                  <option [value]="m.code">{{ libelle(m) }}</option>
+                }
+              </select>
+              <button type="submit" [disabled]="envoi() || !choix()[d.id]" [attr.aria-describedby]="'demande-' + d.id">
+                {{ i18n.t('cachets.refuser') }}
+              </button>
+            </form>
+          </div>
+        </li>
+      }
+    </ul>
+  }
+}

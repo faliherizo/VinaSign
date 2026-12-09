@@ -1,5 +1,6 @@
 package ca.vinaitsolution.vinasign.organisation.infrastructure.web;
 
+import ca.vinaitsolution.vinasign.commun.application.port.ActeurCourant;
 import ca.vinaitsolution.vinasign.organisation.application.InscrireOrganisation;
 import ca.vinaitsolution.vinasign.organisation.application.dto.VueInscription;
 import jakarta.validation.Valid;
@@ -35,9 +36,11 @@ public class InscriptionController {
     }
 
     private final InscrireOrganisation inscription;
+    private final ActeurCourant acteur;
 
-    public InscriptionController(InscrireOrganisation inscription) {
+    public InscriptionController(InscrireOrganisation inscription, ActeurCourant acteur) {
         this.inscription = inscription;
+        this.acteur = acteur;
     }
 
     @PostMapping("/api/v1/signup")
@@ -70,7 +73,7 @@ public class InscriptionController {
     @PostMapping("/api/v1/platform/signups/{id}/approval")
     @PreAuthorize("hasRole('administrateur-plateforme')")
     public VueInscription valider(@PathVariable UUID id) {
-        return inscription.valider(id);
+        return inscription.valider(id, acteur.courant());
     }
 
     @PostMapping("/api/v1/platform/signups/{id}/rejection")

@@ -82,10 +82,13 @@ export function executer({ planchers: fichierPlanchers, csv, pit, doitRelever = 
 // point d'entrée de la ligne de commande : il ne fait que câbler les chemins du dépôt.
 /* node:coverage disable */
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  // --module confiance : service de confiance (VS-151), avec ses propres planchers ; serveur par défaut.
+  const indice = process.argv.indexOf('--module');
+  const module = indice > 0 ? process.argv[indice + 1] : 'serveur';
   process.exit(executer({
-    planchers: join(ICI, 'planchers.json'),
-    csv: join(RACINE, 'serveur/target/site/jacoco/jacoco.csv'),
-    pit: join(RACINE, 'serveur/target/pit-reports/mutations.xml'),
+    planchers: join(ICI, module === 'serveur' ? 'planchers.json' : `planchers-${module}.json`),
+    csv: join(RACINE, `${module}/target/site/jacoco/jacoco.csv`),
+    pit: join(RACINE, `${module}/target/pit-reports/mutations.xml`),
     doitRelever: process.argv.includes('--relever'),
   }));
 }

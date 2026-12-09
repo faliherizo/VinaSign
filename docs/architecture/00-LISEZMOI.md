@@ -14,9 +14,16 @@ la plateforme se vend en SaaS.
 2. **Ne pas repartir de zéro** : le module CLM du contrat contient déjà le moteur (PAdES-B-LTA, CAdES, horodatage,
    journal chaîné, portail signataire, webhooks HMAC, mesure par enveloppe), validé par pyHanko et veraPDF. On
    l'extrait sous tests de caractérisation ([VS-ADR-002](../adr/VS-ADR-002-extraction-du-moteur-clm.md)).
-3. **Confiance opérée, mais ancrée** : Vina opère signature, clés (HSM), horodatage et preuve. Les certificats
-   viennent d'une autorité reconnue partenaire. Vina ne devient pas autorité de certification
-   ([VS-ADR-003](../adr/VS-ADR-003-plateforme-de-confiance-operee.md)).
+3. **Confiance opérée de bout en bout, sans tiers** : Vina opère signature, clés (HSM propres), horodatage
+   (VinaSign Time), autorité de certification, statut et preuve
+   ([VS-ADR-010](../adr/VS-ADR-010-services-de-confiance-operes-par-vina.md), proposé, qui modifie
+   [VS-ADR-003](../adr/VS-ADR-003-plateforme-de-confiance-operee.md)). Une organisation peut choisir un autre
+   fournisseur par juridiction, parmi ceux du référentiel
+   ([VS-ADR-011](../adr/VS-ADR-011-fournisseur-de-confiance-par-organisation.md), proposé). Un signataire à l'identité
+   vérifiée signe avec un certificat individuel éphémère, émis sans opérateur et dont la clé ne sert qu'une fois
+   ([VS-ADR-012](../adr/VS-ADR-012-certificat-individuel-ephemere.md), proposé). L'indépendance technique est visée au 4 juin
+   2027 ; la reconnaissance par Adobe et les listes de confiance suit l'audit WebTrust, en 2028
+   ([09](09-Feuille-de-route-confiance.md)).
 4. **Mode empreinte** pour les applications de santé : le document ne quitte jamais le SAD ni Télésoin
    ([VS-ADR-005](../adr/VS-ADR-005-signature-d-empreinte.md)).
 5. **Pilote interne en production le 4 juin 2027** (SAD et Télésoin), V1 commerciale le 30 septembre 2027. Le CLM
@@ -32,16 +39,18 @@ la plateforme se vend en SaaS.
 | 02 | [Dossier d'architecture](02-Dossier-d-architecture.md) | C4, contextes métier, modèle de données, API v1, séquences, clés, exigences non fonctionnelles, déploiement |
 | 03 | [Sécurité et conformité](03-Securite-et-conformite.md) | STRIDE, contrôles, vérification continue, cadre juridique, certifications |
 | 04 | [Intégration des applications internes](04-Integration-applications-internes.md) | SAD (US-408), Télésoin, CLM, applications suivantes |
-| 05 | [Backlog et stories](05-Backlog-et-stories.md) | 14 épics, 77 stories, critères d'acceptation, points, sprint, définition de « terminé » |
+| 05 | [Backlog et stories](05-Backlog-et-stories.md) | 20 épics (dont la piste Confiance, VS-E15 à VS-E20), 77 stories plus 35 pour la confiance, critères d'acceptation, points, sprint, définition de « terminé » |
 | 06 | [Planning](06-Planning.md) | Jalons, sprints, phase 0, équipe, budget, risques |
 | 07 | [Modèle SaaS](07-Modele-SaaS.md) | Plans, unité facturée, exigences propres au SaaS, positionnement |
-| ADR | [adr/](../adr/) | VS-ADR-001 à 007 (MADR) |
+| 09 | [Feuille de route Confiance](09-Feuille-de-route-confiance.md) | Horodatage, AC, statut et clés sans tiers : analyse du [document stratégique](VinaSign_Roadmap_Implementation_Trust.md), dépendances, jalons T0 à T4, calendrier, risques |
+| ADR | [adr/](../adr/) | VS-ADR-001 à 012 (MADR) |
 
 ## Décisions attendues à J0 (18 décembre 2026)
 
 - [ ] Accepter VS-ADR-001 à 007.
 - [ ] Nommer l'équipe (≈ 4,25 équivalents temps plein) et réserver la capacité de `soins-virtuel` en S9.
-- [ ] Présélectionner l'autorité de certification, les autorités d'horodatage, le relais courriel et la passerelle
-  SMS.
+- [ ] Accepter VS-ADR-010 ; commander les HSM ; présélectionner l'auditeur WebTrust
+  ([09](09-Feuille-de-route-confiance.md), § 8). Aucune autorité de certification ni d'horodatage tierce à retenir.
+- [ ] Présélectionner le relais courriel et la passerelle SMS.
 - [ ] Mandater le conseiller juridique.
 - [ ] Choisir entre le scénario complet et la variante réduite ([06](06-Planning.md), § 5).

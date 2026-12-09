@@ -3,6 +3,7 @@ import { When } from './fixtures'
 import { readFileSync } from 'fs'
 import { join } from 'path'
 import { PDF_MINIMAL, substituer } from '../outils/cas'
+import { utilisateurPlateforme } from '../outils/application'
 
 /**
  * Connexion au portail par son fournisseur d'identité (VS-ADR-009) : code d'autorisation avec PKCE, chez le fournisseur
@@ -38,4 +39,9 @@ When('je joins un document PDF dans le champ {string}', async ({ page }, champ: 
 When('je joins le document Word {string} dans le champ {string}', async ({ page }, fichier: string, champ: string) => {
   await page.getByLabel(new RegExp(champ, 'i')).setInputFiles({ name: fichier, mimeType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
     buffer: readFileSync(join(process.cwd(), 'donnees/fichiers', fichier)) })
+})
+
+/** Personne de la plateforme créée par l'exploitation avec ce rôle (référentiel role-portail) ; son courriel devient une variable. */
+When('{string} est un utilisateur de la plateforme avec le rôle {string}', async ({ monde }, nom: string, role: string) => {
+  monde.variables[nom] = await utilisateurPlateforme(role)
 })

@@ -101,16 +101,21 @@ export async function jetonPortail(courriel: string, mfa: boolean): Promise<stri
   return (await r.json()).access_token
 }
 
-/** Administrateur de la plateforme, créé par l'exploitation (aucune API ne le crée) ; rend son courriel. */
-export async function administrateurPlateforme(): Promise<string> {
+/** Utilisateur de la plateforme (sans organisation) avec ce rôle, créé par l'exploitation : aucune API ne le crée. Rend son courriel. */
+export async function utilisateurPlateforme(role: string): Promise<string> {
   const courriel = `plateforme-${randomUUID()}@exemple.ca`
   const db = await base()
   try {
-    await db.query(`INSERT INTO utilisateur_portail (id, courriel, roles) VALUES ($1, $2, ARRAY['administrateur-plateforme'])`, [randomUUID(), courriel])
+    await db.query(`INSERT INTO utilisateur_portail (id, courriel, roles) VALUES ($1, $2, ARRAY[$3])`, [randomUUID(), courriel, role])
   } finally {
     await db.end()
   }
   return courriel
+}
+
+/** Administrateur de la plateforme ; rend son courriel. */
+export function administrateurPlateforme(): Promise<string> {
+  return utilisateurPlateforme('administrateur-plateforme')
 }
 
 /** Trousseau de l'exécution : clés générées à la demande, désignées par un nom dans les cas (jamais de clé figée). */

@@ -53,6 +53,9 @@ jobs:
         with: { distribution: temurin, java-version: '21', cache: maven }
       - uses: actions/setup-node@v4
         with: { node-version: '22', cache: npm, cache-dependency-path: web/package-lock.json }
+      # Module PKCS#11 des essais du cachet (VS-152) : SoftHSM2, chargé dans la JVM des tests.
+      - name: SoftHSM2
+        run: sudo apt-get update -q && sudo apt-get install -y -q softhsm2
       - name: Serveur — tests, architecture, couverture par classe et agrégée
         working-directory: serveur
         run: mvn -B verify

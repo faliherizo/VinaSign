@@ -1,0 +1,152 @@
+# Services de confiance (VS-ADR-010). Toute valeur d'environnement vient de l'extérieur : aucun hôte ni secret ici.
+spring:
+  application:
+    name: vinasign-confiance
+  main:
+    banner-mode: off
+  datasource:
+    # Base ou schéma propres au service : jamais ceux de la plateforme. Le schéma « confiance » est créé par le
+    # provisionnement de la base (rôle propriétaire), Liquibase y écrit ses tables et son journal.
+    url: ${VINASIGN_CONFIANCE_BD_URL}
+    username: ${VINASIGN_CONFIANCE_BD_UTILISATEUR}
+    password: ${VINASIGN_CONFIANCE_BD_MOT_DE_PASSE}
+  liquibase:
+    change-log: classpath:db/changelog/db.changelog-master.yaml
+    default-schema: confiance
+    liquibase-schema: confiance
+  ssl:
+    bundle:
+      pem:
+        interne:
+          keystore:
+            certificate: ${VINASIGN_CONFIANCE_TLS_CERTIFICAT}
+            private-key: ${VINASIGN_CONFIANCE_TLS_CLE}
+          truststore:
+            certificate: ${VINASIGN_CONFIANCE_TLS_AC_CLIENTS}
+
+server:
+  # Connecteur interne : TLS, certificat client exigé (mTLS) ; la plateforme seulement.
+  port: ${VINASIGN_CONFIANCE_PORT_INTERNE:8443}
+  ssl:
+    bundle: interne
+    client-auth: need
+  error:
+    include-message: never
+    include-stacktrace: never
+    include-exception: false
+    include-binding-errors: never
+
+vinasign:
+  confiance:
+    exposition:
+      port-public: ${VINASIGN_CONFIANCE_PORT_PUBLIC:8080}
+      clients-autorises: ${VINASIGN_CONFIANCE_CLIENTS_AUTORISES}
+    horodatage:
+      # OID de la politique sous l'arc d'entreprise IANA de Vina (décision T0 : PEN à obtenir) ; aucune valeur par défaut.
+      politique: ${VINASIGN_CONFIANCE_TSA_POLITIQUE}
+      # SHA-256, SHA-384, SHA-512 (SHA-1 est refusé par le domaine, quelle que soit cette liste).
+      algorithmes: ${VINASIGN_CONFIANCE_TSA_ALGORITHMES:2.16.840.1.101.3.4.2.1,2.16.840.1.101.3.4.2.2,2.16.840.1.101.3.4.2.3}
+      exactitude: ${VINASIGN_CONFIANCE_TSA_EXACTITUDE:1s}
+      tolerance: ${VINASIGN_CONFIANCE_TSA_TOLERANCE:100ms}
+      # Vrai en laboratoire seulement, tant que l'écart à UTC n'est pas mesuré (VS-161) ; faux par défaut : refus d'émettre.
+      horloge-non-surveillee-toleree: ${VINASIGN_CONFIANCE_TSA_HORLOGE_NON_SURVEILLEE_TOLEREE:false}
+      module-pkcs11: ${VINASIGN_CONFIANCE_TSA_MODULE_PKCS11}
+      pin: ${VINASIGN_CONFIANCE_TSA_PIN}
+      # Unités d'horodatage (VS-162) : une clé du module et son certificat chacune. Pour renouveler la clé sans
+      # interruption, déclarer une seconde unité avant la fin d'usage de la première ; la plus récente signe dès son
+      # début de validité, l'ancienne cesse à la fin de sa période d'usage, ses jetons restant vérifiables.
+      unites:
+        courante:
+          etiquette: ${VINASIGN_CONFIANCE_TSA_ETIQUETTE}
+          chaine: ${VINASIGN_CONFIANCE_TSA_CHAINE}
+      # Période d'usage d'une clé, depuis le début de validité de son certificat : plus courte que la validité
+      # (profil tsa : P1095D), sinon le service refuse de démarrer.
+      usage-cle: ${VINASIGN_CONFIANCE_TSA_USAGE_CLE:P365D}
+      taille-maximale-demande: ${VINASIGN_CONFIANCE_TSA_TAILLE_MAXIMALE_DEMANDE:4096}
+      # Surveillance par chrony (VS-161, infra/chrony/chrony.conf). Sans chronyc, l'horloge n'est pas surveillée.
+      # L'écart retenu est la borne d'erreur de chrony ; il n'est connu qu'avec au moins trois sources NTS retenues et un
+      # relevé plus récent que la fraîcheur. Au-delà de la tolérance, la TSA refuse et l'alerte est consignée au journal.
+      horloge:
+        chronyc: ${VINASIGN_CONFIANCE_TSA_CHRONYC:}
+        sources-minimales: ${VINASIGN_CONFIANCE_TSA_SOURCES_MINIMALES:3}
+        releve: ${VINASIGN_CONFIANCE_TSA_RELEVE:PT16S}
+        fraicheur: ${VINASIGN_CONFIANCE_TSA_FRAICHEUR:PT1M}
+        delai-commande: ${VINASIGN_CONFIANCE_TSA_DELAI_CHRONYC:PT5S}
+    # Hiérarchie d'AC Vina (VS-170). Les profils suivent RFC 5280 et ETSI EN 319 412 ; le domaine refuse un profil
+    # incohérent au démarrage. Les AC en ligne (Signatures, Infrastructure) sont déclarées par l'environnement du
+    # déploiement ; la racine, hors ligne, ne l'est jamais : sa clé n'est ouverte qu'en cérémonie (VS-154).
+    autorite:
+      module-pkcs11: ${VINASIGN_CONFIANCE_AC_MODULE_PKCS11:}
+      pin: ${VINASIGN_CONFIANCE_AC_PIN:}
+      profils:
+        racine:
+          autorite: true
+          longueur-chemin: 1
+          usages: [signature-certificat, signature-crl]
+          validite: ${VINASIGN_CONFIANCE_AC_VALIDITE_RACINE:P7300D}
+        ac-emettrice:
+          autorite: true
+          longueur-chemin: 0
+          usages: [signature-certificat, signature-crl]
+          politique: ${VINASIGN_CONFIANCE_AC_POLITIQUE:}
+          validite: ${VINASIGN_CONFIANCE_AC_VALIDITE_EMETTRICE:P3650D}
+        tsa:
+          usages: [signature-numerique]
+          usages-etendus: [1.3.6.1.5.5.7.3.8]
+          usage-etendu-critique: true
+          politique: ${VINASIGN_CONFIANCE_TSA_POLITIQUE:}
+          validite: ${VINASIGN_CONFIANCE_AC_VALIDITE_TSA:P1095D}
+        delegue-ocsp:
+          usages: [signature-numerique]
+          usages-etendus: [1.3.6.1.5.5.7.3.9]
+          ocsp-sans-verification: true
+          validite: ${VINASIGN_CONFIANCE_AC_VALIDITE_DELEGUE_OCSP:P90D}
+        # Cachet d'une organisation (personne morale, ETSI EN 319 412-3) : signature et engagement sur le contenu.
+        cachet-organisation:
+          usages: [signature-numerique, non-repudiation]
+          politique: ${VINASIGN_CONFIANCE_AC_POLITIQUE:}
+          validite: ${VINASIGN_CONFIANCE_AC_VALIDITE_CACHET:P1095D}
+        # Certificat individuel éphémère (personne physique, ETSI EN 319 412-2), émis sur identité vérifiée pour une seule
+        # signature (VS-173, VS-ADR-012) : sa validité ne peut dépasser enregistrement.individuel.validite-maximale.
+        certificat-individuel:
+          usages: [signature-numerique, non-repudiation]
+          politique: ${VINASIGN_CONFIANCE_AC_POLITIQUE:}
+          validite: ${VINASIGN_CONFIANCE_AC_VALIDITE_INDIVIDUEL:PT1H}
+    # Autorité d'enregistrement (VS-172) : profils d'entité finale ouverts aux demandes, par AC en ligne, déclarés par
+    # l'environnement du déploiement (ex. admissibles.signatures: [cachet-organisation]). Aucun par défaut : sans
+    # déclaration, toute demande est refusée. Un profil d'AC, de TSA ou de délégué OCSP n'y figure jamais.
+    enregistrement:
+      admissibles: {}
+      # Émission individuelle sans opérateur, sur attestation d'identité fraîche (VS-173, VS-ADR-012) : profils par AC
+      # (ex. admissibles.signatures: [certificat-individuel]) et niveaux d'assurance acceptés, déclarés par
+      # l'environnement. Aucun par défaut : sans déclaration, toute émission individuelle est refusée.
+      individuel:
+        admissibles: {}
+        assurances: []
+        fraicheur: ${VINASIGN_CONFIANCE_INDIVIDUEL_FRAICHEUR:PT15M}
+        validite-maximale: ${VINASIGN_CONFIANCE_INDIVIDUEL_VALIDITE_MAXIMALE:PT1H}
+    # Sondes synthétiques du statut (VS-182) : CRL et OCSP de chaque AC en ligne, lus par l'adresse publique ; alerte au
+    # journal quand la prochaine mise à jour annoncée est à moins du préavis ; bilan sur /sante/statut.
+    sondes:
+      adresse: ${VINASIGN_CONFIANCE_SONDES_ADRESSE:${vinasign.confiance.publication.adresse}}
+      intervalle: ${VINASIGN_CONFIANCE_SONDES_INTERVALLE:PT1M}
+      premier: ${VINASIGN_CONFIANCE_SONDES_PREMIER:PT30S}
+      preavis: ${VINASIGN_CONFIANCE_SONDES_PREAVIS:PT2H}
+      delai: ${VINASIGN_CONFIANCE_SONDES_DELAI:PT5S}
+    # Publication des ancres (VS-175). Les certificats émis portent AIA et CDP dérivés de l'adresse publique :
+    # <adresse>/ac/<code>.cer et <adresse>/crl/<code>.crl. Sans adresse, ils n'en portent pas. La racine hors ligne se
+    # publie sous « certificats.<code> » (fichier PEM) ; les politiques (PDF) sous « politiques.<code> ».
+    publication:
+      adresse: ${VINASIGN_CONFIANCE_ADRESSE_PUBLIQUE:}
+    # CRL des AC en ligne (VS-181) : chaque instance vérifie à l'intervalle donné si une CRL est due ; l'archive n'en
+    # accepte qu'une par numéro. Cadence par AC en ligne, sous « autorites.<code> » : periode (ex. PT12H), validite (ex. P7D).
+    crl:
+      verification: ${VINASIGN_CONFIANCE_CRL_VERIFICATION:PT5M}
+    # Répondeur OCSP (VS-180). Un délégué par AC en ligne : certificat émis par l'AC (profil delegue-ocsp), clé dans le
+    # module. Sans délégué déclaré, toute demande reçoit « unauthorized ».
+    statut:
+      validite: ${VINASIGN_CONFIANCE_OCSP_VALIDITE:PT4H}
+      interrogations-maximales: ${VINASIGN_CONFIANCE_OCSP_INTERROGATIONS_MAXIMALES:10}
+      taille-maximale-demande: ${VINASIGN_CONFIANCE_OCSP_TAILLE_MAXIMALE_DEMANDE:4096}
+      module-pkcs11: ${VINASIGN_CONFIANCE_OCSP_MODULE_PKCS11:}
+      pin: ${VINASIGN_CONFIANCE_OCSP_PIN:}

@@ -17,6 +17,13 @@ etape "1. Serveur : tests, architecture, couverture par classe (≥ 96 %), SBOM,
 node --test 'qualite/*.test.mjs' > /dev/null
 node qualite/cliquet.mjs
 
+etape "1b. Services de confiance : mTLS, journal, TSA, scénarios BDD (src/bdd), couverture par classe, cliquet"
+(cd confiance && JAVA_HOME="$JAVA21" mvn -q verify)
+node qualite/cliquet.mjs --module confiance
+
+etape "1c. Validation conforme : indications EN 319 102-1 de VinaSign comparées à l'oracle EU DSS (écarts motivés seulement)"
+JAVA_HOME="$JAVA21" conformite/oracle-dss/comparer.sh
+
 etape "2. Interfaces : tests et couverture par fichier, constructions de production"
 (cd web && npm ci --silent && for p in commun portail signataire; do npx ng test "$p" --watch=false; done \
   && npx ng build portail && npx ng build signataire)

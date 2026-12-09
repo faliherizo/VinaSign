@@ -52,6 +52,7 @@ describe('demarrerSession', () => {
   it('une connexion lancée depuis la vitrine ouvre l\'écran de travail selon les rôles', async () => {
     const cas: [string[], string][] = [[['preparateur'], '/enveloppes'], [['auditeur'], '/enveloppes'],
       [['administrateur-organisation', 'auditeur'], '/enveloppes'], [['administrateur-organisation'], '/facturation'],
+      [['operateur-enregistrement'], '/cachets'], [['administrateur-organisation', 'operateur-enregistrement'], '/facturation'],
       [['administrateur-plateforme'], '/'], [[], '/']];
     for (const [roles, attendu] of cas) {
       const h = historique();

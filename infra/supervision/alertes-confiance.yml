@@ -1,0 +1,19 @@
+# VS-182 — règles Prometheus des services de confiance. Le bilan est lu par json_exporter (json-exporter.yml) sur chaque
+# site ; « site » vient de la configuration de collecte. L'échéance est jugée par le service au préavis
+# VINASIGN_CONFIANCE_SONDES_PREAVIS (état « a-echeance ») ; un bilan illisible est lui-même une alerte.
+groups:
+  - name: vinasign-confiance-statut
+    rules:
+      - alert: StatutSondeEnAlerte
+        expr: vinasign_statut_sonde_sain == 0
+        for: 5m
+        labels: { severite: critique }
+        annotations:
+          resume: "Sonde {{ $labels.service }} de l'AC {{ $labels.autorite }} en état {{ $labels.etat }} ({{ $labels.site }})"
+          action: "Voir le journal des opérations (statut-sonde-alerte) et le runbook de publication des CRL et du répondeur OCSP."
+      - alert: StatutBilanIndisponible
+        expr: up{job="vinasign-confiance-statut"} == 0 or absent(vinasign_statut_sonde_sain)
+        for: 10m
+        labels: { severite: majeure }
+        annotations:
+          resume: "Bilan des sondes du statut illisible : /sante/statut injoignable ou sans passage"

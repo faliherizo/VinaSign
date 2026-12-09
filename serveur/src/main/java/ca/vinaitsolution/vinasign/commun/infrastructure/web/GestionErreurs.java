@@ -45,7 +45,7 @@ public class GestionErreurs {
         return probleme(HttpStatus.BAD_REQUEST, "requete-invalide", e.getMessage());
     }
 
-    static ProblemDetail probleme(HttpStatus statut, String type, String detail) {
+    public static ProblemDetail probleme(HttpStatus statut, String type, String detail) {
         ProblemDetail p = ProblemDetail.forStatusAndDetail(statut, detail);
         p.setType(URI.create(BASE + type));
         return p;

@@ -1,0 +1,24 @@
+# VS-182 — lecture du bilan des sondes (/sante/statut) par prometheus-community/json_exporter, module « statut ».
+# Une série par AC et par service : 1 si saine, 0 sinon ; l'étiquette « etat » dit laquelle des alertes (a-echeance,
+# expire, echec). L'échéance elle-même est jugée par le service, au préavis configuré.
+modules:
+  statut:
+    # /sante/statut répond 503 en alerte : le corps reste à lire.
+    valid_status_codes: [200, 503]
+    metrics:
+      - name: vinasign_statut_sonde
+        type: object
+        help: "Sonde du statut (CRL ou OCSP) d'une AC ; série « _sain » : 1 si saine, 0 sinon"
+        path: '{.sondes[*]}'
+        labels:
+          autorite: '{.autorite}'
+          service: '{.service}'
+          etat: '{.etat}'
+        values:
+          sain: '{.etat}'
+        valueconverter:
+          sain:
+            sain: 1
+            a-echeance: 0
+            expire: 0
+            echec: 0

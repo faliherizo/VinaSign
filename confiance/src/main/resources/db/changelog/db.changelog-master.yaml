@@ -1,0 +1,304 @@
+# Schéma propre aux services de confiance (VS-151) : aucune table partagée avec la plateforme.
+databaseChangeLog:
+  - changeSet:
+      id: 001-schema-confiance
+      author: vinasign
+      comment: "Le schéma existe (provisionnement) ; ce jeu documente son rôle."
+      changes:
+        - sql:
+            sql: "COMMENT ON SCHEMA confiance IS 'Services de confiance VinaSign (VS-ADR-010) : horodatage, AC, statut, journal'"
+
+  # VS-155 : journal chaîné des opérations de confiance. Codes d'opération = référentiel (libellés par langue).
+  - changeSet:
+      id: 002-journal-operation
+      author: vinasign
+      changes:
+        - createTable:
+            tableName: type_operation_confiance
+            remarks: "Référentiel des opérations de confiance consignées au journal"
+            columns:
+              - column: { name: code, type: varchar(60), constraints: { primaryKey: true } }
+              - column: { name: libelle_fr, type: varchar(200), constraints: { nullable: false } }
+              - column: { name: libelle_en, type: varchar(200), constraints: { nullable: false } }
+              - column: { name: ordre, type: int, constraints: { nullable: false } }
+              - column: { name: actif, type: boolean, defaultValueBoolean: true, constraints: { nullable: false } }
+        - createTable:
+            tableName: journal_operation
+            remarks: "Journal chaîné SHA-256, ajout seulement : aucune donnée personnelle (références techniques)"
+            columns:
+              - column: { name: rang, type: bigint, constraints: { primaryKey: true } }
+              - column: { name: instant, type: "timestamp(6) with time zone", constraints: { nullable: false } }
+              - column:
+                  name: operation
+                  type: varchar(60)
+                  constraints: { nullable: false, foreignKeyName: fk_journal_type_operation, referencedTableName: type_operation_confiance, referencedColumnNames: code }
+              - column: { name: acteur, type: varchar(90), constraints: { nullable: false } }
+              - column: { name: objet, type: varchar(90), constraints: { nullable: false } }
+              - column: { name: details, type: varchar(4000), constraints: { nullable: false } }
+              - column: { name: precedente, type: char(64), constraints: { nullable: false, unique: true, uniqueConstraintName: uq_journal_precedente } }
+              - column: { name: empreinte, type: char(64), constraints: { nullable: false, unique: true, uniqueConstraintName: uq_journal_empreinte } }
+        - sql:
+            splitStatements: false
+            sql: |
+              CREATE FUNCTION journal_operation_ajout_seulement() RETURNS trigger LANGUAGE plpgsql AS $$
+              BEGIN
+                RAISE EXCEPTION 'journal_operation : ajout seulement (VS-155)';
+              END $$;
+              CREATE TRIGGER journal_operation_immuable BEFORE UPDATE OR DELETE ON journal_operation
+                FOR EACH ROW EXECUTE FUNCTION journal_operation_ajout_seulement();
+              CREATE TRIGGER journal_operation_non_vidable BEFORE TRUNCATE ON journal_operation
+                FOR EACH STATEMENT EXECUTE FUNCTION journal_operation_ajout_seulement();
+
+  - changeSet:
+      id: 003-types-operation-initiaux
+      author: vinasign
+      comment: "Valeurs initiales du référentiel, désignées par leur code ; d'autres s'ajoutent en base sans redéploiement."
+      changes:
+        - insert: { tableName: type_operation_confiance, columns: [ { column: { name: code, value: service-demarre } }, { column: { name: libelle_fr, value: "Service démarré" } }, { column: { name: libelle_en, value: "Service started" } }, { column: { name: ordre, valueNumeric: 10 } } ] }
+        - insert: { tableName: type_operation_confiance, columns: [ { column: { name: code, value: configuration-modifiee } }, { column: { name: libelle_fr, value: "Configuration modifiée" } }, { column: { name: libelle_en, value: "Configuration changed" } }, { column: { name: ordre, valueNumeric: 20 } } ] }
+        - insert: { tableName: type_operation_confiance, columns: [ { column: { name: code, value: cle-generee } }, { column: { name: libelle_fr, value: "Clé générée dans le module" } }, { column: { name: libelle_en, value: "Key generated in the module" } }, { column: { name: ordre, valueNumeric: 30 } } ] }
+        - insert: { tableName: type_operation_confiance, columns: [ { column: { name: code, value: certificat-emis } }, { column: { name: libelle_fr, value: "Certificat émis" } }, { column: { name: libelle_en, value: "Certificate issued" } }, { column: { name: ordre, valueNumeric: 40 } } ] }
+        - insert: { tableName: type_operation_confiance, columns: [ { column: { name: code, value: revocation-confirmee } }, { column: { name: libelle_fr, value: "Révocation confirmée" } }, { column: { name: libelle_en, value: "Revocation confirmed" } }, { column: { name: ordre, valueNumeric: 50 } } ] }
+        - insert: { tableName: type_operation_confiance, columns: [ { column: { name: code, value: crl-publiee } }, { column: { name: libelle_fr, value: "CRL publiée" } }, { column: { name: libelle_en, value: "CRL published" } }, { column: { name: ordre, valueNumeric: 60 } } ] }
+        - insert: { tableName: type_operation_confiance, columns: [ { column: { name: code, value: horloge-hors-tolerance } }, { column: { name: libelle_fr, value: "Horloge hors tolérance" } }, { column: { name: libelle_en, value: "Clock out of tolerance" } }, { column: { name: ordre, valueNumeric: 70 } } ] }
+
+  # VS-180 : registre des certificats émis par les AC en ligne (source du statut OCSP et des CRL). Un numéro absent du
+  # registre n'est jamais « bon ». Motifs de révocation RFC 5280 § 5.3.1 en référentiel (libellés par langue, code CRL
+  # en attribut) ; la révocation elle-même arrive avec VS-174.
+  - changeSet:
+      id: 004-registre-certificats
+      author: vinasign
+      changes:
+        - createTable:
+            tableName: motif_revocation_certificat
+            remarks: "Référentiel des motifs de révocation (RFC 5280 § 5.3.1) ; code_crl = valeur de CRLReason"
+            columns:
+              - column: { name: code, type: varchar(60), constraints: { primaryKey: true } }
+              - column: { name: libelle_fr, type: varchar(200), constraints: { nullable: false } }
+              - column: { name: libelle_en, type: varchar(200), constraints: { nullable: false } }
+              - column: { name: code_crl, type: int, constraints: { nullable: false, unique: true, uniqueConstraintName: uq_motif_revocation_code_crl } }
+              - column: { name: ordre, type: int, constraints: { nullable: false } }
+              - column: { name: actif, type: boolean, defaultValueBoolean: true, constraints: { nullable: false } }
+        - createTable:
+            tableName: certificat_emis
+            remarks: "Certificats émis par une AC en ligne : numéro de série (hexadécimal), validité, révocation ; aucun sujet"
+            columns:
+              - column: { name: autorite, type: varchar(60), constraints: { primaryKey: true, primaryKeyName: pk_certificat_emis } }
+              - column: { name: numero, type: varchar(40), constraints: { primaryKey: true, primaryKeyName: pk_certificat_emis } }
+              - column: { name: profil, type: varchar(60), constraints: { nullable: false } }
+              - column: { name: debut, type: "timestamp(6) with time zone", constraints: { nullable: false } }
+              - column: { name: fin, type: "timestamp(6) with time zone", constraints: { nullable: false } }
+              - column: { name: revoque_le, type: "timestamp(6) with time zone" }
+              - column:
+                  name: motif_revocation
+                  type: varchar(60)
+                  constraints: { foreignKeyName: fk_certificat_motif, referencedTableName: motif_revocation_certificat, referencedColumnNames: code }
+        - sql:
+            sql: >-
+              ALTER TABLE certificat_emis ADD CONSTRAINT ck_certificat_revocation
+              CHECK ((revoque_le IS NULL) = (motif_revocation IS NULL));
+              ALTER TABLE certificat_emis ADD CONSTRAINT ck_certificat_numero CHECK (numero ~ '^[1-9a-f][0-9a-f]{0,39}$')
+
+  - changeSet:
+      id: 005-motifs-revocation-initiaux
+      author: vinasign
+      changes:
+        - insert: { tableName: motif_revocation_certificat, columns: [ { column: { name: code, value: non-specifie } }, { column: { name: libelle_fr, value: "Non spécifié" } }, { column: { name: libelle_en, value: "Unspecified" } }, { column: { name: code_crl, valueNumeric: 0 } }, { column: { name: ordre, valueNumeric: 10 } } ] }
+        - insert: { tableName: motif_revocation_certificat, columns: [ { column: { name: code, value: compromission-cle } }, { column: { name: libelle_fr, value: "Compromission de la clé" } }, { column: { name: libelle_en, value: "Key compromise" } }, { column: { name: code_crl, valueNumeric: 1 } }, { column: { name: ordre, valueNumeric: 20 } } ] }
+        - insert: { tableName: motif_revocation_certificat, columns: [ { column: { name: code, value: compromission-ac } }, { column: { name: libelle_fr, value: "Compromission de l'AC" } }, { column: { name: libelle_en, value: "CA compromise" } }, { column: { name: code_crl, valueNumeric: 2 } }, { column: { name: ordre, valueNumeric: 30 } } ] }
+        - insert: { tableName: motif_revocation_certificat, columns: [ { column: { name: code, value: changement-affiliation } }, { column: { name: libelle_fr, value: "Changement d'affiliation" } }, { column: { name: libelle_en, value: "Affiliation changed" } }, { column: { name: code_crl, valueNumeric: 3 } }, { column: { name: ordre, valueNumeric: 40 } } ] }
+        - insert: { tableName: motif_revocation_certificat, columns: [ { column: { name: code, value: remplace } }, { column: { name: libelle_fr, value: "Remplacé" } }, { column: { name: libelle_en, value: "Superseded" } }, { column: { name: code_crl, valueNumeric: 4 } }, { column: { name: ordre, valueNumeric: 50 } } ] }
+        - insert: { tableName: motif_revocation_certificat, columns: [ { column: { name: code, value: cessation-activite } }, { column: { name: libelle_fr, value: "Cessation d'activité" } }, { column: { name: libelle_en, value: "Cessation of operation" } }, { column: { name: code_crl, valueNumeric: 5 } }, { column: { name: ordre, valueNumeric: 60 } } ] }
+        - insert: { tableName: motif_revocation_certificat, columns: [ { column: { name: code, value: suspension } }, { column: { name: libelle_fr, value: "Suspension" } }, { column: { name: libelle_en, value: "Certificate hold" } }, { column: { name: code_crl, valueNumeric: 6 } }, { column: { name: ordre, valueNumeric: 70 } } ] }
+        - insert: { tableName: motif_revocation_certificat, columns: [ { column: { name: code, value: privilege-retire } }, { column: { name: libelle_fr, value: "Privilège retiré" } }, { column: { name: libelle_en, value: "Privilege withdrawn" } }, { column: { name: code_crl, valueNumeric: 9 } }, { column: { name: ordre, valueNumeric: 80 } } ] }
+
+  # VS-181 : CRL publiées par AC, en ajout seulement. Le numéro est unique par AC : deux instances ne publient jamais
+  # deux CRL de même numéro ; la plus récente est celle que sert /crl/{ac}.crl.
+  - changeSet:
+      id: 006-crl-publiee
+      author: vinasign
+      changes:
+        - createTable:
+            tableName: crl_publiee
+            remarks: "CRL publiées par les AC en ligne : numéro (cRLNumber), thisUpdate, nextUpdate, DER signé"
+            columns:
+              - column: { name: autorite, type: varchar(60), constraints: { primaryKey: true, primaryKeyName: pk_crl_publiee } }
+              - column: { name: numero, type: bigint, constraints: { primaryKey: true, primaryKeyName: pk_crl_publiee } }
+              - column: { name: debut, type: "timestamp(6) with time zone", constraints: { nullable: false } }
+              - column: { name: fin, type: "timestamp(6) with time zone", constraints: { nullable: false } }
+              - column: { name: der, type: bytea, constraints: { nullable: false } }
+        - sql:
+            splitStatements: false
+            sql: >-
+              CREATE FUNCTION crl_publiee_ajout_seulement() RETURNS trigger LANGUAGE plpgsql AS $$
+              BEGIN RAISE EXCEPTION 'crl_publiee : ajout seulement'; END $$;
+              CREATE TRIGGER crl_publiee_ajout_seulement BEFORE UPDATE OR DELETE ON crl_publiee
+              FOR EACH ROW EXECUTE FUNCTION crl_publiee_ajout_seulement();
+
+  # VS-161 : relevés de synchronisation de l'horloge de la TSA, conservés en ajout seulement : preuve, pour l'audit, que
+  # l'exactitude déclarée dans les jetons était tenue. Durées en nanosecondes.
+  - changeSet:
+      id: 007-releve-horloge
+      author: vinasign
+      changes:
+        - createTable:
+            tableName: releve_horloge
+            remarks: "Relevés de chrony : décalage, dispersion et délai à la référence, sources NTS retenues"
+            columns:
+              - column: { name: id, type: bigint, autoIncrement: true, constraints: { primaryKey: true, primaryKeyName: pk_releve_horloge } }
+              - column: { name: le, type: "timestamp(6) with time zone", constraints: { nullable: false } }
+              - column: { name: synchronisee, type: boolean, constraints: { nullable: false } }
+              - column: { name: decalage_ns, type: bigint, constraints: { nullable: false } }
+              - column: { name: dispersion_racine_ns, type: bigint, constraints: { nullable: false } }
+              - column: { name: delai_racine_ns, type: bigint, constraints: { nullable: false } }
+              - column: { name: sources_authentifiees, type: int, constraints: { nullable: false } }
+        - createIndex:
+            tableName: releve_horloge
+            indexName: ix_releve_horloge_le
+            columns:
+              - column: { name: le }
+        - sql:
+            splitStatements: false
+            sql: >-
+              CREATE FUNCTION releve_horloge_ajout_seulement() RETURNS trigger LANGUAGE plpgsql AS $$
+              BEGIN RAISE EXCEPTION 'releve_horloge : ajout seulement'; END $$;
+              CREATE TRIGGER releve_horloge_ajout_seulement BEFORE UPDATE OR DELETE ON releve_horloge
+              FOR EACH ROW EXECUTE FUNCTION releve_horloge_ajout_seulement();
+
+  # VS-172 : autorité d'enregistrement. Une demande se décide une fois, par un opérateur distinct du demandeur (la table
+  # le refuse aussi) ; un refus porte un motif du référentiel. Les opérateurs sont des identifiants opaques.
+  - changeSet:
+      id: 008-demande-certificat
+      author: vinasign
+      changes:
+        - createTable:
+            tableName: motif_refus_enregistrement
+            remarks: "Référentiel des motifs de refus d'une demande de certificat"
+            columns:
+              - column: { name: code, type: varchar(60), constraints: { primaryKey: true } }
+              - column: { name: libelle_fr, type: varchar(200), constraints: { nullable: false } }
+              - column: { name: libelle_en, type: varchar(200), constraints: { nullable: false } }
+              - column: { name: ordre, type: int, constraints: { nullable: false } }
+              - column: { name: actif, type: boolean, defaultValueBoolean: true, constraints: { nullable: false } }
+        - createTable:
+            tableName: demande_certificat
+            remarks: "Demandes de certificat devant l'autorité d'enregistrement ; le sujet n'est jamais consigné au journal"
+            columns:
+              - column: { name: id, type: uuid, constraints: { primaryKey: true, primaryKeyName: pk_demande_certificat } }
+              - column: { name: autorite, type: varchar(60), constraints: { nullable: false } }
+              - column: { name: profil, type: varchar(60), constraints: { nullable: false } }
+              - column: { name: sujet, type: varchar(1000), constraints: { nullable: false } }
+              - column: { name: cle_publique, type: bytea, constraints: { nullable: false } }
+              - column: { name: demandeur, type: varchar(80), constraints: { nullable: false } }
+              - column: { name: deposee_le, type: "timestamp(6) with time zone", constraints: { nullable: false } }
+              - column: { name: etat, type: varchar(20), constraints: { nullable: false } }
+              - column: { name: approbateur, type: varchar(80) }
+              - column: { name: decidee_le, type: "timestamp(6) with time zone" }
+              - column:
+                  name: motif_refus
+                  type: varchar(60)
+                  constraints: { foreignKeyName: fk_demande_motif_refus, referencedTableName: motif_refus_enregistrement, referencedColumnNames: code }
+              - column: { name: numero_certificat, type: varchar(40) }
+              - column: { name: certificat, type: bytea }
+        - sql:
+            sql: >-
+              ALTER TABLE demande_certificat ADD CONSTRAINT ck_demande_etat CHECK (etat IN ('en-attente', 'approuvee', 'refusee'));
+              ALTER TABLE demande_certificat ADD CONSTRAINT ck_demande_decision
+              CHECK ((etat = 'en-attente') = (approbateur IS NULL) AND (approbateur IS NULL) = (decidee_le IS NULL));
+              ALTER TABLE demande_certificat ADD CONSTRAINT ck_demande_approbateur_distinct CHECK (approbateur <> demandeur);
+              ALTER TABLE demande_certificat ADD CONSTRAINT ck_demande_motif CHECK ((etat = 'refusee') = (motif_refus IS NOT NULL));
+              ALTER TABLE demande_certificat ADD CONSTRAINT ck_demande_certificat
+              CHECK ((certificat IS NULL) = (numero_certificat IS NULL) AND (certificat IS NULL OR etat = 'approuvee'))
+        - insert: { tableName: motif_refus_enregistrement, columns: [ { column: { name: code, value: identite-non-verifiee } }, { column: { name: libelle_fr, value: "Identité de l'organisation non vérifiée" } }, { column: { name: libelle_en, value: "Organisation identity not verified" } }, { column: { name: ordre, valueNumeric: 10 } } ] }
+        - insert: { tableName: motif_refus_enregistrement, columns: [ { column: { name: code, value: pieces-insuffisantes } }, { column: { name: libelle_fr, value: "Pièces justificatives insuffisantes" } }, { column: { name: libelle_en, value: "Insufficient supporting documents" } }, { column: { name: ordre, valueNumeric: 20 } } ] }
+        - insert: { tableName: motif_refus_enregistrement, columns: [ { column: { name: code, value: sujet-incorrect } }, { column: { name: libelle_fr, value: "Sujet du certificat incorrect" } }, { column: { name: libelle_en, value: "Incorrect certificate subject" } }, { column: { name: ordre, valueNumeric: 30 } } ] }
+        - insert: { tableName: motif_refus_enregistrement, columns: [ { column: { name: code, value: organisation-inadmissible } }, { column: { name: libelle_fr, value: "Organisation non admissible" } }, { column: { name: libelle_en, value: "Organisation not eligible" } }, { column: { name: ordre, valueNumeric: 40 } } ] }
+        - insert: { tableName: motif_refus_enregistrement, columns: [ { column: { name: code, value: demande-en-double } }, { column: { name: libelle_fr, value: "Demande en double" } }, { column: { name: libelle_en, value: "Duplicate request" } }, { column: { name: ordre, valueNumeric: 50 } } ] }
+        - insert: { tableName: type_operation_confiance, columns: [ { column: { name: code, value: demande-certificat-deposee } }, { column: { name: libelle_fr, value: "Demande de certificat déposée" } }, { column: { name: libelle_en, value: "Certificate request submitted" } }, { column: { name: ordre, valueNumeric: 80 } } ] }
+        - insert: { tableName: type_operation_confiance, columns: [ { column: { name: code, value: demande-certificat-approuvee } }, { column: { name: libelle_fr, value: "Demande de certificat approuvée" } }, { column: { name: libelle_en, value: "Certificate request approved" } }, { column: { name: ordre, valueNumeric: 90 } } ] }
+        - insert: { tableName: type_operation_confiance, columns: [ { column: { name: code, value: demande-certificat-refusee } }, { column: { name: libelle_fr, value: "Demande de certificat refusée" } }, { column: { name: libelle_en, value: "Certificate request refused" } }, { column: { name: ordre, valueNumeric: 100 } } ] }
+
+  # VS-156 et VS-174 : double contrôle des opérations sensibles et changements de statut des certificats. Les rôles et
+  # les natures sont des référentiels ; les habilitations sont attribuées hors ligne, sous double contrôle de cérémonie.
+  - changeSet:
+      id: 009-controle-et-revocation
+      author: vinasign
+      changes:
+        - createTable:
+            tableName: role_operateur_confiance
+            remarks: "Référentiel des rôles des personnes de confiance (officier de sécurité, opérateur, auditeur)"
+            columns:
+              - column: { name: code, type: varchar(60), constraints: { primaryKey: true } }
+              - column: { name: libelle_fr, type: varchar(200), constraints: { nullable: false } }
+              - column: { name: libelle_en, type: varchar(200), constraints: { nullable: false } }
+              - column: { name: ordre, type: int, constraints: { nullable: false } }
+              - column: { name: actif, type: boolean, defaultValueBoolean: true, constraints: { nullable: false } }
+        - createTable:
+            tableName: habilitation_operateur
+            remarks: "Rôles des personnes, désignées par l'identifiant opaque que la plateforme transmet"
+            columns:
+              - column: { name: operateur, type: varchar(80), constraints: { primaryKey: true, primaryKeyName: pk_habilitation_operateur } }
+              - column:
+                  name: role
+                  type: varchar(60)
+                  constraints: { primaryKey: true, primaryKeyName: pk_habilitation_operateur, foreignKeyName: fk_habilitation_role, referencedTableName: role_operateur_confiance, referencedColumnNames: code }
+        - createTable:
+            tableName: nature_operation_sensible
+            remarks: "Référentiel des natures d'opération sensible : rôle exigé, personnes distinctes requises, délai d'approbation (ISO 8601)"
+            columns:
+              - column: { name: code, type: varchar(60), constraints: { primaryKey: true } }
+              - column: { name: libelle_fr, type: varchar(200), constraints: { nullable: false } }
+              - column: { name: libelle_en, type: varchar(200), constraints: { nullable: false } }
+              - column:
+                  name: role_requis
+                  type: varchar(60)
+                  constraints: { nullable: false, foreignKeyName: fk_nature_role, referencedTableName: role_operateur_confiance, referencedColumnNames: code }
+              - column: { name: personnes, type: int, constraints: { nullable: false } }
+              - column: { name: delai, type: varchar(30), constraints: { nullable: false } }
+              - column: { name: ordre, type: int, constraints: { nullable: false } }
+              - column: { name: actif, type: boolean, defaultValueBoolean: true, constraints: { nullable: false } }
+        - createTable:
+            tableName: operation_sensible
+            remarks: "Opérations sensibles proposées et décidées ; paramètres sans renseignement personnel"
+            columns:
+              - column: { name: id, type: uuid, constraints: { primaryKey: true, primaryKeyName: pk_operation_sensible } }
+              - column:
+                  name: nature
+                  type: varchar(60)
+                  constraints: { nullable: false, foreignKeyName: fk_operation_nature, referencedTableName: nature_operation_sensible, referencedColumnNames: code }
+              - column: { name: objet, type: varchar(120), constraints: { nullable: false } }
+              - column: { name: parametres, type: jsonb, constraints: { nullable: false } }
+              - column: { name: proposeur, type: varchar(80), constraints: { nullable: false } }
+              - column: { name: proposee_le, type: "timestamp(6) with time zone", constraints: { nullable: false } }
+              - column: { name: etat, type: varchar(20), constraints: { nullable: false } }
+              - column: { name: decideur, type: varchar(80) }
+              - column: { name: decidee_le, type: "timestamp(6) with time zone" }
+        - sql:
+            sql: >-
+              ALTER TABLE nature_operation_sensible ADD CONSTRAINT ck_nature_personnes CHECK (personnes IN (1, 2));
+              ALTER TABLE operation_sensible ADD CONSTRAINT ck_operation_etat CHECK (etat IN ('proposee', 'approuvee', 'rejetee'));
+              ALTER TABLE operation_sensible ADD CONSTRAINT ck_operation_decision
+              CHECK ((etat = 'proposee') = (decideur IS NULL) AND (decideur IS NULL) = (decidee_le IS NULL))
+        - insert: { tableName: role_operateur_confiance, columns: [ { column: { name: code, value: officier-securite } }, { column: { name: libelle_fr, value: "Officier de sécurité" } }, { column: { name: libelle_en, value: "Security officer" } }, { column: { name: ordre, valueNumeric: 10 } } ] }
+        - insert: { tableName: role_operateur_confiance, columns: [ { column: { name: code, value: operateur-enregistrement } }, { column: { name: libelle_fr, value: "Opérateur d'enregistrement" } }, { column: { name: libelle_en, value: "Registration officer" } }, { column: { name: ordre, valueNumeric: 20 } } ] }
+        - insert: { tableName: role_operateur_confiance, columns: [ { column: { name: code, value: auditeur } }, { column: { name: libelle_fr, value: "Auditeur" } }, { column: { name: libelle_en, value: "Auditor" } }, { column: { name: ordre, valueNumeric: 30 } } ] }
+        - insert: { tableName: nature_operation_sensible, columns: [ { column: { name: code, value: revocation-certificat } }, { column: { name: libelle_fr, value: "Révocation d'un certificat" } }, { column: { name: libelle_en, value: "Certificate revocation" } }, { column: { name: role_requis, value: officier-securite } }, { column: { name: personnes, valueNumeric: 2 } }, { column: { name: delai, value: PT24H } }, { column: { name: ordre, valueNumeric: 10 } } ] }
+        - insert: { tableName: nature_operation_sensible, columns: [ { column: { name: code, value: suspension-certificat } }, { column: { name: libelle_fr, value: "Suspension d'urgence d'un certificat" } }, { column: { name: libelle_en, value: "Emergency certificate hold" } }, { column: { name: role_requis, value: officier-securite } }, { column: { name: personnes, valueNumeric: 1 } }, { column: { name: delai, value: PT1H } }, { column: { name: ordre, valueNumeric: 20 } } ] }
+        - insert: { tableName: nature_operation_sensible, columns: [ { column: { name: code, value: levee-suspension } }, { column: { name: libelle_fr, value: "Levée de la suspension d'un certificat" } }, { column: { name: libelle_en, value: "Certificate hold release" } }, { column: { name: role_requis, value: officier-securite } }, { column: { name: personnes, valueNumeric: 2 } }, { column: { name: delai, value: PT24H } }, { column: { name: ordre, valueNumeric: 30 } } ] }
+        - insert: { tableName: type_operation_confiance, columns: [ { column: { name: code, value: operation-sensible-proposee } }, { column: { name: libelle_fr, value: "Opération sensible proposée" } }, { column: { name: libelle_en, value: "Sensitive operation proposed" } }, { column: { name: ordre, valueNumeric: 110 } } ] }
+        - insert: { tableName: type_operation_confiance, columns: [ { column: { name: code, value: operation-sensible-approuvee } }, { column: { name: libelle_fr, value: "Opération sensible approuvée et exécutée" } }, { column: { name: libelle_en, value: "Sensitive operation approved and executed" } }, { column: { name: ordre, valueNumeric: 120 } } ] }
+        - insert: { tableName: type_operation_confiance, columns: [ { column: { name: code, value: operation-sensible-rejetee } }, { column: { name: libelle_fr, value: "Opération sensible rejetée" } }, { column: { name: libelle_en, value: "Sensitive operation rejected" } }, { column: { name: ordre, valueNumeric: 130 } } ] }
+        - insert: { tableName: type_operation_confiance, columns: [ { column: { name: code, value: statut-certificat-change } }, { column: { name: libelle_fr, value: "Statut d'un certificat changé" } }, { column: { name: libelle_en, value: "Certificate status changed" } }, { column: { name: ordre, valueNumeric: 140 } } ] }
+        - insert: { tableName: type_operation_confiance, columns: [ { column: { name: code, value: crl-urgente-differee } }, { column: { name: libelle_fr, value: "CRL d'urgence différée à la publication périodique" } }, { column: { name: libelle_en, value: "Emergency CRL deferred to periodic publication" } }, { column: { name: ordre, valueNumeric: 150 } } ] }
+  - changeSet:
+      id: 010-sondes-statut
+      author: vinasign
+      comment: VS-182 — alerte des sondes synthétiques du statut (CRL et OCSP), consignée au journal des opérations.
+      changes:
+        - insert: { tableName: type_operation_confiance, columns: [ { column: { name: code, value: statut-sonde-alerte } }, { column: { name: libelle_fr, value: "Alerte d'une sonde du statut (CRL ou OCSP)" } }, { column: { name: libelle_en, value: "Status probe alert (CRL or OCSP)" } }, { column: { name: ordre, valueNumeric: 160 } } ] }
+  - changeSet:
+      id: 011-certificat-individuel
+      author: vinasign
+      comment: VS-173 — certificat individuel éphémère émis sur identité vérifiée, consigné au journal des opérations (VS-ADR-012).
+      changes:
+        - insert: { tableName: type_operation_confiance, columns: [ { column: { name: code, value: certificat-individuel-emis } }, { column: { name: libelle_fr, value: "Certificat individuel émis sur identité vérifiée" } }, { column: { name: libelle_en, value: "Individual certificate issued on verified identity" } }, { column: { name: ordre, valueNumeric: 170 } } ] }

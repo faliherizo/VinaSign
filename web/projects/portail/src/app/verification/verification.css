@@ -1,0 +1,26 @@
+:host { display: flex; flex-direction: column; gap: var(--vs-espace-5); min-width: 0; }
+h1, .intro { margin: 0; }
+h2 { font-size: var(--vs-taille-l); margin-top: 0; }
+.depot { display: flex; flex-direction: column; gap: var(--vs-espace-3); border-style: dashed; border-width: 2px; }
+.depot p { margin: 0; }
+.choix { font-weight: 700; }
+input[type=file] { min-height: 44px; max-width: 100%; }
+.aide, .fichier, .confidentialite { color: var(--vs-texte-doux); margin: 0; overflow-wrap: anywhere; }
+.verdict { display: flex; align-items: center; gap: var(--vs-espace-3); padding: var(--vs-espace-4); font-size: var(--vs-taille-l); font-weight: 700;
+  color: var(--vs-texte); border: 2px solid; border-radius: var(--vs-rayon-m); }
+.verdict.valide { background: var(--vs-succes-fond); border-color: var(--vs-succes); }
+.verdict.attention { background: var(--vs-alerte-fond); border-color: var(--vs-alerte); }
+.verdict.invalide { background: var(--vs-erreur-fond); border-color: var(--vs-erreur); }
+.pastille { display: inline-flex; align-items: center; justify-content: center; width: 2rem; height: 2rem; border-radius: 50%; flex-shrink: 0;
+  border: 2px solid currentColor; }
+.signatures { list-style: none; padding: 0; display: grid; gap: var(--vs-espace-3); }
+.signatures li { border: 1px solid var(--vs-separateur); border-radius: var(--vs-rayon-s); padding: var(--vs-espace-3); min-width: 0; overflow-wrap: anywhere; }
+.signatures h3 { margin: 0 0 var(--vs-espace-2); font-size: var(--vs-taille-m); }
+dl { display: grid; grid-template-columns: minmax(6rem, max-content) 1fr; gap: var(--vs-espace-1) var(--vs-espace-3); margin: 0; }
+dt { font-weight: 600; }
+dd { margin: 0; min-width: 0; }
+summary { display: list-item; padding: var(--vs-espace-2) 0; min-height: 24px; cursor: pointer; }
+.defilement { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; }
+th, td { text-align: left; padding: var(--vs-espace-2); border-bottom: 1px solid var(--vs-separateur); vertical-align: top; overflow-wrap: anywhere; }
+.technique { margin: var(--vs-espace-4) 0; }

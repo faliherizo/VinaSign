@@ -1,0 +1,50 @@
+{
+  "description": "Routes du service « confiance » (VS-ADR-010) servies par son connecteur public, sans authentification. Chacune a une raison d'être publique ; toute autre route y répond 404, et le connecteur interne exige un certificat client autorisé. Vérifié par SurfacePubliqueTest (confiance/).",
+  "operations": [
+    {
+      "motif": "^GET /sante$",
+      "raison": "Sondes de l'équilibreur et de la supervision, sans authentification possible.",
+      "protection": "Lecture seule ; rend « disponible » ou « indisponible », aucun détail interne."
+    },
+    {
+      "motif": "^GET /sante/statut$",
+      "raison": "Sondes synthétiques OCSP et CRL lues par la supervision externe, sans authentification possible.",
+      "protection": "Lecture seule du dernier bilan gardé en mémoire (aucun appel déclenché) ; AC, service, verdict et prochaine mise à jour publique, jamais la cause d'un échec ; 503 en alerte."
+    },
+    {
+      "motif": "^POST /tsa$",
+      "raison": "Horodatage RFC 3161 : les outils de signature (pyHanko, Acrobat, openssl) appellent la TSA sans authentification.",
+      "protection": "Corps borné (4 Kio par défaut), type application/timestamp-query exigé ; SHA-2 seulement ; réponse du protocole sans détail interne ; quotas par organisation avec VS-165."
+    },
+    {
+      "motif": "^POST /ocsp$",
+      "raison": "Statut des certificats Vina (RFC 6960) : tout vérificateur interroge le répondeur sans authentification.",
+      "protection": "Corps borné (4 Kio par défaut), type application/ocsp-request exigé ; 10 questions au plus, toutes pour une même AC ; nonce de 1 à 32 octets ; réponse du protocole sans détail interne ; aucun état côté serveur."
+    },
+    {
+      "motif": "^GET /ocsp/.+$",
+      "raison": "Statut des certificats Vina (RFC 6960 annexe A) : forme GET, mise en cache par les intermédiaires.",
+      "protection": "Longueur du chemin bornée (414 au-delà) ; base64 invalide traité comme une demande malformée ; mêmes règles que POST."
+    },
+    {
+      "motif": "^GET /crl/[^/]+\\.crl$",
+      "raison": "Listes de révocation des AC Vina (RFC 5280) : tout vérificateur les télécharge sans authentification.",
+      "protection": "Lecture seule de la CRL signée telle que publiée ; 404 pour une AC sans CRL ; aucun paramètre au-delà du code de l'AC ; aucun état côté serveur."
+    },
+    {
+      "motif": "^GET /ac/[^/]+\\.cer$",
+      "raison": "Certificats des AC Vina (RFC 5280, AIA caIssuers) : tout vérificateur construit le chemin sans authentification.",
+      "protection": "Lecture seule des certificats déclarés à la configuration (jamais une clé) ; code d'AC contraint ; 404 sinon."
+    },
+    {
+      "motif": "^GET /ac/empreintes$",
+      "raison": "Empreintes des AC Vina : un client les compare avant d'installer la racine.",
+      "protection": "Lecture seule : code, sujet, SHA-256 et fin de validité des certificats publiés ; rien d'autre."
+    },
+    {
+      "motif": "^GET /politiques/[^/]+\\.pdf$",
+      "raison": "Politiques de certification et d'horodatage publiées (RFC 3647, ETSI EN 319 421).",
+      "protection": "Seuls les PDF déclarés à la configuration, chargés au démarrage (en-tête %PDF- exigé) ; aucun accès au système de fichiers par le chemin ; 404 sinon."
+    }
+  ]
+}

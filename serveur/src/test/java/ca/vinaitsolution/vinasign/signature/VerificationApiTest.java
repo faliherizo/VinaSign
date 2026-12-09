@@ -47,6 +47,8 @@ class VerificationApiTest {
         JsonNode rapport = json.readTree(r.getContentAsString());
         assertTrue(rapport.get("integre").asBoolean());
         assertEquals("PAdES-B-B", rapport.get("niveau").asText());
+        assertEquals("indeterminate", rapport.get("signatures").get(0).get("indication").asText(), "VS-192 : AC d'essai hors de la liste");
+        assertEquals("no-certificate-chain-found", rapport.get("signatures").get(0).get("sousIndication").asText());
         assertEquals(400, mvc.perform(MockMvcRequestBuilders.post("/api/v1/verifications").contentType("application/pdf").content(new byte[] {1, 2}))
                 .andReturn().getResponse().getStatus());
     }
@@ -63,5 +65,27 @@ class VerificationApiTest {
                 .content(json.writeValueAsString(Map.of("sha256", "z".repeat(64), "cms", "AAAA")))).andReturn().getResponse().getStatus());
         assertEquals(400, mvc.perform(MockMvcRequestBuilders.post("/api/v1/verifications").contentType(MediaType.APPLICATION_JSON)
                 .content(json.writeValueAsString(Map.of("sha256", "a".repeat(64), "cms", "%%%")))).andReturn().getResponse().getStatus());
+    }
+
+    /** VS-192 : chaque indication et sous-indication que le domaine sait rendre a son libellé au référentiel. */
+    @Test
+    void chaque_code_de_validation_a_son_libelle_au_referentiel() throws Exception {
+        assertEquals(codes(ca.vinaitsolution.vinasign.signature.domain.validation.Indication.values().length, "indication-validation"),
+                java.util.Arrays.stream(ca.vinaitsolution.vinasign.signature.domain.validation.Indication.values())
+                        .map(ca.vinaitsolution.vinasign.signature.domain.validation.Indication::code).collect(java.util.stream.Collectors.toSet()));
+        assertEquals(codes(ca.vinaitsolution.vinasign.signature.domain.validation.SousIndication.values().length, "sous-indication-validation"),
+                java.util.Arrays.stream(ca.vinaitsolution.vinasign.signature.domain.validation.SousIndication.values())
+                        .map(ca.vinaitsolution.vinasign.signature.domain.validation.SousIndication::code).collect(java.util.stream.Collectors.toSet()));
+    }
+
+    private java.util.Set<String> codes(int attendus, String type) throws Exception {
+        JsonNode ref = json.readTree(mvc.perform(MockMvcRequestBuilders.get("/api/v1/referentiels/" + type + "?langue=en")).andReturn().getResponse().getContentAsString());
+        java.util.Set<String> codes = new java.util.HashSet<>();
+        ref.get("valeurs").forEach(v -> {
+            codes.add(v.get("code").asText());
+            assertFalse(v.get("libelle").asText().isBlank(), v.toString());
+        });
+        assertEquals(attendus, codes.size(), type);
+        return codes;
     }
 }

@@ -1,0 +1,128 @@
+{{- $nom := include "confiance.nom" . -}}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ $nom }}
+  namespace: {{ .Release.Namespace }}
+  labels: { app.kubernetes.io/name: {{ $nom }}, vinasign.ca/site: {{ .Values.site | quote }} }
+spec:
+  replicas: {{ .Values.repliques }}
+  selector:
+    matchLabels: { app.kubernetes.io/name: {{ $nom }} }
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: {{ $nom }}
+        vinasign.ca/site: {{ .Values.site | quote }}
+        azure.workload.identity/use: "true"
+    spec:
+      serviceAccountName: {{ $nom }}
+      automountServiceAccountToken: true
+      securityContext: { runAsNonRoot: true, runAsUser: 10001, runAsGroup: 10001, fsGroup: 10001, seccompProfile: { type: RuntimeDefault } }
+      topologySpreadConstraints:
+        - maxSkew: 1
+          topologyKey: topology.kubernetes.io/zone
+          whenUnsatisfiable: ScheduleAnyway
+          labelSelector:
+            matchLabels: { app.kubernetes.io/name: {{ $nom }} }
+      containers:
+        - name: confiance
+          image: {{ include "confiance.image" . | quote }}
+          imagePullPolicy: {{ .Values.image.politique }}
+          ports:
+            - { name: interne, containerPort: {{ .Values.ports.interne }} }
+            - { name: public, containerPort: {{ .Values.ports.public }} }
+          env:
+            - { name: VINASIGN_CONFIANCE_PORT_INTERNE, value: {{ .Values.ports.interne | quote }} }
+            - { name: VINASIGN_CONFIANCE_PORT_PUBLIC, value: {{ .Values.ports.public | quote }} }
+            {{- range $variable, $valeur := .Values.environnement }}
+            - { name: {{ $variable }}, value: {{ $valeur | quote }} }
+            {{- end }}
+          envFrom:
+            - secretRef: { name: {{ $nom }} }
+          readinessProbe:
+            httpGet: { path: /sante, port: public }
+            initialDelaySeconds: 20
+          # Vivacité sans la base : une base indisponible retire le pod de l'équilibreur (/sante, 503), sans le redémarrer.
+          livenessProbe:
+            tcpSocket: { port: public }
+            initialDelaySeconds: 60
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            runAsNonRoot: true
+            capabilities: { drop: [ALL] }
+          resources:
+            {{- toYaml .Values.ressources | nindent 12 }}
+          volumeMounts:
+            - { name: tmp, mountPath: /tmp }
+            - { name: chrony, mountPath: /run/chrony, readOnly: true }
+            - { name: hsm, mountPath: /etc/vinasign/hsm, readOnly: true }
+            - { name: hsm-bibliotheque, mountPath: /opt/hsm, readOnly: true }
+            - { name: coffre, mountPath: /mnt/coffre, readOnly: true }
+      volumes:
+        - { name: tmp, emptyDir: {} }
+        - name: chrony
+          hostPath: { path: {{ .Values.chrony.socketHote }}, type: Directory }
+        - name: hsm
+          configMap: { name: {{ required "hsm.configMap est requis (VS-153)" .Values.hsm.configMap }} }
+        - name: hsm-bibliotheque
+          persistentVolumeClaim: { claimName: {{ required "hsm.volumeBibliotheque est requis (VS-153)" .Values.hsm.volumeBibliotheque }}, readOnly: true }
+        - name: coffre
+          csi:
+            driver: secrets-store.csi.k8s.io
+            readOnly: true
+            volumeAttributes: { secretProviderClass: {{ $nom }} }
+---
+# Connecteur interne (mTLS) : la plateforme seulement.
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ $nom }}-interne
+  namespace: {{ .Release.Namespace }}
+spec:
+  selector: { app.kubernetes.io/name: {{ $nom }} }
+  ports:
+    - { name: interne, port: {{ .Values.ports.interne }}, targetPort: interne }
+---
+# Connecteur public : /tsa, /ocsp, /crl, /ac, politiques (routes @RoutePublique).
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ $nom }}-public
+  namespace: {{ .Release.Namespace }}
+spec:
+  selector: { app.kubernetes.io/name: {{ $nom }} }
+  ports:
+    - { name: public, port: 80, targetPort: public }
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: {{ $nom }}
+  namespace: {{ .Release.Namespace }}
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels: { app.kubernetes.io/name: {{ $nom }} }
+---
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: {{ $nom }}
+  namespace: {{ .Release.Namespace }}
+spec:
+  scaleTargetRef: { apiVersion: apps/v1, kind: Deployment, name: {{ $nom }} }
+  minReplicas: {{ .Values.echelle.minimum }}
+  maxReplicas: {{ .Values.echelle.maximum }}
+  metrics:
+    - type: Resource
+      resource: { name: cpu, target: { type: Utilization, averageUtilization: {{ .Values.echelle.cibleUc }} } }
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: {{ $nom }}
+  namespace: {{ .Release.Namespace }}
+  annotations:
+    azure.workload.identity/client-id: {{ required "coffre.identiteClientId est requis" .Values.coffre.identiteClientId | quote }}

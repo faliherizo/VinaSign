@@ -9,19 +9,27 @@ import { exigerRole } from './connexion/connexion.garde';
 import { ListeEnveloppes } from './enveloppes/liste-enveloppes';
 import { DocumentEnveloppe } from './enveloppes/document-enveloppe';
 import { NouvelleEnveloppe } from './enveloppes/nouvelle-enveloppe';
+import { Verification } from './verification/verification';
+import { DemandesCachet } from './cachets/demandes-cachet';
+import { FournisseursConfiance } from './fournisseurs/fournisseurs-confiance';
 
 /** Rôles du portail (revendication « roles » du fournisseur d'identité, VS-ADR-009). */
-export const ROLES = { administrateur: 'administrateur-organisation', preparateur: 'preparateur', auditeur: 'auditeur' };
+export const ROLES = {
+  administrateur: 'administrateur-organisation', preparateur: 'preparateur', auditeur: 'auditeur', operateur: 'operateur-enregistrement',
+};
 
 export const routes: Routes = [
   { path: '', component: Accueil },
   { path: 'referentiels', component: Referentiels, title: 'referentiels.titre' },
   { path: 'etat', component: Etat, title: 'etat.titre' },
+  { path: 'verifier', component: Verification, title: 'verification.titre' },
   { path: 'inscription', component: Inscription, title: 'inscription.titre' },
   { path: 'connexion', component: Connexion, title: 'connexion.titre' },
   { path: 'enveloppes', component: ListeEnveloppes, title: 'enveloppes.titre', canActivate: [exigerRole(ROLES.preparateur, ROLES.auditeur)] },
   { path: 'enveloppes/nouvelle', component: NouvelleEnveloppe, title: 'envoi.titre', canActivate: [exigerRole(ROLES.preparateur)] },
   { path: 'enveloppes/:id', component: DocumentEnveloppe, title: 'document.titre', canActivate: [exigerRole(ROLES.preparateur, ROLES.auditeur)] },
   { path: 'facturation', component: Facturation, title: 'facturation.titre', canActivate: [exigerRole(ROLES.administrateur)] },
+  { path: 'fournisseurs', component: FournisseursConfiance, title: 'fournisseurs.titre', canActivate: [exigerRole(ROLES.administrateur)] },
+  { path: 'cachets', component: DemandesCachet, title: 'cachets.titre', canActivate: [exigerRole(ROLES.operateur)] },
   { path: '**', redirectTo: '' },
 ];

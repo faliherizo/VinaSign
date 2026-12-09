@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 1088" width="1280" height="1088" role="img" aria-labelledby="titre desc">
+<title id="titre">Demandes de certificats — demande à approuver (1280 px)</title>
+<desc id="desc">Autorité d&#x27;enregistrement : liste des demandes de cachet et détail d&#x27;une demande, avec approbation ou refus motivé par un opérateur distinct du demandeur.</desc>
+<rect x="0" y="0" width="1280" height="1088" fill="#f4f6f9"/>
+<rect x="0" y="0" width="1280" height="64" rx="0" fill="#ffffff"/>
+<rect x="64" y="16" width="32" height="32" rx="8" fill="#0b57a4"/><path d="M72 33.5l5 5L88 26" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="108" y="39" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="20" fill="#172231" text-anchor="start" font-weight="700">VinaSign Confiance</text>
+<rect x="318" y="19" width="128" height="26" rx="13" fill="#fff3df" stroke="#8a4600" stroke-width="1"/>
+<text x="328" y="37" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="14" fill="#8a4600" text-anchor="start" font-weight="700">! Laboratoire</text>
+<text x="815" y="38" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="15" fill="#4a5768" text-anchor="start">Officier de sécurité</text>
+<rect x="1014" y="10" width="161" height="44" rx="6" fill="#ffffff" stroke="#6c7889" stroke-width="1"/>
+<text x="1094" y="38" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="16" fill="#0b57a4" text-anchor="middle" font-weight="700">Se déconnecter</text>
+<rect x="0" y="64" width="1280" height="48" rx="0" fill="#ffffff"/>
+<line x1="0" y1="64" x2="1280" y2="64" stroke="#d5dce5" stroke-width="1"/>
+<text x="64" y="93" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="16" fill="#0a4f96" text-anchor="start" text-decoration="underline">Supervision</text>
+<text x="187" y="93" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="16" fill="#0b57a4" text-anchor="start" font-weight="700" text-decoration="underline">Demandes</text>
+<rect x="187" y="104" width="68" height="4" rx="0" fill="#0b57a4"/>
+<text x="282" y="93" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="16" fill="#0a4f96" text-anchor="start" text-decoration="underline">Révocations</text>
+<text x="405" y="93" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="16" fill="#0a4f96" text-anchor="start" text-decoration="underline">Journal</text>
+<text x="492" y="93" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="16" fill="#0a4f96" text-anchor="start" text-decoration="underline">Ancres publiées</text>
+<line x1="0" y1="112" x2="1280" y2="112" stroke="#d5dce5" stroke-width="1"/>
+<text x="64" y="180" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="32" fill="#172231" text-anchor="start" font-weight="700">Demandes de certificats</text>
+<text x="64" y="208" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="16" fill="#4a5768" text-anchor="start">3 demandes attendent une décision.</text>
+<rect x="64" y="252" width="451" height="232" rx="8" fill="#ffffff" stroke="#d5dce5" stroke-width="1"/>
+<text x="88" y="290" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="18" fill="#172231" text-anchor="start" font-weight="700">Clinique Rivière-Claire</text>
+<text x="88" y="320" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="14" fill="#4a5768" text-anchor="start">Certificat</text>
+<text x="88" y="340" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="15" fill="#172231" text-anchor="start">Cachet d&#x27;organisation</text>
+<text x="88" y="373" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="14" fill="#4a5768" text-anchor="start">Reçue le</text>
+<text x="88" y="392" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="15" fill="#172231" text-anchor="start">2027-03-02</text>
+<text x="88" y="426" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="14" fill="#4a5768" text-anchor="start">État</text>
+<rect x="88" y="432" width="128" height="26" rx="13" fill="#e8f1fb" stroke="#0b57a4" stroke-width="1"/>
+<text x="98" y="450" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="14" fill="#0b57a4" text-anchor="start" font-weight="700">i À approuver</text>
+<rect x="64" y="496" width="451" height="232" rx="8" fill="#ffffff" stroke="#d5dce5" stroke-width="1"/>
+<text x="88" y="534" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="18" fill="#172231" text-anchor="start" font-weight="700">Ville de Lévis</text>
+<text x="88" y="564" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="14" fill="#4a5768" text-anchor="start">Certificat</text>
+<text x="88" y="583" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="15" fill="#172231" text-anchor="start">Cachet d&#x27;organisation</text>
+<text x="88" y="616" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="14" fill="#4a5768" text-anchor="start">Reçue le</text>
+<text x="88" y="636" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="15" fill="#172231" text-anchor="start">2027-03-01</text>
+<text x="88" y="669" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="14" fill="#4a5768" text-anchor="start">État</text>
+<rect x="88" y="675" width="128" height="26" rx="13" fill="#e8f1fb" stroke="#0b57a4" stroke-width="1"/>
+<text x="98" y="693" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="14" fill="#0b57a4" text-anchor="start" font-weight="700">i À approuver</text>
+<rect x="64" y="739" width="451" height="232" rx="8" fill="#ffffff" stroke="#d5dce5" stroke-width="1"/>
+<text x="88" y="777" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="18" fill="#172231" text-anchor="start" font-weight="700">Centre Horizon</text>
+<text x="88" y="808" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="14" fill="#4a5768" text-anchor="start">Certificat</text>
+<text x="88" y="826" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="15" fill="#172231" text-anchor="start">Renouvellement de cachet</text>
+<text x="88" y="860" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="14" fill="#4a5768" text-anchor="start">Reçue le</text>
+<text x="88" y="879" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="15" fill="#172231" text-anchor="start">2027-02-28</text>
+<text x="88" y="912" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="14" fill="#4a5768" text-anchor="start">État</text>
+<rect x="88" y="918" width="128" height="26" rx="13" fill="#e8f1fb" stroke="#0b57a4" stroke-width="1"/>
+<text x="98" y="936" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="14" fill="#0b57a4" text-anchor="start" font-weight="700">i À approuver</text>
+<rect x="539" y="252" width="677" height="264" rx="8" fill="#ffffff" stroke="#d5dce5" stroke-width="1"/>
+<text x="563" y="290" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="18" fill="#172231" text-anchor="start" font-weight="700">Clinique Rivière-Claire — cachet d&#x27;organisation</text>
+<text x="563" y="318" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="15" fill="#4a5768" text-anchor="start">Organisation vérifiée</text>
+<rect x="840" y="304" width="263" height="26" rx="13" fill="#ebf6ee" stroke="#1b6a34" stroke-width="1"/>
+<text x="850" y="322" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="14" fill="#1b6a34" text-anchor="start" font-weight="700">✓ Oui, le 2027-03-01 (VS-122)</text>
+<text x="563" y="356" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="15" fill="#4a5768" text-anchor="start">Nom distinctif demandé</text>
+<text x="840" y="356" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="13" fill="#172231" text-anchor="start">CN=Clinique Rivière-Claire, O=Clinique</text>
+<text x="840" y="376" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="13" fill="#172231" text-anchor="start">Rivière-Claire, C=CA</text>
+<text x="563" y="408" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="15" fill="#4a5768" text-anchor="start">Profil</text>
+<text x="840" y="408" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="15" fill="#172231" text-anchor="start">Cachet d&#x27;organisation v2 (EN 319 412-3)</text>
+<text x="563" y="442" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="15" fill="#4a5768" text-anchor="start">Clé</text>
+<text x="840" y="442" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="15" fill="#172231" text-anchor="start">Générée dans le HSM, non exportable</text>
+<text x="563" y="476" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="15" fill="#4a5768" text-anchor="start">Demandée par</text>
+<text x="840" y="476" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="15" fill="#172231" text-anchor="start">Opérateur A. Tremblay</text>
+<text x="539" y="552" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="16" fill="#172231" text-anchor="start" font-weight="700">Motif de refus (obligatoire pour refuser)</text>
+<rect x="539" y="570" width="677" height="44" rx="6" fill="#ffffff" stroke="#6c7889" stroke-width="1"/>
+<text x="551" y="598" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="16" fill="#4a5768" text-anchor="start">Choisir un motif</text>
+<text x="1192" y="598" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="16" fill="#172231" text-anchor="start">▾</text>
+<rect x="539" y="638" width="215" height="44" rx="6" fill="#0b57a4" stroke="#0b57a4" stroke-width="1"/>
+<text x="647" y="666" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="16" fill="#ffffff" text-anchor="middle" font-weight="700">Approuver et émettre</text>
+<rect x="766" y="638" width="99" height="44" rx="6" fill="#ffffff" stroke="#6c7889" stroke-width="1"/>
+<text x="816" y="666" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="16" fill="#0b57a4" text-anchor="middle" font-weight="700">Refuser</text>
+<line x1="0" y1="1010" x2="1280" y2="1010" stroke="#d5dce5" stroke-width="1"/>
+<text x="64" y="1038" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="15" fill="#4a5768" text-anchor="start">Console d&#x27;exploitation de l&#x27;ICP Vina — réseau d&#x27;administration seulement, connexion avec MFA. Aide : procédures d&#x27;exploitation, plan de</text>
+<text x="64" y="1060" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="15" fill="#4a5768" text-anchor="start">compromission.</text>
+</svg>

@@ -1,0 +1,133 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 390 3092" width="390" height="3092" role="img" aria-labelledby="titre desc">
+<title id="titre">Supervision de la confiance — tout est nominal (390 px)</title>
+<desc id="desc">Console d&#x27;exploitation : état de VinaSign Time sur deux sites, des autorités de certification, du répondeur OCSP, des CRL et des HSM ; sources de temps détaillées.</desc>
+<rect x="0" y="0" width="390" height="3092" fill="#f4f6f9"/>
+<rect x="0" y="0" width="390" height="112" rx="0" fill="#ffffff"/>
+<rect x="16" y="16" width="32" height="32" rx="8" fill="#0b57a4"/><path d="M24 33.5l5 5L40 26" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="60" y="39" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="20" fill="#172231" text-anchor="start" font-weight="700">VinaSign Confiance</text>
+<rect x="260" y="19" width="128" height="26" rx="13" fill="#fff3df" stroke="#8a4600" stroke-width="1"/>
+<text x="270" y="37" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="14" fill="#8a4600" text-anchor="start" font-weight="700">! Laboratoire</text>
+<text x="16" y="92" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="15" fill="#4a5768" text-anchor="start">Officier de sécurité</text>
+<rect x="214" y="64" width="161" height="44" rx="6" fill="#ffffff" stroke="#6c7889" stroke-width="1"/>
+<text x="295" y="92" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="16" fill="#0b57a4" text-anchor="middle" font-weight="700">Se déconnecter</text>
+<rect x="0" y="112" width="390" height="92" rx="0" fill="#ffffff"/>
+<line x1="0" y1="112" x2="390" y2="112" stroke="#d5dce5" stroke-width="1"/>
+<text x="16" y="141" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="16" fill="#0b57a4" text-anchor="start" font-weight="700" text-decoration="underline">Supervision</text>
+<rect x="16" y="152" width="95" height="4" rx="0" fill="#0b57a4"/>
+<text x="139" y="141" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="16" fill="#0a4f96" text-anchor="start" text-decoration="underline">Demandes</text>
+<text x="234" y="141" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="16" fill="#0a4f96" text-anchor="start" text-decoration="underline">Révocations</text>
+<text x="16" y="185" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="16" fill="#0a4f96" text-anchor="start" text-decoration="underline">Journal</text>
+<text x="103" y="185" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="16" fill="#0a4f96" text-anchor="start" text-decoration="underline">Ancres publiées</text>
+<line x1="0" y1="204" x2="390" y2="204" stroke="#d5dce5" stroke-width="1"/>
+<text x="16" y="250" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="26" fill="#172231" text-anchor="start" font-weight="700">Supervision de la</text>
+<text x="16" y="282" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="26" fill="#172231" text-anchor="start" font-weight="700">confiance</text>
+<text x="16" y="309" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="16" fill="#4a5768" text-anchor="start">Mis à jour il y a 12 s. Les mesures se</text>
+<text x="16" y="333" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="16" fill="#4a5768" text-anchor="start">rafraîchissent toutes les 30 s ; un</text>
+<text x="16" y="357" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="16" fill="#4a5768" text-anchor="start">changement d&#x27;état est annoncé.</text>
+<rect x="16" y="401" width="358" height="268" rx="8" fill="#ffffff" stroke="#d5dce5" stroke-width="1"/>
+<rect x="16" y="401" width="358" height="6" rx="3" fill="#1b6a34"/>
+<text x="32" y="431" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="18" fill="#172231" text-anchor="start" font-weight="700">VinaSign Time — site A</text>
+<text x="32" y="462" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="14" fill="#4a5768" text-anchor="start">État</text>
+<rect x="32" y="468" width="162" height="26" rx="13" fill="#ebf6ee" stroke="#1b6a34" stroke-width="1"/>
+<text x="42" y="486" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="14" fill="#1b6a34" text-anchor="start" font-weight="700">✓ Émet des jetons</text>
+<text x="32" y="518" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="14" fill="#4a5768" text-anchor="start">Écart d&#x27;horloge</text>
+<text x="32" y="536" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="15" fill="#172231" text-anchor="start">+0,38 ms (tolérance ± 100 ms)</text>
+<text x="32" y="570" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="14" fill="#4a5768" text-anchor="start">Sources de temps</text>
+<text x="32" y="589" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="15" fill="#172231" text-anchor="start">3 sur 3 synchronisées (NTS)</text>
+<text x="32" y="622" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="14" fill="#4a5768" text-anchor="start">p95 sur 1 h</text>
+<text x="32" y="642" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="15" fill="#172231" text-anchor="start">41 ms (objectif &lt; 300 ms)</text>
+<rect x="16" y="693" width="358" height="268" rx="8" fill="#ffffff" stroke="#d5dce5" stroke-width="1"/>
+<rect x="16" y="693" width="358" height="6" rx="3" fill="#1b6a34"/>
+<text x="32" y="723" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="18" fill="#172231" text-anchor="start" font-weight="700">VinaSign Time — site B</text>
+<text x="32" y="754" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="14" fill="#4a5768" text-anchor="start">État</text>
+<rect x="32" y="760" width="162" height="26" rx="13" fill="#ebf6ee" stroke="#1b6a34" stroke-width="1"/>
+<text x="42" y="778" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="14" fill="#1b6a34" text-anchor="start" font-weight="700">✓ Émet des jetons</text>
+<text x="32" y="810" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="14" fill="#4a5768" text-anchor="start">Écart d&#x27;horloge</text>
+<text x="32" y="828" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="15" fill="#172231" text-anchor="start">−0,52 ms (tolérance ± 100 ms)</text>
+<text x="32" y="862" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="14" fill="#4a5768" text-anchor="start">Sources de temps</text>
+<text x="32" y="881" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="15" fill="#172231" text-anchor="start">3 sur 3 synchronisées (NTS)</text>
+<text x="32" y="914" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="14" fill="#4a5768" text-anchor="start">p95 sur 1 h</text>
+<text x="32" y="934" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="15" fill="#172231" text-anchor="start">47 ms (objectif &lt; 300 ms)</text>
+<rect x="16" y="985" width="358" height="268" rx="8" fill="#ffffff" stroke="#d5dce5" stroke-width="1"/>
+<rect x="16" y="985" width="358" height="6" rx="3" fill="#1b6a34"/>
+<text x="32" y="1015" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="18" fill="#172231" text-anchor="start" font-weight="700">Statut des certificats</text>
+<text x="32" y="1046" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="14" fill="#4a5768" text-anchor="start">Répondeur OCSP</text>
+<rect x="32" y="1052" width="187" height="26" rx="13" fill="#ebf6ee" stroke="#1b6a34" stroke-width="1"/>
+<text x="42" y="1070" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="14" fill="#1b6a34" text-anchor="start" font-weight="700">✓ Répond (sonde 9 s)</text>
+<text x="32" y="1102" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="14" fill="#4a5768" text-anchor="start">CRL « Signatures »</text>
+<text x="32" y="1120" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="15" fill="#172231" text-anchor="start">n° 1 284, prochaine dans 5 h 10</text>
+<text x="32" y="1154" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="14" fill="#4a5768" text-anchor="start">CRL « Infrastructure »</text>
+<text x="32" y="1173" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="15" fill="#172231" text-anchor="start">n° 312, prochaine dans 5 h 10</text>
+<text x="32" y="1206" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="14" fill="#4a5768" text-anchor="start">CRL racine</text>
+<text x="32" y="1226" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="15" fill="#172231" text-anchor="start">n° 4, échéance 2027-06-01</text>
+<text x="16" y="1288" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="15" fill="#4a5768" text-anchor="start">Autorités et clés</text>
+<rect x="16" y="1308" width="358" height="216" rx="8" fill="#ffffff" stroke="#d5dce5" stroke-width="1"/>
+<text x="32" y="1338" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="18" fill="#172231" text-anchor="start" font-weight="700">Racine VinaSign</text>
+<text x="32" y="1368" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="14" fill="#4a5768" text-anchor="start">Clé (HSM)</text>
+<text x="32" y="1387" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="15" fill="#172231" text-anchor="start">Hors ligne (coffre)</text>
+<text x="32" y="1420" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="14" fill="#4a5768" text-anchor="start">Certificat valide jusqu&#x27;au</text>
+<text x="32" y="1440" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="15" fill="#172231" text-anchor="start">2046-12-18</text>
+<text x="32" y="1473" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="14" fill="#4a5768" text-anchor="start">État</text>
+<rect x="32" y="1479" width="120" height="26" rx="13" fill="#eaeff5" stroke="#172231" stroke-width="1"/>
+<text x="42" y="1497" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="14" fill="#172231" text-anchor="start" font-weight="700">• Hors ligne</text>
+<rect x="16" y="1535" width="358" height="216" rx="8" fill="#ffffff" stroke="#d5dce5" stroke-width="1"/>
+<text x="32" y="1565" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="18" fill="#172231" text-anchor="start" font-weight="700">AC Signatures</text>
+<text x="32" y="1596" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="14" fill="#4a5768" text-anchor="start">Clé (HSM)</text>
+<text x="32" y="1614" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="15" fill="#172231" text-anchor="start">HSM site A, partition 2</text>
+<text x="32" y="1648" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="14" fill="#4a5768" text-anchor="start">Certificat valide jusqu&#x27;au</text>
+<text x="32" y="1667" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="15" fill="#172231" text-anchor="start">2036-12-18</text>
+<text x="32" y="1700" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="14" fill="#4a5768" text-anchor="start">État</text>
+<rect x="32" y="1706" width="120" height="26" rx="13" fill="#ebf6ee" stroke="#1b6a34" stroke-width="1"/>
+<text x="42" y="1724" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="14" fill="#1b6a34" text-anchor="start" font-weight="700">✓ En service</text>
+<rect x="16" y="1762" width="358" height="216" rx="8" fill="#ffffff" stroke="#d5dce5" stroke-width="1"/>
+<text x="32" y="1792" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="18" fill="#172231" text-anchor="start" font-weight="700">AC Infrastructure</text>
+<text x="32" y="1823" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="14" fill="#4a5768" text-anchor="start">Clé (HSM)</text>
+<text x="32" y="1842" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="15" fill="#172231" text-anchor="start">HSM site A, partition 3</text>
+<text x="32" y="1876" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="14" fill="#4a5768" text-anchor="start">Certificat valide jusqu&#x27;au</text>
+<text x="32" y="1894" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="15" fill="#172231" text-anchor="start">2036-12-18</text>
+<text x="32" y="1928" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="14" fill="#4a5768" text-anchor="start">État</text>
+<rect x="32" y="1934" width="120" height="26" rx="13" fill="#ebf6ee" stroke="#1b6a34" stroke-width="1"/>
+<text x="42" y="1952" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="14" fill="#1b6a34" text-anchor="start" font-weight="700">✓ En service</text>
+<rect x="16" y="1990" width="358" height="216" rx="8" fill="#ffffff" stroke="#d5dce5" stroke-width="1"/>
+<text x="32" y="2020" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="18" fill="#172231" text-anchor="start" font-weight="700">TSA site B</text>
+<text x="32" y="2050" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="14" fill="#4a5768" text-anchor="start">Clé (HSM)</text>
+<text x="32" y="2070" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="15" fill="#172231" text-anchor="start">HSM site B, partition 4</text>
+<text x="32" y="2103" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="14" fill="#4a5768" text-anchor="start">Certificat valide jusqu&#x27;au</text>
+<text x="32" y="2122" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="15" fill="#172231" text-anchor="start">2032-12-18 (usage jusqu&#x27;au 2027-12-18)</text>
+<text x="32" y="2156" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="14" fill="#4a5768" text-anchor="start">État</text>
+<rect x="32" y="2162" width="120" height="26" rx="13" fill="#ebf6ee" stroke="#1b6a34" stroke-width="1"/>
+<text x="42" y="2180" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="14" fill="#1b6a34" text-anchor="start" font-weight="700">✓ En service</text>
+<text x="16" y="2240" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="15" fill="#4a5768" text-anchor="start">Sources de temps du site A</text>
+<rect x="16" y="2260" width="358" height="216" rx="8" fill="#ffffff" stroke="#d5dce5" stroke-width="1"/>
+<text x="32" y="2290" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="18" fill="#172231" text-anchor="start" font-weight="700">UTC(NRC) — CNRC</text>
+<text x="32" y="2320" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="14" fill="#4a5768" text-anchor="start">Protocole</text>
+<text x="32" y="2340" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="15" fill="#172231" text-anchor="start">NTS</text>
+<text x="32" y="2373" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="14" fill="#4a5768" text-anchor="start">Écart</text>
+<text x="32" y="2392" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="15" fill="#172231" text-anchor="start">+0,21 ms</text>
+<text x="32" y="2426" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="14" fill="#4a5768" text-anchor="start">État</text>
+<rect x="32" y="2432" width="95" height="26" rx="13" fill="#ebf6ee" stroke="#1b6a34" stroke-width="1"/>
+<text x="42" y="2450" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="14" fill="#1b6a34" text-anchor="start" font-weight="700">✓ Retenue</text>
+<rect x="16" y="2488" width="358" height="216" rx="8" fill="#ffffff" stroke="#d5dce5" stroke-width="1"/>
+<text x="32" y="2518" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="18" fill="#172231" text-anchor="start" font-weight="700">Source UTC 2</text>
+<text x="32" y="2548" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="14" fill="#4a5768" text-anchor="start">Protocole</text>
+<text x="32" y="2567" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="15" fill="#172231" text-anchor="start">NTS</text>
+<text x="32" y="2600" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="14" fill="#4a5768" text-anchor="start">Écart</text>
+<text x="32" y="2620" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="15" fill="#172231" text-anchor="start">+0,44 ms</text>
+<text x="32" y="2653" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="14" fill="#4a5768" text-anchor="start">État</text>
+<rect x="32" y="2659" width="95" height="26" rx="13" fill="#ebf6ee" stroke="#1b6a34" stroke-width="1"/>
+<text x="42" y="2677" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="14" fill="#1b6a34" text-anchor="start" font-weight="700">✓ Retenue</text>
+<rect x="16" y="2715" width="358" height="216" rx="8" fill="#ffffff" stroke="#d5dce5" stroke-width="1"/>
+<text x="32" y="2745" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="18" fill="#172231" text-anchor="start" font-weight="700">Source UTC 3</text>
+<text x="32" y="2776" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="14" fill="#4a5768" text-anchor="start">Protocole</text>
+<text x="32" y="2794" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="15" fill="#172231" text-anchor="start">NTS</text>
+<text x="32" y="2828" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="14" fill="#4a5768" text-anchor="start">Écart</text>
+<text x="32" y="2847" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="15" fill="#172231" text-anchor="start">+0,63 ms</text>
+<text x="32" y="2880" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="14" fill="#4a5768" text-anchor="start">État</text>
+<rect x="32" y="2886" width="95" height="26" rx="13" fill="#ebf6ee" stroke="#1b6a34" stroke-width="1"/>
+<text x="42" y="2904" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="14" fill="#1b6a34" text-anchor="start" font-weight="700">✓ Retenue</text>
+<line x1="0" y1="2970" x2="390" y2="2970" stroke="#d5dce5" stroke-width="1"/>
+<text x="16" y="2998" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="15" fill="#4a5768" text-anchor="start">Console d&#x27;exploitation de l&#x27;ICP Vina — réseau</text>
+<text x="16" y="3020" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="15" fill="#4a5768" text-anchor="start">d&#x27;administration seulement, connexion avec</text>
+<text x="16" y="3042" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="15" fill="#4a5768" text-anchor="start">MFA. Aide : procédures d&#x27;exploitation, plan</text>
+<text x="16" y="3065" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="15" fill="#4a5768" text-anchor="start">de compromission.</text>
+</svg>

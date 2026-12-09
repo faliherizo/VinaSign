@@ -12,6 +12,22 @@
         "required" : [ "version" ],
         "type" : "object"
       },
+      "Ajout" : {
+        "properties" : {
+          "certificat" : {
+            "maxLength" : 20000,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "motif" : {
+            "maxLength" : 60,
+            "minLength" : 0,
+            "type" : "string"
+          }
+        },
+        "required" : [ "certificat", "motif" ],
+        "type" : "object"
+      },
       "Ancre" : {
         "properties" : {
           "ancre" : {
@@ -119,6 +135,17 @@
             "type" : "number"
           }
         },
+        "type" : "object"
+      },
+      "Choix" : {
+        "properties" : {
+          "fournisseur" : {
+            "minLength" : 1,
+            "pattern" : "[a-z0-9][a-z0-9-]{0,59}",
+            "type" : "string"
+          }
+        },
+        "required" : [ "fournisseur" ],
         "type" : "object"
       },
       "Communication" : {
@@ -253,13 +280,17 @@
       },
       "Jeton" : {
         "properties" : {
+          "horodatage" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
           "jeton" : {
-            "maxLength" : 100,
-            "minLength" : 0,
+            "type" : "string"
+          },
+          "numeroSerie" : {
             "type" : "string"
           }
         },
-        "required" : [ "jeton" ],
         "type" : "object"
       },
       "Moi" : {
@@ -597,6 +628,9 @@
               "$ref" : "#/components/schemas/SignatureVerifiee"
             },
             "type" : "array"
+          },
+          "surListeDeConfiance" : {
+            "type" : "boolean"
           }
         },
         "type" : "object"
@@ -668,6 +702,17 @@
         },
         "type" : "object"
       },
+      "Retrait" : {
+        "properties" : {
+          "motif" : {
+            "maxLength" : 60,
+            "minLength" : 0,
+            "type" : "string"
+          }
+        },
+        "required" : [ "motif" ],
+        "type" : "object"
+      },
       "Roles" : {
         "properties" : {
           "roles" : {
@@ -717,6 +762,9 @@
       },
       "SignatureVerifiee" : {
         "properties" : {
+          "ancreDeConfiance" : {
+            "type" : "boolean"
+          },
           "horodatage" : {
             "format" : "date-time",
             "type" : "string"
@@ -724,7 +772,13 @@
           "horodatageDeDocument" : {
             "type" : "boolean"
           },
+          "indication" : {
+            "type" : "string"
+          },
           "signataire" : {
+            "type" : "string"
+          },
+          "sousIndication" : {
             "type" : "string"
           },
           "valide" : {
@@ -748,6 +802,22 @@
         },
         "type" : "object"
       },
+      "Usage" : {
+        "properties" : {
+          "horodatages" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "mois" : {
+            "type" : "string"
+          },
+          "quota" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        },
+        "type" : "object"
+      },
       "Verification" : {
         "properties" : {
           "essaisRestants" : {
@@ -756,6 +826,20 @@
           },
           "valide" : {
             "type" : "boolean"
+          }
+        },
+        "type" : "object"
+      },
+      "Vue" : {
+        "properties" : {
+          "choisi" : {
+            "type" : "boolean"
+          },
+          "fournisseur" : {
+            "type" : "string"
+          },
+          "juridiction" : {
+            "type" : "string"
           }
         },
         "type" : "object"
@@ -778,6 +862,21 @@
           },
           "jusqua" : {
             "format" : "date-time",
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "VueAncre" : {
+        "properties" : {
+          "empreinte" : {
+            "type" : "string"
+          },
+          "fin" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "sujet" : {
             "type" : "string"
           }
         },
@@ -848,6 +947,25 @@
             "type" : "string"
           },
           "url" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "VueDemande" : {
+        "properties" : {
+          "demandeLe" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "demandeur" : {
+            "type" : "string"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "sujet" : {
             "type" : "string"
           }
         },
@@ -1127,6 +1245,27 @@
         },
         "type" : "object"
       },
+      "VueListe" : {
+        "properties" : {
+          "ancres" : {
+            "items" : {
+              "$ref" : "#/components/schemas/VueAncre"
+            },
+            "type" : "array"
+          },
+          "historique" : {
+            "items" : {
+              "$ref" : "#/components/schemas/VueModification"
+            },
+            "type" : "array"
+          },
+          "version" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        },
+        "type" : "object"
+      },
       "VueLivraison" : {
         "properties" : {
           "abandonneLe" : {
@@ -1173,6 +1312,45 @@
           },
           "sousDomaine" : {
             "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "VueModification" : {
+        "properties" : {
+          "acteur" : {
+            "type" : "string"
+          },
+          "empreinte" : {
+            "type" : "string"
+          },
+          "le" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "motif" : {
+            "type" : "string"
+          },
+          "operation" : {
+            "type" : "string"
+          },
+          "version" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        },
+        "type" : "object"
+      },
+      "VueMotif" : {
+        "properties" : {
+          "code" : {
+            "type" : "string"
+          },
+          "libelles" : {
+            "additionalProperties" : {
+              "type" : "string"
+            },
+            "type" : "object"
           }
         },
         "type" : "object"
@@ -5488,6 +5666,378 @@
         "tags" : [ "incident-controller" ]
       }
     },
+    "/api/v1/platform/seal-requests" : {
+      "get" : {
+        "operationId" : "demandesCachetEnAttente",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/VueDemande"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "400" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Probleme"
+                }
+              }
+            },
+            "description" : "Requête mal formée"
+          },
+          "401" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Probleme"
+                }
+              }
+            },
+            "description" : "Authentification requise"
+          },
+          "403" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Probleme"
+                }
+              }
+            },
+            "description" : "Accès refusé"
+          },
+          "404" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Probleme"
+                }
+              }
+            },
+            "description" : "Introuvable"
+          },
+          "409" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Probleme"
+                }
+              }
+            },
+            "description" : "Conflit d'état"
+          },
+          "422" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Probleme"
+                }
+              }
+            },
+            "description" : "Données invalides"
+          },
+          "429" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Probleme"
+                }
+              }
+            },
+            "description" : "Débit dépassé"
+          }
+        },
+        "tags" : [ "demandes-cachet-controller" ]
+      }
+    },
+    "/api/v1/platform/seal-requests/refusal-reasons" : {
+      "get" : {
+        "operationId" : "demandesCachetMotifs",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/VueMotif"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "400" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Probleme"
+                }
+              }
+            },
+            "description" : "Requête mal formée"
+          },
+          "401" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Probleme"
+                }
+              }
+            },
+            "description" : "Authentification requise"
+          },
+          "403" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Probleme"
+                }
+              }
+            },
+            "description" : "Accès refusé"
+          },
+          "404" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Probleme"
+                }
+              }
+            },
+            "description" : "Introuvable"
+          },
+          "409" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Probleme"
+                }
+              }
+            },
+            "description" : "Conflit d'état"
+          },
+          "422" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Probleme"
+                }
+              }
+            },
+            "description" : "Données invalides"
+          },
+          "429" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Probleme"
+                }
+              }
+            },
+            "description" : "Débit dépassé"
+          }
+        },
+        "tags" : [ "demandes-cachet-controller" ]
+      }
+    },
+    "/api/v1/platform/seal-requests/{id}/approval" : {
+      "post" : {
+        "operationId" : "demandesCachetApprouver",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          },
+          "400" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Probleme"
+                }
+              }
+            },
+            "description" : "Requête mal formée"
+          },
+          "401" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Probleme"
+                }
+              }
+            },
+            "description" : "Authentification requise"
+          },
+          "403" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Probleme"
+                }
+              }
+            },
+            "description" : "Accès refusé"
+          },
+          "404" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Probleme"
+                }
+              }
+            },
+            "description" : "Introuvable"
+          },
+          "409" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Probleme"
+                }
+              }
+            },
+            "description" : "Conflit d'état"
+          },
+          "422" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Probleme"
+                }
+              }
+            },
+            "description" : "Données invalides"
+          },
+          "429" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Probleme"
+                }
+              }
+            },
+            "description" : "Débit dépassé"
+          }
+        },
+        "tags" : [ "demandes-cachet-controller" ]
+      }
+    },
+    "/api/v1/platform/seal-requests/{id}/refusal" : {
+      "post" : {
+        "operationId" : "demandesCachetRefuser",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/Refus"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          },
+          "400" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Probleme"
+                }
+              }
+            },
+            "description" : "Requête mal formée"
+          },
+          "401" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Probleme"
+                }
+              }
+            },
+            "description" : "Authentification requise"
+          },
+          "403" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Probleme"
+                }
+              }
+            },
+            "description" : "Accès refusé"
+          },
+          "404" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Probleme"
+                }
+              }
+            },
+            "description" : "Introuvable"
+          },
+          "409" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Probleme"
+                }
+              }
+            },
+            "description" : "Conflit d'état"
+          },
+          "422" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Probleme"
+                }
+              }
+            },
+            "description" : "Données invalides"
+          },
+          "429" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Probleme"
+                }
+              }
+            },
+            "description" : "Débit dépassé"
+          }
+        },
+        "tags" : [ "demandes-cachet-controller" ]
+      }
+    },
     "/api/v1/platform/signups" : {
       "get" : {
         "operationId" : "inscriptionAValider",
@@ -5781,6 +6331,298 @@
           }
         },
         "tags" : [ "inscription-controller" ]
+      }
+    },
+    "/api/v1/platform/trust-list" : {
+      "get" : {
+        "operationId" : "listeDeConfianceConsulter",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/VueListe"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "400" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Probleme"
+                }
+              }
+            },
+            "description" : "Requête mal formée"
+          },
+          "401" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Probleme"
+                }
+              }
+            },
+            "description" : "Authentification requise"
+          },
+          "403" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Probleme"
+                }
+              }
+            },
+            "description" : "Accès refusé"
+          },
+          "404" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Probleme"
+                }
+              }
+            },
+            "description" : "Introuvable"
+          },
+          "409" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Probleme"
+                }
+              }
+            },
+            "description" : "Conflit d'état"
+          },
+          "422" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Probleme"
+                }
+              }
+            },
+            "description" : "Données invalides"
+          },
+          "429" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Probleme"
+                }
+              }
+            },
+            "description" : "Débit dépassé"
+          }
+        },
+        "tags" : [ "liste-de-confiance-controller" ]
+      }
+    },
+    "/api/v1/platform/trust-list/anchors" : {
+      "post" : {
+        "operationId" : "listeDeConfianceAjouter",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/Ajout"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/VueModification"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "400" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Probleme"
+                }
+              }
+            },
+            "description" : "Requête mal formée"
+          },
+          "401" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Probleme"
+                }
+              }
+            },
+            "description" : "Authentification requise"
+          },
+          "403" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Probleme"
+                }
+              }
+            },
+            "description" : "Accès refusé"
+          },
+          "404" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Probleme"
+                }
+              }
+            },
+            "description" : "Introuvable"
+          },
+          "409" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Probleme"
+                }
+              }
+            },
+            "description" : "Conflit d'état"
+          },
+          "422" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Probleme"
+                }
+              }
+            },
+            "description" : "Données invalides"
+          },
+          "429" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Probleme"
+                }
+              }
+            },
+            "description" : "Débit dépassé"
+          }
+        },
+        "tags" : [ "liste-de-confiance-controller" ]
+      }
+    },
+    "/api/v1/platform/trust-list/anchors/{empreinte}/removal" : {
+      "post" : {
+        "operationId" : "listeDeConfianceRetirer",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "empreinte",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/Retrait"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/VueModification"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "400" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Probleme"
+                }
+              }
+            },
+            "description" : "Requête mal formée"
+          },
+          "401" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Probleme"
+                }
+              }
+            },
+            "description" : "Authentification requise"
+          },
+          "403" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Probleme"
+                }
+              }
+            },
+            "description" : "Accès refusé"
+          },
+          "404" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Probleme"
+                }
+              }
+            },
+            "description" : "Introuvable"
+          },
+          "409" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Probleme"
+                }
+              }
+            },
+            "description" : "Conflit d'état"
+          },
+          "422" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Probleme"
+                }
+              }
+            },
+            "description" : "Données invalides"
+          },
+          "429" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Probleme"
+                }
+              }
+            },
+            "description" : "Débit dépassé"
+          }
+        },
+        "tags" : [ "liste-de-confiance-controller" ]
       }
     },
     "/api/v1/referentiels" : {
@@ -7853,6 +8695,398 @@
           }
         },
         "tags" : [ "inscription-controller" ]
+      }
+    },
+    "/api/v1/timestamps" : {
+      "post" : {
+        "operationId" : "horodatageHorodater",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/Demande"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Jeton"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "400" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Probleme"
+                }
+              }
+            },
+            "description" : "Requête mal formée"
+          },
+          "401" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Probleme"
+                }
+              }
+            },
+            "description" : "Authentification requise"
+          },
+          "403" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Probleme"
+                }
+              }
+            },
+            "description" : "Accès refusé"
+          },
+          "404" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Probleme"
+                }
+              }
+            },
+            "description" : "Introuvable"
+          },
+          "409" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Probleme"
+                }
+              }
+            },
+            "description" : "Conflit d'état"
+          },
+          "422" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Probleme"
+                }
+              }
+            },
+            "description" : "Données invalides"
+          },
+          "429" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Probleme"
+                }
+              }
+            },
+            "description" : "Débit dépassé"
+          }
+        },
+        "tags" : [ "horodatage-controller" ]
+      }
+    },
+    "/api/v1/timestamps/usage" : {
+      "get" : {
+        "operationId" : "horodatageUsage",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "mois",
+          "required" : false,
+          "schema" : {
+            "pattern" : "\\d{4}-\\d{2}",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Usage"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "400" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Probleme"
+                }
+              }
+            },
+            "description" : "Requête mal formée"
+          },
+          "401" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Probleme"
+                }
+              }
+            },
+            "description" : "Authentification requise"
+          },
+          "403" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Probleme"
+                }
+              }
+            },
+            "description" : "Accès refusé"
+          },
+          "404" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Probleme"
+                }
+              }
+            },
+            "description" : "Introuvable"
+          },
+          "409" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Probleme"
+                }
+              }
+            },
+            "description" : "Conflit d'état"
+          },
+          "422" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Probleme"
+                }
+              }
+            },
+            "description" : "Données invalides"
+          },
+          "429" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Probleme"
+                }
+              }
+            },
+            "description" : "Débit dépassé"
+          }
+        },
+        "tags" : [ "horodatage-controller" ]
+      }
+    },
+    "/api/v1/trust-providers" : {
+      "get" : {
+        "operationId" : "fournisseurConfianceConsulter",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/Vue"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "400" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Probleme"
+                }
+              }
+            },
+            "description" : "Requête mal formée"
+          },
+          "401" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Probleme"
+                }
+              }
+            },
+            "description" : "Authentification requise"
+          },
+          "403" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Probleme"
+                }
+              }
+            },
+            "description" : "Accès refusé"
+          },
+          "404" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Probleme"
+                }
+              }
+            },
+            "description" : "Introuvable"
+          },
+          "409" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Probleme"
+                }
+              }
+            },
+            "description" : "Conflit d'état"
+          },
+          "422" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Probleme"
+                }
+              }
+            },
+            "description" : "Données invalides"
+          },
+          "429" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Probleme"
+                }
+              }
+            },
+            "description" : "Débit dépassé"
+          }
+        },
+        "tags" : [ "fournisseur-confiance-controller" ]
+      }
+    },
+    "/api/v1/trust-providers/{juridiction}" : {
+      "put" : {
+        "operationId" : "fournisseurConfianceChoisir",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "juridiction",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/Choix"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Vue"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "400" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Probleme"
+                }
+              }
+            },
+            "description" : "Requête mal formée"
+          },
+          "401" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Probleme"
+                }
+              }
+            },
+            "description" : "Authentification requise"
+          },
+          "403" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Probleme"
+                }
+              }
+            },
+            "description" : "Accès refusé"
+          },
+          "404" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Probleme"
+                }
+              }
+            },
+            "description" : "Introuvable"
+          },
+          "409" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Probleme"
+                }
+              }
+            },
+            "description" : "Conflit d'état"
+          },
+          "422" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Probleme"
+                }
+              }
+            },
+            "description" : "Données invalides"
+          },
+          "429" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Probleme"
+                }
+              }
+            },
+            "description" : "Débit dépassé"
+          }
+        },
+        "tags" : [ "fournisseur-confiance-controller" ]
       }
     },
     "/api/v1/usage" : {

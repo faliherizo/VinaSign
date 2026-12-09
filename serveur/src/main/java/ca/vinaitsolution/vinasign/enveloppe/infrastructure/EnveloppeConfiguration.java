@@ -29,6 +29,7 @@ import com.azure.storage.blob.BlobContainerClient;
 import com.azure.storage.blob.BlobServiceClientBuilder;
 import java.security.SecureRandom;
 import java.time.Clock;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -107,7 +108,7 @@ public class EnveloppeConfiguration {
             StockageDocuments stockage, ca.vinaitsolution.vinasign.enveloppe.application.port.ChampsEnveloppe champs,
             ca.vinaitsolution.vinasign.enveloppe.application.port.LectureSaisies saisies,
             ca.vinaitsolution.vinasign.enveloppe.application.port.CompositionDocument composition,
-            ca.vinaitsolution.vinasign.commun.application.port.ScellementDocuments scellement, ExigerValeurReferentiel referentiel,
+            ca.vinaitsolution.vinasign.commun.application.port.ScellementOrganisations scellement, ExigerValeurReferentiel referentiel,
             @org.springframework.beans.factory.annotation.Value("${vinasign.enveloppes.finalisation.lot:50}") int lot) {
         return new ca.vinaitsolution.vinasign.enveloppe.application.FinaliserEnveloppes(aFinaliser, execution, services,
                 new ca.vinaitsolution.vinasign.enveloppe.application.FinaliserEnveloppes.Documents(versions, stockage, champs, saisies, composition,
@@ -208,8 +209,12 @@ public class EnveloppeConfiguration {
         return new ExpirationPlanifiee(expiration);
     }
 
-    /** Conteneur privé : chaîne de connexion sur un poste ou en test (Azurite), identité gérée en exploitation. */
+    /**
+     * Conteneur privé : chaîne de connexion sur un poste ou en test (Azurite), identité gérée en exploitation. Adaptateur
+     * par défaut ; {@code s3-verrouille} retient l'archivage auto-hébergé (VS-193).
+     */
     @Bean
+    @ConditionalOnProperty(name = "vinasign.enveloppes.stockage.adaptateur", havingValue = "azure-blob", matchIfMissing = true)
     BlobContainerClient conteneurDocuments(EnveloppeProprietes p) {
         String connexion = p.stockage().connexion();
         BlobServiceClientBuilder b = connexion != null && !connexion.isBlank() ? new BlobServiceClientBuilder().connectionString(connexion)
@@ -222,6 +227,7 @@ public class EnveloppeConfiguration {
     }
 
     @Bean
+    @ConditionalOnProperty(name = "vinasign.enveloppes.stockage.adaptateur", havingValue = "azure-blob", matchIfMissing = true)
     StockageDocuments stockageDocuments(BlobContainerClient conteneur) {
         return new StockageAzureBlob(conteneur);
     }

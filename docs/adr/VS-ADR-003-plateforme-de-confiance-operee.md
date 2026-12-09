@@ -3,6 +3,9 @@
 - **Statut** : Proposé
 - **Date** : 2026-11-22
 - **Remplace** : ADR-005 du dossier 1 (fournisseur spécialisé pour la confiance avancée)
+- **Modifié par** : [VS-ADR-010](VS-ADR-010-services-de-confiance-operes-par-vina.md) (proposé) — l'autorité de
+  certification partenaire et l'autorité d'horodatage externe deviennent des options ; Vina opère sa propre ICP et sa
+  TSA
 
 ## Contexte et problème
 

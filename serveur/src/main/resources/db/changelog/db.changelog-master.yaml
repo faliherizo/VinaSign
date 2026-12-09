@@ -75,3 +75,15 @@ databaseChangeLog:
       file: db/changelog/changes/037-liste-enveloppes.sql
   - include:
       file: db/changelog/changes/038-taille-type-champ.sql
+  - include:
+      file: db/changelog/changes/039-liste-confiance.sql
+  - include:
+      file: db/changelog/changes/040-cachet-organisation.sql
+  - include:
+      file: db/changelog/changes/041-fournisseur-confiance.sql
+  - include:
+      file: db/changelog/changes/042-validation-etsi.sql
+  - include:
+      file: db/changelog/changes/043-horodatage-applications.sql
+  - include:
+      file: db/changelog/changes/044-operateur-enregistrement.sql

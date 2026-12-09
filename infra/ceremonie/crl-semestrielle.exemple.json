@@ -1,0 +1,13 @@
+{
+  "code": "crl-semestrielle",
+  "version": "1",
+  "roleTemoin": "temoin",
+  "etapes": [
+    {"code": "levee-scelles", "libelle": "Constater l'intégrité des scellés et les lever", "nature": "MANUELLE",
+     "role": "maitre-de-ceremonie", "parametres": {}},
+    {"code": "crl", "libelle": "Signer la CRL semestrielle de la racine", "nature": "CRL_RACINE_SIGNEE",
+     "role": "officier-securite", "parametres": {"numero": "2", "validite": "P183D", "fichier": "racine-2.crl"}},
+    {"code": "mise-sous-scelle", "libelle": "Remettre le module sous scellés numérotés", "nature": "MANUELLE",
+     "role": "maitre-de-ceremonie", "parametres": {}}
+  ]
+}

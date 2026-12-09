@@ -1,0 +1,22 @@
+{
+  "code": "creation-racine",
+  "version": "1",
+  "roleTemoin": "temoin",
+  "etapes": [
+    {"code": "poste-hors-ligne", "libelle": "Constater le poste hors ligne, le module scellé et les supports vierges",
+     "nature": "MANUELLE", "role": "maitre-de-ceremonie", "parametres": {}},
+    {"code": "racine", "libelle": "Générer la clé de la racine dans le module et l'auto-signer", "nature": "RACINE_AUTO_SIGNEE",
+     "role": "officier-securite", "parametres": {"profil": "racine", "algorithme": "EC", "parametre": "secp384r1",
+     "sujet": "CN=Racine Vina,O=Vina IT Solution,C=CA", "fichier": "racine.pem"}},
+    {"code": "ac-signatures", "libelle": "Signer l'AC Signatures sur sa demande PKCS#10", "nature": "AC_SUBORDONNEE_SIGNEE",
+     "role": "officier-securite", "parametres": {"profil": "ac-emettrice", "demande": "demandes/ac-signatures.csr",
+     "sujet": "CN=AC Signatures Vina,O=Vina IT Solution,C=CA", "fichier": "ac-signatures.pem"}},
+    {"code": "ac-infrastructure", "libelle": "Signer l'AC Infrastructure sur sa demande PKCS#10", "nature": "AC_SUBORDONNEE_SIGNEE",
+     "role": "officier-securite", "parametres": {"profil": "ac-emettrice", "demande": "demandes/ac-infrastructure.csr",
+     "sujet": "CN=AC Infrastructure Vina,O=Vina IT Solution,C=CA", "fichier": "ac-infrastructure.pem"}},
+    {"code": "crl-racine", "libelle": "Signer la première CRL de la racine", "nature": "CRL_RACINE_SIGNEE",
+     "role": "officier-securite", "parametres": {"numero": "1", "validite": "P183D", "fichier": "racine-1.crl"}},
+    {"code": "mise-sous-scelle", "libelle": "Mettre le module et les cartes d'accès sous scellés numérotés",
+     "nature": "MANUELLE", "role": "maitre-de-ceremonie", "parametres": {}}
+  ]
+}

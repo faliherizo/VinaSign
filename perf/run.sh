@@ -16,6 +16,7 @@ LOOPS="${LOOPS:-5}"
 BASE_HOST="${BASE_HOST:-localhost}"
 BASE_PORT="${BASE_PORT:-${VINASIGN_PORT:-8300}}"
 BASE_PROTOCOL="${BASE_PROTOCOL:-http}"
+# Propriétés propres à un plan (-Jnom=valeur), par exemple celles de horodatage.sh.
 
 # --- SLO à valider (ms, %) ---
 SLO_READ_P95="${SLO_READ_P95:-300}"
@@ -33,6 +34,7 @@ jmeter -n -t "$PLAN" \
   -e -o results/rapport \
   -Jthreads="$THREADS" -Jrampup="$RAMPUP" -Jloops="$LOOPS" \
   -JBASE_HOST="$BASE_HOST" -JBASE_PORT="$BASE_PORT" -JBASE_PROTOCOL="$BASE_PROTOCOL" \
+  ${JMETER_ARGS:-} \
   -j results/jmeter.log
 
 echo ""

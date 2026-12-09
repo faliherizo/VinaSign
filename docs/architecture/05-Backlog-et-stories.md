@@ -43,6 +43,14 @@
 | VS-E12 | Préparation et éditeur tactile | 29 | S |
 | VS-E13 | Exploitation SaaS | 34 | S |
 | VS-E14 | Confiance avancée | 47 | C |
+| **Piste Confiance — sans tiers** ([feuille de route](09-Feuille-de-route-confiance.md), [VS-ADR-010](../adr/VS-ADR-010-services-de-confiance-operes-par-vina.md)) | | | |
+| VS-E15 | Socle de confiance (service, HSM, cérémonies, audit) | 49 | M |
+| VS-E16 | VinaSign Time (horodatage) | 34 | M |
+| VS-E17 | VinaSign CA (autorité de certification) | 45 | M |
+| VS-E18 | Statut des certificats (OCSP, CRL) | 14 | M |
+| VS-E19 | VinaSign Verify et archivage | 32 | M |
+| VS-E20 | Gouvernance et reconnaissance | 37 | S |
+| **Piste Confiance** | | **211** | |
 
 ## VS-E01 — Fondations
 
@@ -184,12 +192,95 @@
 
 | ID | Story | Critères d'acceptation clés | P | Pts | Origine |
 |---|---|---|---|---:|---|
-| VS-130 | En tant que signataire, je veux une signature avancée avec un certificat personnel | Certificat émis à la volée par l'autorité partenaire après vérification d'identité ; PAdES personnelle | C | 13 | N |
+| VS-130 | En tant que signataire, je veux une signature avancée avec un certificat personnel | Certificat émis à la volée par l'AC Vina (VS-173 ; l'autorité partenaire devient une option, VS-ADR-010) après vérification d'identité ; PAdES personnelle | C | 13 | N |
 | VS-131 | En tant qu'organisation, je veux exiger une vérification d'identité | Port `VerificationIdentite` ; fournisseur à choisir ; résultat attesté dans la preuve | C | 8 | D1 US-112 |
 | VS-132 | En tant que système, je veux renouveler la validité à long terme | Horodatage d'archive avant l'expiration de la chaîne ; tâche planifiée ; alerte | C | 5 | D1 US-111 |
 | VS-133 | En tant que client entreprise, je veux apporter ma propre clé | Clé de données de l'organisation dans son Key Vault ; révocation = données illisibles | C | 8 | N |
 | VS-134 | En tant que client entreprise, je veux une instance dédiée | Même code ; déploiement isolé par Terraform ; procédure de mise à jour | C | 8 | D2 E15-14 |
 | VS-135 | En tant que direction, je veux SOC 2 Type II puis ISO 27001 | Période d'observation ; audit externe | C | 5 | N |
+
+## Piste Confiance — sans tiers (VS-E15 à VS-E20)
+
+Objectif : aucune dépendance à un tiers pour l'horodatage, l'émission et le statut des certificats, la protection des
+clés ni la validation. Décision : [VS-ADR-010](../adr/VS-ADR-010-services-de-confiance-operes-par-vina.md) ; jalons,
+calendrier et risques : [feuille de route Confiance](09-Feuille-de-route-confiance.md).
+
+Dans cette piste, la priorité se lit par jalon :
+
+- **M** : requis pour l'indépendance en production (T2) ;
+- **S** : exploitation auditable (T3) ;
+- **C** : reconnaissance par des tiers (T4).
+
+Toute story de la piste ajoute à la définition de « terminé » :
+
+- vérification croisée par un outil indépendant (`openssl`, pyHanko, linter de certificats) ;
+- aucune clé privée hors du HSM, ni en clair dans un journal ou une image ;
+- chaque opération sensible tracée au journal d'audit de la confiance (VS-155).
+
+## VS-E15 — Socle de confiance
+
+| ID | Story | Critères d'acceptation clés | P | Pts | Origine |
+|---|---|---|---|---:|---|
+| VS-150 | En tant qu'architecte, je veux trancher le moteur de l'ICP | Spike borné : TSA et AC sur Bouncy Castle et PKCS#11 contre EJBCA CE et SignServer CE ; critères de VS-ADR-010 (conformité `openssl`, pyHanko, linter ; p95 TSA < 300 ms ; estimation ≤ 1,5 × EJBCA) ; ADR mis à jour | M | 5 | N |
+| VS-151 | En tant qu'exploitant, je veux un service `confiance` séparé | Module Maven et image propres ; schéma propre ; appel de la plateforme en mTLS sur réseau interne ; seules les routes publiques de confiance exposées et motivées dans `surface-publique-confiance.json` ; ArchUnit : aucune dépendance de la plateforme vers ses classes | M | 8 | N |
+| VS-152 | En tant qu'exploitant, je veux signer par PKCS#11 | Adaptateur PKCS#11 du port `CleDeSignature` ; SoftHSM2 en CI (Testcontainers) ; clé générée dans le module, `CKA_EXTRACTABLE=false` vérifié ; tests de contrat communs à PKCS#12, PKCS#11 et Key Vault ; bibliothèque et emplacement par configuration | M | 8 | N |
+| VS-153 | En tant qu'exploitant, je veux des HSM de production propres | Deux HSM réseau FIPS 140-3 niveau 3, un par site ; partitions séparées (racine hors ligne, AC émettrices, TSA) ; sauvegarde chiffrée sous quorum M de N ; essai de bascule d'un site à l'autre documenté | M | 8 | N |
+| VS-154 | En tant qu'officier de sécurité, je veux une cérémonie de clés outillée | Script de cérémonie (génération de la racine, signature des AC subordonnées) ; témoins et rôles nommés ; procès-verbal signé ; répétition à blanc sur SoftHSM2 avant la production | M | 5 | N |
+| VS-155 | En tant qu'auditeur, je veux un journal des opérations de confiance | Émission, révocation, cérémonie, changement de configuration : entrée chaînée (`ChaineScellee`) et ancrée par un jeton VinaSign Time ; export vérifiable ; aucune donnée personnelle | M | 5 | N |
+| VS-156 | En tant qu'officier de sécurité, je veux le double contrôle | Rôles séparés (officier de sécurité, opérateur, auditeur) avec MFA ; une opération sensible (révocation d'AC, changement de profil) exige deux personnes distinctes ; refus testé pour une seule | M | 5 | N |
+| VS-157 | En tant qu'organisation, je veux choisir mon fournisseur de confiance | Référentiel `fournisseur-confiance` (VinaSign Trust par défaut, tiers optionnels) par organisation et juridiction ; choix par configuration, jamais par condition dans le métier ; ajout d'une valeur en base visible sans redéploiement | M | 5 | N |
+
+## VS-E16 — VinaSign Time
+
+| ID | Story | Critères d'acceptation clés | P | Pts | Origine |
+|---|---|---|---|---:|---|
+| VS-160 | En tant que plateforme, je veux une TSA Vina conforme RFC 3161 | Jetons signés par une clé en HSM ; politique à OID Vina ; SHA-1 refusé ; nonce, `certReq` et ESSCertIDv2 ; vérifiés par `openssl ts -verify` et pyHanko ; réponse d'erreur conforme sur requête invalide | M | 8 | N |
+| VS-161 | En tant qu'auditeur, je veux un temps traçable à UTC | chrony avec NTS sur ≥ 3 sources indépendantes dont UTC(NRC) ; exactitude déclarée dans la politique ; **refus d'émettre** et alerte au-delà de la tolérance ; mesures de synchronisation conservées | M | 8 | N |
+| VS-162 | En tant qu'exploitant, je veux un certificat de TSA maîtrisé | Profil ETSI EN 319 422 (EKU `timeStamping` critique) ; période d'usage de la clé plus courte que la validité ; renouvellement de clé sans interruption ni jeton invalide | M | 5 | N |
+| VS-163 | En tant que plateforme, je veux horodater par VinaSign Time | `AutoritesHorodatage` configuré sur les deux sites Vina ; aucune TSA tierce par défaut ; pyHanko rend VALID avec la seule racine Vina ; test d'intégration : aucun hôte tiers appelé | M | 3 | N |
+| VS-164 | En tant qu'exploitant, je veux une TSA disponible et rapide | Deux sites ; SLO 99,9 % ; p95 < 300 ms à 50 requêtes/s (JMeter, porte perf) ; numéros de série uniques entre instances, prouvés par test concurrent | M | 5 | N |
+| VS-165 | En tant que client, je veux horodater mes propres documents | Route d'horodatage pour les applications (portée `horodatage`) ; quota par organisation ; usage mesuré pour la facturation | S | 5 | N |
+
+## VS-E17 — VinaSign CA
+
+| ID | Story | Critères d'acceptation clés | P | Pts | Origine |
+|---|---|---|---|---:|---|
+| VS-170 | En tant qu'officier de sécurité, je veux une hiérarchie d'AC Vina | Racine hors ligne, AC « Signatures », AC « Infrastructure » ; profils RFC 5280 et EN 319 412 en configuration (algorithmes interchangeables) ; zlint ou pkilint sans erreur en CI | M | 8 | N |
+| VS-171 | En tant qu'organisation, je veux un cachet émis par l'AC Vina | Émission à la vérification de l'organisation (VS-122) ; CSR générée dans le HSM ; renouvellement automatique avant l'échéance ; alerte | M | 8 | N |
+| VS-172 | En tant qu'opérateur d'enregistrement, je veux approuver les demandes | Autorité d'enregistrement : l'approbateur diffère du demandeur ; refus motivé (référentiel) ; trace au journal de confiance | M | 8 | N |
+| VS-173 | En tant que signataire, je veux un certificat individuel Vina | Certificat éphémère émis après vérification d'identité (VS-131) ; clé en HSM ; remplace l'autorité partenaire de VS-130 | S | 13 | N |
+| VS-174 | En tant qu'officier de sécurité, je veux révoquer un certificat | Révocation et suspension ; motifs RFC 5280 en référentiel ; effet visible en OCSP et CRL dans le délai de la politique ; procédure d'urgence | M | 5 | N |
+| VS-175 | En tant que vérificateur, je veux trouver les ancres Vina | Publication des certificats d'AC, CRL, politiques et empreintes ; extensions AIA et CDP pointant vers ces adresses | M | 3 | N |
+
+## VS-E18 — Statut des certificats
+
+| ID | Story | Critères d'acceptation clés | P | Pts | Origine |
+|---|---|---|---|---:|---|
+| VS-180 | En tant que vérificateur, je veux un répondeur OCSP de production | RFC 6960 ; certificat délégué `id-pkix-ocsp-nocheck` ; numéro inconnu jamais « bon » ; nonce ; haute disponibilité ; vérifié par `openssl ocsp` | M | 8 | N |
+| VS-181 | En tant que vérificateur, je veux des CRL à jour | CRL périodiques par AC émettrice, numérotation monotone ; CRL racine semestrielle signée en cérémonie | M | 3 | N |
+| VS-182 | En tant qu'exploitant, je veux surveiller le statut | Sondes synthétiques OCSP et CRL ; alerte avant `nextUpdate` ; tableau de bord | M | 3 | N |
+
+## VS-E19 — VinaSign Verify et archivage
+
+| ID | Story | Critères d'acceptation clés | P | Pts | Origine |
+|---|---|---|---|---:|---|
+| VS-190 | En tant que vérificateur, je veux une liste de confiance VinaSign | Liste versionnée des ancres (jamais le magasin de la JVM) ; ajout et retrait tracés ; vérification qui échoue hors de la liste | M | 5 | N |
+| VS-191 | En tant que destinataire, je veux vérifier un document en ligne | VinaSign Verify public : rapport en langage clair et rapport technique ; aucune conservation du document ; WCAG 2.2 AA, quatre largeurs | M | 8 | N |
+| VS-192 | En tant qu'auditeur, je veux une validation conforme | Processus ETSI EN 319 102-1 ; résultats comparés aux cas de test retenus (EU DSS en oracle) ; écarts motivés | S | 8 | N |
+| VS-193 | En tant qu'exploitant, je veux un archivage immuable propre | Stockage objet auto-hébergé avec verrou d'objet (WORM) ; deux sites ; restauration éprouvée ; adaptateur derrière le port de stockage existant | M | 8 | N |
+| VS-194 | En tant que destinataire, je veux une preuve autonome | Données LTV complètes, vérifiables hors ligne ; le renouvellement (VS-132) horodate par VinaSign Time | M | 3 | N |
+
+## VS-E20 — Gouvernance et reconnaissance
+
+| ID | Story | Critères d'acceptation clés | P | Pts | Origine |
+|---|---|---|---|---:|---|
+| VS-200 | En tant que direction, je veux des politiques publiées | CP et CPS (RFC 3647), TSP et TSPS (ETSI EN 319 421) ; versionnées et publiées (VS-175) | S | 8 | N |
+| VS-201 | En tant que direction, je veux maîtriser les risques de la confiance | Analyse de risques ; déclaration d'applicabilité du SMSI pour le périmètre confiance | S | 5 | N |
+| VS-202 | En tant que direction, je veux un audit de préparation | Analyse d'écart WebTrust for CAs (et ETSI EN 319 401) ; constats suivis jusqu'à clôture | S | 8 | N |
+| VS-203 | En tant que direction, je veux un audit WebTrust | Audit ponctuel, puis sur une période d'au moins six mois ; rapport publié | C | 5 | N |
+| VS-204 | En tant que direction, je veux la racine reconnue par Adobe | Demande AATL déposée après VS-203 ; aucune annonce avant la décision | C | 3 | N |
+| VS-205 | En tant que direction, je veux une terminologie juridiquement sûre | Avis juridique (Québec, Canada) sur la valeur probante et les termes ; « qualifié » et « reconnu » interdits avant décision ; Chambre des notaires hors périmètre | M | 3 | N |
+| VS-206 | En tant qu'officier de sécurité, je veux un plan de compromission | Procédures de compromission de clé et de reprise ; exercice annuel avec procès-verbal | S | 5 | N |
 
 ## Dette de sécurité
 

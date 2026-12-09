@@ -1,0 +1,6 @@
+[
+  {"identifiant": "maitre", "nom": "À renseigner le jour de la cérémonie", "roles": ["maitre-de-ceremonie"]},
+  {"identifiant": "officier-1", "nom": "À renseigner le jour de la cérémonie", "roles": ["officier-securite"]},
+  {"identifiant": "temoin-1", "nom": "À renseigner le jour de la cérémonie", "roles": ["temoin"]},
+  {"identifiant": "temoin-2", "nom": "À renseigner le jour de la cérémonie", "roles": ["temoin"]}
+]

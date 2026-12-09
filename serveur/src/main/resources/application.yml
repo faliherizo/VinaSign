@@ -66,6 +66,16 @@ vinasign:
       point-de-terminaison: ${VINASIGN_STOCKAGE_POINT:}
       conteneur: ${VINASIGN_STOCKAGE_CONTENEUR:documents}
       creer-conteneur: ${VINASIGN_STOCKAGE_CREER_CONTENEUR:false}
+      # azure-blob (défaut) ou s3-verrouille : archivage auto-hébergé à verrou d'objet (VS-193)
+      adaptateur: ${VINASIGN_STOCKAGE_ADAPTATEUR:azure-blob}
+    stockage-verrouille:
+      point-de-terminaison: ${VINASIGN_STOCKAGE_S3_POINT:}
+      region: ${VINASIGN_STOCKAGE_S3_REGION:ca-qc-1}
+      compartiment: ${VINASIGN_STOCKAGE_S3_COMPARTIMENT:documents}
+      identifiant: ${VINASIGN_STOCKAGE_S3_IDENTIFIANT:}
+      secret: ${VINASIGN_STOCKAGE_S3_SECRET:}
+      # Durée fixée par la politique d'archivage : aucun objet ne peut être effacé ni remplacé avant son terme
+      conservation: ${VINASIGN_STOCKAGE_S3_CONSERVATION:P3653D}
     antivirus:
       hote: ${VINASIGN_ANTIVIRUS_HOTE:localhost}
       port: ${VINASIGN_ANTIVIRUS_PORT:23310}
@@ -88,6 +98,39 @@ vinasign:
     magasin: ${VINASIGN_CACHET_MAGASIN:}
     mot-de-passe: ${VINASIGN_CACHET_MOT_DE_PASSE:}
     url-horodatage: ${VINASIGN_HORODATAGE_URL:}
+  # Cachets des organisations émis par l'AC Vina (VS-171) : connecteur interne des services de confiance en mTLS (paquet
+  # SSL spring.ssl.bundle), clés dans le HSM de Vina par PKCS#11. Inactif sans les services de confiance.
+  confiance:
+    # Fournisseur de confiance par organisation et juridiction (VS-157, VS-ADR-011) : fournisseurs au référentiel
+    # « fournisseur-confiance », adaptateurs ici. « plateforme » : adaptateur servi par le cachet de la plateforme ;
+    # horodatage.<adaptateur> : autorités d'horodatage d'un adaptateur tiers (VINASIGN_CONFIANCE_FOURNISSEURS_HORODATAGE_<CODE>).
+    juridiction: ${VINASIGN_CONFIANCE_JURIDICTION:ca-qc}
+    fournisseurs:
+      plateforme: ${VINASIGN_CONFIANCE_ADAPTATEUR_PLATEFORME:vinasign-trust}
+    cachets:
+      actif: ${VINASIGN_CACHETS_ACTIF:false}
+      url: ${VINASIGN_CONFIANCE_URL_INTERNE:}
+      paquet-ssl: ${VINASIGN_CONFIANCE_PAQUET_SSL:confiance-interne}
+      autorite: ${VINASIGN_CACHETS_AUTORITE:signatures}
+      profil: ${VINASIGN_CACHETS_PROFIL:cachet-organisation}
+      renouvellement: ${VINASIGN_CACHETS_RENOUVELLEMENT:P30D}
+      alerte: ${VINASIGN_CACHETS_ALERTE:P7D}
+      intervalle: ${VINASIGN_CACHETS_INTERVALLE:PT5M}
+      module-pkcs11: ${VINASIGN_CACHETS_MODULE_PKCS11:}
+      pin: ${VINASIGN_CACHETS_PIN:}
+      # Certificats PEM de l'AC émettrice puis de la racine, joints aux signatures par le cachet d'une organisation.
+      chaine-autorite: ${VINASIGN_CACHETS_CHAINE_AUTORITE:}
+    # Certificats individuels éphémères (VS-173, VS-ADR-012) : clé générée dans le module pour une seule signature,
+    # certificat émis sans opérateur par l'AC Vina sur identité vérifiée, puis clé détruite. Consommé par VS-130.
+    individuels:
+      actif: ${VINASIGN_INDIVIDUELS_ACTIF:false}
+      url: ${VINASIGN_CONFIANCE_URL_INTERNE:}
+      paquet-ssl: ${VINASIGN_CONFIANCE_PAQUET_SSL:confiance-interne}
+      autorite: ${VINASIGN_INDIVIDUELS_AUTORITE:signatures}
+      profil: ${VINASIGN_INDIVIDUELS_PROFIL:certificat-individuel}
+      demandeur: ${VINASIGN_INDIVIDUELS_DEMANDEUR:plateforme}
+      module-pkcs11: ${VINASIGN_INDIVIDUELS_MODULE_PKCS11:}
+      pin: ${VINASIGN_INDIVIDUELS_PIN:}
   # Parcours du signataire (VS-040) : lien borné par l'échéance de l'enveloppe, session courte, ouvertures limitées.
   # Webhooks (VS-091) : livraison régulière, délai par destination ; hôtes admis malgré la garde anti-SSRF (bacs à sable
   # seulement, liste vide en production, ex. localhost:28777).

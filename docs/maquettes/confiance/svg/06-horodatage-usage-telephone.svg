@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 390 1244" width="390" height="1244" role="img" aria-labelledby="titre desc">
+<title id="titre">Horodatage de vos documents — usage du mois (390 px)</title>
+<desc id="desc">Usage de l&#x27;horodatage par les applications de l&#x27;organisation : quota, consommation par application, exemple d&#x27;appel.</desc>
+<rect x="0" y="0" width="390" height="1244" fill="#f4f6f9"/>
+<rect x="0" y="0" width="390" height="112" rx="0" fill="#ffffff"/>
+<rect x="16" y="16" width="32" height="32" rx="8" fill="#0b57a4"/><path d="M24 33.5l5 5L40 26" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="60" y="39" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="20" fill="#172231" text-anchor="start" font-weight="700">VinaSign</text>
+<rect x="16" y="64" width="126" height="44" rx="6" fill="#ffffff" stroke="#6c7889" stroke-width="1"/>
+<text x="79" y="92" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="16" fill="#0b57a4" text-anchor="middle" font-weight="700">Français ▾</text>
+<rect x="154" y="64" width="161" height="44" rx="6" fill="#ffffff" stroke="#6c7889" stroke-width="1"/>
+<text x="234" y="92" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="16" fill="#0b57a4" text-anchor="middle" font-weight="700">Se déconnecter</text>
+<rect x="0" y="112" width="390" height="92" rx="0" fill="#ffffff"/>
+<line x1="0" y1="112" x2="390" y2="112" stroke="#d5dce5" stroke-width="1"/>
+<text x="16" y="141" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="16" fill="#0a4f96" text-anchor="start" text-decoration="underline">Accueil</text>
+<text x="103" y="141" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="16" fill="#0a4f96" text-anchor="start" text-decoration="underline">Enveloppes</text>
+<text x="216" y="141" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="16" fill="#0a4f96" text-anchor="start" text-decoration="underline">Facturation</text>
+<text x="16" y="185" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="16" fill="#0b57a4" text-anchor="start" font-weight="700" text-decoration="underline">Confiance</text>
+<rect x="16" y="196" width="77" height="4" rx="0" fill="#0b57a4"/>
+<text x="121" y="185" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="16" fill="#0a4f96" text-anchor="start" text-decoration="underline">État du service</text>
+<line x1="0" y1="204" x2="390" y2="204" stroke="#d5dce5" stroke-width="1"/>
+<text x="16" y="250" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="26" fill="#172231" text-anchor="start" font-weight="700">Horodatage</text>
+<text x="16" y="276" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="16" fill="#4a5768" text-anchor="start">Vos applications obtiennent un jeton RFC</text>
+<text x="16" y="300" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="16" fill="#4a5768" text-anchor="start">3161 de VinaSign Time.</text>
+<rect x="16" y="344" width="358" height="210" rx="8" fill="#ffffff" stroke="#d5dce5" stroke-width="1"/>
+<text x="32" y="374" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="18" fill="#172231" text-anchor="start" font-weight="700">Mars 2027</text>
+<text x="32" y="405" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="14" fill="#4a5768" text-anchor="start">Jetons émis</text>
+<text x="32" y="424" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="15" fill="#172231" text-anchor="start">18 240 sur 50 000 inclus</text>
+<text x="32" y="458" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="14" fill="#4a5768" text-anchor="start">Dépassement</text>
+<text x="32" y="476" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="15" fill="#172231" text-anchor="start">Aucun</text>
+<text x="32" y="510" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="14" fill="#4a5768" text-anchor="start">Portée requise</text>
+<text x="32" y="530" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="13" fill="#172231" text-anchor="start">horodatage</text>
+<rect x="16" y="578" width="358" height="160" rx="8" fill="#ffffff" stroke="#d5dce5" stroke-width="1"/>
+<text x="32" y="608" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="18" fill="#172231" text-anchor="start" font-weight="700">SAD — notes</text>
+<text x="32" y="638" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="14" fill="#4a5768" text-anchor="start">Jetons ce mois</text>
+<text x="32" y="658" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="15" fill="#172231" text-anchor="start">12 904</text>
+<text x="32" y="691" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="14" fill="#4a5768" text-anchor="start">Dernier appel</text>
+<text x="32" y="710" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="15" fill="#172231" text-anchor="start">il y a 3 min</text>
+<rect x="16" y="750" width="358" height="160" rx="8" fill="#ffffff" stroke="#d5dce5" stroke-width="1"/>
+<text x="32" y="780" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="18" fill="#172231" text-anchor="start" font-weight="700">Télésoin — consentements</text>
+<text x="32" y="810" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="14" fill="#4a5768" text-anchor="start">Jetons ce mois</text>
+<text x="32" y="829" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="15" fill="#172231" text-anchor="start">5 336</text>
+<text x="32" y="862" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="14" fill="#4a5768" text-anchor="start">Dernier appel</text>
+<text x="32" y="882" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="15" fill="#172231" text-anchor="start">il y a 41 min</text>
+<text x="16" y="951" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="22" fill="#172231" text-anchor="start" font-weight="700">Appel</text>
+<rect x="16" y="992" width="358" height="134" rx="6" fill="#eaeff5" stroke="#d5dce5" stroke-width="1"/>
+<text x="32" y="1020" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="14" fill="#172231" text-anchor="start">POST /api/v1/horodatage</text>
+<text x="32" y="1042" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="14" fill="#172231" text-anchor="start">Authorization: Bearer &lt;jeton de l&#x27;applicat</text>
+<text x="32" y="1064" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="14" fill="#172231" text-anchor="start">Content-Type: application/timestamp-query</text>
+<text x="32" y="1086" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="14" fill="#172231" text-anchor="start"></text>
+<text x="32" y="1108" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="14" fill="#172231" text-anchor="start">→ 200 application/timestamp-reply (jeton s</text>
+<line x1="0" y1="1166" x2="390" y2="1166" stroke="#d5dce5" stroke-width="1"/>
+<text x="16" y="1194" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="15" fill="#4a5768" text-anchor="start">Besoin d&#x27;aide ? Écrivez à l&#x27;administrateur de</text>
+<text x="16" y="1216" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="15" fill="#4a5768" text-anchor="start">votre organisation. État du service.</text>
+</svg>

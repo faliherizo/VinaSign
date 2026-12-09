@@ -1,7 +1,7 @@
 package ca.vinaitsolution.vinasign.enveloppe.application;
 
 import ca.vinaitsolution.vinasign.commun.application.port.ExecutionOrganisation;
-import ca.vinaitsolution.vinasign.commun.application.port.ScellementDocuments;
+import ca.vinaitsolution.vinasign.commun.application.port.ScellementOrganisations;
 import ca.vinaitsolution.vinasign.commun.domain.IdentifiantOrganisation;
 import ca.vinaitsolution.vinasign.enveloppe.application.port.ChampsEnveloppe;
 import ca.vinaitsolution.vinasign.enveloppe.application.port.CompositionDocument;
@@ -45,7 +45,7 @@ public class FinaliserEnveloppes {
 
     /** Lectures et écritures du document. */
     public record Documents(VersionsDocuments versions, StockageDocuments stockage, ChampsEnveloppe champs, LectureSaisies saisies,
-                            CompositionDocument composition, ScellementDocuments scellement) {
+                            CompositionDocument composition, ScellementOrganisations scellement) {
     }
 
     private final EnveloppesAFinaliser aFinaliser;
@@ -99,7 +99,7 @@ public class FinaliserEnveloppes {
         }
         VersionDocument source = versions.stream().max(Comparator.comparing(VersionDocument::creeLe))
                 .orElseThrow(() -> new IllegalStateException("Enveloppe « document » sans version."));
-        byte[] scelle = documents.scellement().scellerPdf(documents.composition().composer(lireVerifie(source), appositions(e)),
+        byte[] scelle = documents.scellement().scellerPdf(e.organisation(), documents.composition().composer(lireVerifie(source), appositions(e)),
                 "VinaSign " + e.id().valeur());
         // Clé propre à chaque tentative : un objet écrit par une tentative interrompue (stockage WORM) ne bloque pas la reprise.
         UUID version = services.identifiants().suivant();

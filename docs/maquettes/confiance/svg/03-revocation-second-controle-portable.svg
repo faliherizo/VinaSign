@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 814" width="1280" height="814" role="img" aria-labelledby="titre desc">
+<title id="titre">Révoquer un certificat — en attente du second contrôle (1280 px)</title>
+<desc id="desc">Vue de la seconde personne : récapitulatif de la demande, confirmation ou rejet ; rien n&#x27;est publié avant sa décision.</desc>
+<rect x="0" y="0" width="1280" height="814" fill="#f4f6f9"/>
+<rect x="0" y="0" width="1280" height="64" rx="0" fill="#ffffff"/>
+<rect x="64" y="16" width="32" height="32" rx="8" fill="#0b57a4"/><path d="M72 33.5l5 5L88 26" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="108" y="39" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="20" fill="#172231" text-anchor="start" font-weight="700">VinaSign Confiance</text>
+<rect x="318" y="19" width="128" height="26" rx="13" fill="#fff3df" stroke="#8a4600" stroke-width="1"/>
+<text x="328" y="37" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="14" fill="#8a4600" text-anchor="start" font-weight="700">! Laboratoire</text>
+<text x="815" y="38" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="15" fill="#4a5768" text-anchor="start">Officier de sécurité</text>
+<rect x="1014" y="10" width="161" height="44" rx="6" fill="#ffffff" stroke="#6c7889" stroke-width="1"/>
+<text x="1094" y="38" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="16" fill="#0b57a4" text-anchor="middle" font-weight="700">Se déconnecter</text>
+<rect x="0" y="64" width="1280" height="48" rx="0" fill="#ffffff"/>
+<line x1="0" y1="64" x2="1280" y2="64" stroke="#d5dce5" stroke-width="1"/>
+<text x="64" y="93" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="16" fill="#0a4f96" text-anchor="start" text-decoration="underline">Supervision</text>
+<text x="187" y="93" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="16" fill="#0a4f96" text-anchor="start" text-decoration="underline">Demandes</text>
+<text x="282" y="93" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="16" fill="#0b57a4" text-anchor="start" font-weight="700" text-decoration="underline">Révocations</text>
+<rect x="282" y="104" width="95" height="4" rx="0" fill="#0b57a4"/>
+<text x="405" y="93" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="16" fill="#0a4f96" text-anchor="start" text-decoration="underline">Journal</text>
+<text x="492" y="93" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="16" fill="#0a4f96" text-anchor="start" text-decoration="underline">Ancres publiées</text>
+<line x1="0" y1="112" x2="1280" y2="112" stroke="#d5dce5" stroke-width="1"/>
+<text x="64" y="180" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="32" fill="#172231" text-anchor="start" font-weight="700">Révocation à confirmer</text>
+<circle cx="80.0" cy="240.0" r="15" fill="#1b6a34" stroke="#1b6a34" stroke-width="2"/>
+<text x="80" y="246" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="15" fill="#ffffff" text-anchor="middle" font-weight="700">✓</text>
+<text x="104" y="237" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="15" fill="#172231" text-anchor="start">Demande de révocation</text>
+<circle cx="464.0" cy="240.0" r="15" fill="#0b57a4" stroke="#0b57a4" stroke-width="2"/>
+<text x="464" y="246" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="15" fill="#ffffff" text-anchor="middle" font-weight="700">2</text>
+<text x="488" y="237" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="15" fill="#172231" text-anchor="start" font-weight="700">Second contrôle</text>
+<circle cx="848.0" cy="240.0" r="15" fill="#ffffff" stroke="#6c7889" stroke-width="2"/>
+<text x="848" y="246" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="15" fill="#172231" text-anchor="middle" font-weight="700">3</text>
+<text x="872" y="237" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="15" fill="#172231" text-anchor="start">Publiée (OCSP et CRL)</text>
+<rect x="64" y="292" width="1152" height="105" rx="4" fill="#e8f1fb"/>
+<rect x="64" y="292" width="6" height="105" rx="0" fill="#0b57a4"/>
+<text x="86" y="320" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="16" fill="#172231" text-anchor="start" font-weight="700">i Demandée par A. Tremblay le 2027-03-10 à 09 h 31</text>
+<text x="86" y="347" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="15" fill="#172231" text-anchor="start">Relisez le motif et le certificat. En confirmant, la révocation est publiée par le répondeur OCSP immédiatement et dans la prochaine CRL, au</text>
+<text x="86" y="370" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="15" fill="#172231" text-anchor="start">plus tard dans 6 h.</text>
+<rect x="64" y="421" width="1152" height="208" rx="8" fill="#ffffff" stroke="#d5dce5" stroke-width="1"/>
+<text x="88" y="459" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="18" fill="#172231" text-anchor="start" font-weight="700">Révocation demandée</text>
+<text x="88" y="486" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="15" fill="#4a5768" text-anchor="start">Certificat</text>
+<text x="574" y="488" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="13" fill="#172231" text-anchor="start">4F:2A:91:0C:7D:13:E8:55</text>
+<text x="88" y="521" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="15" fill="#4a5768" text-anchor="start">Titulaire</text>
+<text x="574" y="521" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="15" fill="#172231" text-anchor="start">Clinique Rivière-Claire (cachet)</text>
+<text x="88" y="556" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="15" fill="#4a5768" text-anchor="start">Motif</text>
+<text x="574" y="556" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="15" fill="#172231" text-anchor="start">Compromission de la clé</text>
+<text x="88" y="590" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="15" fill="#4a5768" text-anchor="start">Date de compromission présumée</text>
+<text x="574" y="590" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="15" fill="#172231" text-anchor="start">2027-03-10 09:15 (HNE)</text>
+<rect x="64" y="654" width="242" height="44" rx="6" fill="#b0241c" stroke="#b0241c" stroke-width="1"/>
+<text x="185" y="682" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="16" fill="#ffffff" text-anchor="middle" font-weight="700">Confirmer la révocation</text>
+<rect x="318" y="654" width="197" height="44" rx="6" fill="#ffffff" stroke="#6c7889" stroke-width="1"/>
+<text x="417" y="682" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="16" fill="#0b57a4" text-anchor="middle" font-weight="700">Rejeter la demande</text>
+<line x1="0" y1="738" x2="1280" y2="738" stroke="#d5dce5" stroke-width="1"/>
+<text x="64" y="764" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="15" fill="#4a5768" text-anchor="start">Console d&#x27;exploitation de l&#x27;ICP Vina — réseau d&#x27;administration seulement, connexion avec MFA. Aide : procédures d&#x27;exploitation, plan de</text>
+<text x="64" y="787" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="15" fill="#4a5768" text-anchor="start">compromission.</text>
+</svg>

@@ -1,0 +1,16 @@
+{
+  "code": "crl-revocation-ac",
+  "version": "1",
+  "roleTemoin": "temoin",
+  "etapes": [
+    {"code": "levee-scelles", "libelle": "Constater l'intégrité des scellés et les lever", "nature": "MANUELLE",
+     "role": "maitre-de-ceremonie", "parametres": {}},
+    {"code": "constat-compromission", "libelle": "Lire la décision de révocation de l'AC compromise et son numéro de série", "nature": "MANUELLE",
+     "role": "maitre-de-ceremonie", "parametres": {}},
+    {"code": "crl", "libelle": "Signer la CRL hors cycle de la racine, AC compromise révoquée", "nature": "CRL_RACINE_SIGNEE",
+     "role": "officier-securite", "parametres": {"numero": "3", "validite": "P183D", "fichier": "racine-3.crl",
+       "revocations": "0a1b2c3d:2:2026-12-06T09:00:00Z"}},
+    {"code": "mise-sous-scelle", "libelle": "Remettre le module sous scellés numérotés", "nature": "MANUELLE",
+     "role": "maitre-de-ceremonie", "parametres": {}}
+  ]
+}

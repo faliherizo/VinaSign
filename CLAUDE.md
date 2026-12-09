@@ -9,11 +9,15 @@ Dossiers de référence : `docs/architecture/00-LISEZMOI.md`, ADR dans `docs/adr
 | Dossier | Contenu |
 |---|---|
 | `serveur/` | Spring Boot 3.5, Java 21. Monolithe modulaire : `ca.vinaitsolution.vinasign.<contexte>.{domain,application,infrastructure}` |
+| `confiance/` | Services de confiance (VS-ADR-010) : Spring Boot 3.5, Java 21, déployable séparé. Connecteur interne en mTLS, connecteur public limité aux `@RoutePublique` ; `ca.vinaitsolution.vinasign.servicesconfiance.<contexte>.{domain,application,infrastructure}` |
+| `conformite/oracle-dss/` | Oracle EU DSS (VS-192), projet Maven séparé (PDFBox 3) : `./comparer.sh` confronte les indications EN 319 102-1 de VinaSign à DSS ; écarts admis seulement s'ils sont motivés dans `ecarts.json` |
+| `spikes/` | Prototypes jetables hors des portes de qualité, avec leur rapport (`spikes/vs-150-moteur-icp`) |
 | `web/` | Espace Angular : `projects/portail` (administration, préparation), `projects/signataire` (signature, origine propre, intégrable en iframe), `projects/commun` (configuration à l'exécution, référentiels, liste dynamique `<vs-liste-referentiel>`, traductions) ; `nginx/` frontal |
 | `sdk/` | Clients minces (Java compatible 17, TypeScript, .NET) générés à partir d'OpenAPI ; aucune règle de sécurité |
 | `securite/` | Tests d'intrusion sur tout l'inventaire OpenAPI, ZAP, Trivy |
 | `perf/` | JMeter et gate SLI/SLO |
-| `bdd/` | Scénarios Gherkin (français), cas JSON exécutables, documentation générée |
+| `bdd/` | Scénarios Gherkin (français) de bout en bout par l'interface et l'API (Playwright), cas JSON exécutables, documentation générée |
+| `<module Java>/src/bdd/` | Scénarios BDD des cas d'usage du module, au niveau de `src/main` : `resources/fonctionnalites/<contexte>/*.feature` (Gherkin en français, étiquette de story) et `java/…/bdd/` (étapes Cucumber-JVM, contexte Spring réel). Exécutés par `mvn verify` avec les autres tests, comptés dans la couverture ; tout nouveau cas d'usage y ajoute son scénario |
 | `e2e/` | Playwright avec accès direct à la base : preuves de dynamisme (une valeur ajoutée en base apparaît dans l'interface) |
 | `infra/` | Terraform, Helm ; `infra/bacs-a-sable/` : ICP, horodatage, pyHanko, veraPDF, Mailpit |
 
@@ -25,13 +29,18 @@ Dossiers de référence : `docs/architecture/00-LISEZMOI.md`, ADR dans `docs/adr
 | Bacs à sable | `docker compose -f infra/bacs-a-sable/docker-compose.yml up -d` |
 | Tests serveur, avec portes de couverture | `cd serveur && JAVA_HOME=$(/usr/libexec/java_home -v 21) mvn verify` |
 | Mutation | `cd serveur && mvn -Pmutation verify` |
+| Services de confiance | `cd confiance && JAVA_HOME=$(/usr/libexec/java_home -v 21) mvn verify` · cliquet : `node qualite/cliquet.mjs --module confiance` |
 | Serveur local | `cd serveur && mvn spring-boot:run` (port `VINASIGN_PORT`, défaut 8300) |
 | Portail / signataire | `cd web && npx ng serve portail` (4300) · `npx ng serve signataire` (4301), relais `/api` vers le serveur |
 | Tests des interfaces | `cd web && npx ng test commun --watch=false` (idem `portail`, `signataire`) ; `CHROME_BIN` requis |
-| BDD / e2e / intrusion / perf | `cd bdd && npm test` · `cd e2e && npx playwright test` · `cd securite && ./lancer.sh` · `cd perf && ./run.sh` |
+| BDD / e2e / intrusion / perf | `cd bdd && npm test` · `cd e2e && npx playwright test` · `cd securite && ./lancer.sh` · `cd perf && ./run.sh` (TSA : `./horodatage.sh`) |
 | Chaîne complète | `./ci.sh` (toutes les portes, dans l'ordre) |
 
 Java 21 est obligatoire pour le serveur ; le JDK 25 par défaut du poste casse Mockito et JaCoCo.
+Les essais du cachet PKCS#11 (VS-152) chargent SoftHSM2 dans la JVM des tests : `brew install softhsm` (poste),
+`apt install softhsm2` (CI). Il faut un JDK 21 récent : le 21.0.2 plante (SIGSEGV) en chargeant SoftHSM 2.7.
+Les essais de la hiérarchie d'AC (VS-170) passent chaque certificat à pkilint : `python3 -m venv ~/.venvs/vinasign-outils &&
+~/.venvs/vinasign-outils/bin/pip install pkilint==0.13.5` (poste), `pip install` en CI ; la variable `PKILINT` impose un autre exécutable.
 
 ## Règle « tout est dynamique »
 

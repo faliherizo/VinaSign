@@ -6,12 +6,15 @@
 #  - VINASIGN_FOURNISSEUR_IDENTITE : origine du fournisseur d'identité du portail (VS-ADR-009), seule autorisée en plus de
 #    la page elle-même pour les appels (découverte, jetons) et le cadre de renouvellement silencieux ; vide pour le
 #    signataire, qui ne s'y connecte pas.
+# Styles (VS-141) : aucun « unsafe-inline ». Chaque réponse HTML reçoit un nonce neuf, $request_id (128 bits aléatoires) :
+# nginx le substitue au repère __CSP_NONCE__ de index.html (attribut ngCspNonce d'Angular, qui le pose sur les styles
+# des composants) et le déclare dans style-src. Un nonce ne doit jamais resservir : index.html n'est jamais mis en cache.
 server {
   listen 8080;
   server_tokens off;
   root /usr/share/nginx/html;
 
-  add_header Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' ${VINASIGN_FOURNISSEUR_IDENTITE}; frame-src 'self' ${VINASIGN_FOURNISSEUR_IDENTITE}; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors ${VINASIGN_ANCETRES_AUTORISES}" always;
+  add_header Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'nonce-$request_id'; img-src 'self' data:; connect-src 'self' ${VINASIGN_FOURNISSEUR_IDENTITE}; frame-src 'self' ${VINASIGN_FOURNISSEUR_IDENTITE}; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors ${VINASIGN_ANCETRES_AUTORISES}" always;
   add_header X-Content-Type-Options "nosniff" always;
   add_header Referrer-Policy "no-referrer" always;
   add_header Strict-Transport-Security "max-age=63072000; includeSubDomains" always;
@@ -29,12 +32,14 @@ server {
   location ~ "^/integre/(?<jeton_integration>[A-Za-z0-9_-]{20,100})$" {
     auth_request /_ancetres;
     auth_request_set $ancetres $upstream_http_x_ancetres;
-    add_header Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors $ancetres" always;
+    add_header Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'nonce-$request_id'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors $ancetres" always;
     add_header X-Content-Type-Options "nosniff" always;
     add_header Referrer-Policy "no-referrer" always;
     add_header Strict-Transport-Security "max-age=63072000; includeSubDomains" always;
     add_header Permissions-Policy "camera=(), microphone=(), geolocation=()" always;
     add_header Cache-Control "no-store" always;
+    sub_filter_once off;
+    sub_filter "__CSP_NONCE__" "$request_id";
     try_files /index.html =404;
   }
 
@@ -64,6 +69,20 @@ server {
   location ~ \.mjs$ {
     types { text/javascript mjs; }
     try_files $uri =404;
+  }
+
+  # Page de l'application (directe ou par repli des routes) : nonce substitué, jamais en cache.
+  location = /index.html {
+    add_header Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'nonce-$request_id'; img-src 'self' data:; connect-src 'self' ${VINASIGN_FOURNISSEUR_IDENTITE}; frame-src 'self' ${VINASIGN_FOURNISSEUR_IDENTITE}; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors ${VINASIGN_ANCETRES_AUTORISES}" always;
+    add_header X-Content-Type-Options "nosniff" always;
+    add_header Referrer-Policy "no-referrer" always;
+    add_header Strict-Transport-Security "max-age=63072000; includeSubDomains" always;
+    add_header Permissions-Policy "camera=(), microphone=(), geolocation=()" always;
+    add_header Cross-Origin-Opener-Policy "same-origin" always;
+    add_header Cross-Origin-Resource-Policy "same-origin" always;
+    add_header Cache-Control "no-store" always;
+    sub_filter_once off;
+    sub_filter "__CSP_NONCE__" "$request_id";
   }
 
   location / {

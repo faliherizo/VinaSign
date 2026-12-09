@@ -29,10 +29,13 @@
         <maven.compiler.release>21</maven.compiler.release>
         <springdoc.version>2.8.13</springdoc.version>
         <archunit.version>1.4.1</archunit.version>
+        <!-- 7.22 : dernière version compatible avec JUnit Platform 1.12, gérée par Spring Boot 3.5. -->
+        <cucumber.version>7.22.2</cucumber.version>
         <jacoco.version>0.8.13</jacoco.version>
         <pitest.version>1.20.1</pitest.version>
         <pitest-junit5.version>1.2.2</pitest-junit5.version>
         <pdfbox.version>2.0.31</pdfbox.version>
+        <awssdk.version>2.60.0</awssdk.version>
         <azure-storage-blob.version>12.29.1</azure-storage-blob.version>
         <azure-identity.version>1.15.4</azure-identity.version>
         <azure-keyvault-keys.version>4.10.6</azure-keyvault-keys.version>
@@ -46,6 +49,18 @@
         <excludedGroups>caracterisation</excludedGroups>
     </properties>
 
+    <dependencyManagement>
+        <dependencies>
+            <dependency>
+                <groupId>io.cucumber</groupId>
+                <artifactId>cucumber-bom</artifactId>
+                <version>${cucumber.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+        </dependencies>
+    </dependencyManagement>
+
     <dependencies>
         <dependency>
             <groupId>org.springframework.boot</groupId>
@@ -56,6 +71,32 @@
             <groupId>com.azure</groupId>
             <artifactId>azure-storage-blob</artifactId>
             <version>${azure-storage-blob.version}</version>
+        </dependency>
+        <!-- Archivage immuable auto-hébergé (VS-193) : stockage objet compatible S3 avec verrou d'objet (MinIO).
+             Client HTTP du JDK seulement : Netty et Apache ne sont pas embarqués. -->
+        <dependency>
+            <groupId>software.amazon.awssdk</groupId>
+            <artifactId>s3</artifactId>
+            <version>${awssdk.version}</version>
+            <exclusions>
+                <exclusion>
+                    <groupId>software.amazon.awssdk</groupId>
+                    <artifactId>netty-nio-client</artifactId>
+                </exclusion>
+                <exclusion>
+                    <groupId>software.amazon.awssdk</groupId>
+                    <artifactId>apache-client</artifactId>
+                </exclusion>
+                <exclusion>
+                    <groupId>software.amazon.awssdk</groupId>
+                    <artifactId>apache5-client</artifactId>
+                </exclusion>
+            </exclusions>
+        </dependency>
+        <dependency>
+            <groupId>software.amazon.awssdk</groupId>
+            <artifactId>url-connection-client</artifactId>
+            <version>${awssdk.version}</version>
         </dependency>
         <!-- Clés de cachet en HSM (VS-031) : Azure Key Vault Premium, clés non exportables. -->
         <dependency>
@@ -199,6 +240,27 @@
             <artifactId>bcpkix-jdk18on</artifactId>
             <version>${bouncycastle.version}</version>
         </dependency>
+        <!-- BDD (src/bdd) : scénarios Gherkin en français, un par cas d'usage, exécutés contre l'application réelle. -->
+        <dependency>
+            <groupId>io.cucumber</groupId>
+            <artifactId>cucumber-java</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>io.cucumber</groupId>
+            <artifactId>cucumber-spring</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>io.cucumber</groupId>
+            <artifactId>cucumber-junit-platform-engine</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.junit.platform</groupId>
+            <artifactId>junit-platform-suite</artifactId>
+            <scope>test</scope>
+        </dependency>
         <dependency>
             <groupId>com.tngtech.archunit</groupId>
             <artifactId>archunit-junit5</artifactId>
@@ -221,6 +283,35 @@
 
     <build>
         <plugins>
+            <plugin>
+                <!-- Tests BDD dans src/bdd, au niveau de src/main : sources et ressources d'essai, mêmes portes. -->
+                <groupId>org.codehaus.mojo</groupId>
+                <artifactId>build-helper-maven-plugin</artifactId>
+                <executions>
+                    <execution>
+                        <id>sources-bdd</id>
+                        <phase>generate-test-sources</phase>
+                        <goals><goal>add-test-source</goal></goals>
+                        <configuration><sources><source>src/bdd/java</source></sources></configuration>
+                    </execution>
+                    <execution>
+                        <id>ressources-bdd</id>
+                        <phase>generate-test-resources</phase>
+                        <goals><goal>add-test-resource</goal></goals>
+                        <configuration><resources><resource><directory>src/bdd/resources</directory></resource></resources></configuration>
+                    </execution>
+                </executions>
+            </plugin>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-surefire-plugin</artifactId>
+                <configuration>
+                    <environmentVariables>
+                        <!-- Jetons SoftHSM2 des essais PKCS#11 (VS-152) : propres à la construction, jamais ceux du poste. -->
+                        <SOFTHSM2_CONF>${project.build.directory}/softhsm/softhsm2.conf</SOFTHSM2_CONF>
+                    </environmentVariables>
+                </configuration>
+            </plugin>
             <plugin>
                 <groupId>org.springframework.boot</groupId>
                 <artifactId>spring-boot-maven-plugin</artifactId>
@@ -335,6 +426,10 @@
                             <targetClasses><param>ca.vinaitsolution.vinasign.*</param></targetClasses>
                             <excludedClasses><param>ca.vinaitsolution.vinasign.VinaSignApplication</param></excludedClasses>
                             <mutationThreshold>${mutation.seuil}</mutationThreshold>
+                            <!-- Les essais PKCS#11 chargent SoftHSM2 dans les JVM de PIT aussi : mêmes jetons que Surefire. -->
+                            <environmentVariables>
+                                <SOFTHSM2_CONF>${project.build.directory}/softhsm/softhsm2.conf</SOFTHSM2_CONF>
+                            </environmentVariables>
                             <outputFormats><param>HTML</param><param>XML</param></outputFormats>
                         </configuration>
                         <executions>
