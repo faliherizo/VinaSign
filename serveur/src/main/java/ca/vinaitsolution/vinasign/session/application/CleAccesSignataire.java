@@ -1,6 +1,7 @@
 package ca.vinaitsolution.vinasign.session.application;
 
 import ca.vinaitsolution.vinasign.commun.application.dto.DossierEnveloppe;
+import ca.vinaitsolution.vinasign.commun.application.port.AdressesSignataire;
 import ca.vinaitsolution.vinasign.commun.application.port.LectureEnveloppes;
 import ca.vinaitsolution.vinasign.commun.application.port.SignataireCourant;
 import ca.vinaitsolution.vinasign.commun.domain.Condensats;
@@ -16,9 +17,11 @@ import ca.vinaitsolution.vinasign.session.domain.LienInvalide;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.Base64;
+import java.util.HashSet;
 import java.util.HexFormat;
 import java.util.List;
 import java.util.Locale;
+import java.util.Set;
 
 /**
  * Clés d'accès des signataires récurrents (VS-043). L'enregistrement suit une première authentification (code ou attestation) ;
@@ -38,7 +41,14 @@ public class CleAccesSignataire {
     }
 
     /** Sources : signataire courant, enveloppes, clés, vérification. */
-    public record Sources(SignataireCourant signataire, LectureEnveloppes enveloppes, ClesAcces cles, VerificationWebAuthn verification) {
+    public record Sources(SignataireCourant signataire, LectureEnveloppes enveloppes, ClesAcces cles, Verification verification) {
+    }
+
+    /**
+     * Vérification des cérémonies et origines admises : l'origine configurée, et le sous-domaine de marque de l'organisation
+     * du signataire (VS-123), d'où la même clé reste utilisable puisque la partie de confiance est le domaine parent.
+     */
+    public record Verification(VerificationWebAuthn webauthn, AdressesSignataire adresses) {
     }
 
     private final Sources sources;
@@ -62,7 +72,7 @@ public class CleAccesSignataire {
 
     public void enregistrer(byte[] attestationObject, byte[] clientDataJson) {
         IdentiteSignataire s = signataire();
-        VerificationWebAuthn.Enregistree e = sources.verification().enregistrer(ceremonie(s, DefiCleAcces.ENREGISTREMENT), attestationObject, clientDataJson);
+        VerificationWebAuthn.Enregistree e = sources.verification().webauthn().enregistrer(ceremonie(s, DefiCleAcces.ENREGISTREMENT), attestationObject, clientDataJson);
         sources.cles().ajouter(new CleAcces(services.identifiants().suivant(), identite(s, dossier(s)), e.credentialId(), e.donnees(), e.compteur(),
                 services.horloge().instant()));
     }
@@ -83,7 +93,7 @@ public class CleAccesSignataire {
         String id = Base64.getUrlEncoder().withoutPadding().encodeToString(assertion.credentialId());
         CleAcces cle = sources.cles().de(identite(s, dossier(s))).stream().filter(c -> c.credentialId().equals(id)).findFirst()
                 .orElseThrow(() -> new CleAccesRefusee("Clé d'accès inconnue pour ce signataire."));
-        long compteur = sources.verification().authentifier(ceremonie(s, DefiCleAcces.AUTHENTIFICATION), cle.donnees(), cle.compteur(), assertion);
+        long compteur = sources.verification().webauthn().authentifier(ceremonie(s, DefiCleAcces.AUTHENTIFICATION), cle.donnees(), cle.compteur(), assertion);
         Instant maintenant = services.horloge().instant();
         sources.cles().utiliser(cle.id(), compteur, maintenant);
         sources.cles().authentifier(s.session(), reglages.niveau(), AMR);
@@ -100,7 +110,9 @@ public class CleAccesSignataire {
     private VerificationWebAuthn.Ceremonie ceremonie(IdentiteSignataire s, String nature) {
         byte[] defi = sources.cles().consommerDefi(s.session()).orElseThrow(() -> new CleAccesRefusee("Aucun défi en cours : recommencer."))
                 .exiger(nature, services.horloge().instant());
-        return new VerificationWebAuthn.Ceremonie(defi, reglages.origine(), reglages.rpId());
+        Set<String> origines = new HashSet<>(sources.verification().adresses().origines(s.organisation().valeur()));
+        origines.add(reglages.origine());
+        return new VerificationWebAuthn.Ceremonie(defi, Set.copyOf(origines), reglages.rpId());
     }
 
     private IdentiteSignataire signataire() {

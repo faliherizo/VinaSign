@@ -64,6 +64,14 @@ public class EtapesEnveloppeSignataire {
         return api.executer(r);
     }
 
+    String jeton(String nom) {
+        return sessions.get(nom);
+    }
+
+    byte[] lu() {
+        return lu;
+    }
+
     private List<Map<String, String>> invitationsRecues() {
         return invitations.pour(enveloppes.enveloppe());
     }

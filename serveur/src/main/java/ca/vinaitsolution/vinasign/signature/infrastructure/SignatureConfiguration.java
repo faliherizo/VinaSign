@@ -148,6 +148,14 @@ public class SignatureConfiguration {
         return new SignerEmpreinte(cachet, organisation, acteur, audit, identifiants, horloge);
     }
 
+    /** Signature PAdES personnelle du signataire (VS-130), horodatée par les autorités du cachet de la plateforme. */
+    @Bean
+    ca.vinaitsolution.vinasign.commun.application.port.SignaturePersonnelle signaturePersonnelle(
+            ca.vinaitsolution.vinasign.commun.application.port.IdentitesVerifiees identites,
+            ca.vinaitsolution.vinasign.commun.application.port.CertificatsIndividuels certificats, CachetProprietes p, Clock horloge) {
+        return new ca.vinaitsolution.vinasign.signature.infrastructure.pades.SignaturePersonnellePades(identites, certificats, p.urlHorodatage(), horloge);
+    }
+
     /** Autorités d'horodatage de la plateforme, VinaSign Time (VS-163), pour les applications clientes (VS-165). */
     @Bean
     ca.vinaitsolution.vinasign.signature.application.port.Horodatage horodatageApplications(CachetProprietes p, Clock horloge) {

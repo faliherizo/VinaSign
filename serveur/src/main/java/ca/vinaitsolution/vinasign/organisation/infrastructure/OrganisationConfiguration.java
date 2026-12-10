@@ -12,6 +12,7 @@ import ca.vinaitsolution.vinasign.organisation.application.port.Inscriptions;
 import ca.vinaitsolution.vinasign.organisation.domain.Inscription;
 import ca.vinaitsolution.vinasign.organisation.infrastructure.dns.ResolutionDnsJndi;
 import org.springframework.beans.factory.annotation.Value;
+import ca.vinaitsolution.vinasign.organisation.application.AdresseSignataireParSousDomaine;
 import ca.vinaitsolution.vinasign.organisation.application.GererMarque;
 import ca.vinaitsolution.vinasign.organisation.application.port.Marques;
 import ca.vinaitsolution.vinasign.organisation.application.port.Organisations;
@@ -27,6 +28,13 @@ public class OrganisationConfiguration {
     AdministrerOrganisations administrerOrganisations(Organisations organisations, Referentiels referentiels, JournalAudit audit, ActeurCourant acteur,
                                                       GenerateurIdentifiant identifiants, Clock horloge) {
         return new AdministrerOrganisations(organisations, referentiels, audit, acteur, identifiants, horloge);
+    }
+
+    /** Adresse du signataire par organisation (VS-123) : sous-domaine de marque si le modèle d'adresse est configuré. */
+    @Bean
+    AdresseSignataireParSousDomaine adressesSignataire(Marques marques, @Value("${vinasign.session.url-signataire}") String commune,
+                                                       @Value("${vinasign.organisation.url-signataire-sous-domaine:}") String modele) {
+        return new AdresseSignataireParSousDomaine(marques, commune, modele);
     }
 
     @Bean

@@ -1,0 +1,4 @@
+h2 { margin: 0 0 var(--vs-espace-3); font-size: var(--vs-taille-l); }
+.aide, .aucun { margin: 0; }
+.nom-role { grid-column: 1 / -1; margin: 0; font-weight: 700; overflow-wrap: anywhere; }
+.cartes button { margin-top: var(--vs-espace-3); min-height: var(--vs-cible); }

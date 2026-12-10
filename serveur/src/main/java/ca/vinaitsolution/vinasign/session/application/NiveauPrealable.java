@@ -12,6 +12,8 @@ import ca.vinaitsolution.vinasign.session.domain.LienInvalide;
 /**
  * Aucune signature avant le niveau d'authentification exigé du signataire (VS-042, VS-043) : le rang atteint par la session
  * (code, clé d'accès, attestation) doit valoir au moins celui exigé (attribut « rang » du référentiel niveau-authentification).
+ * Un niveau qui s'achève au moment de signer (attribut « prealable », VS-130 : le certificat personnel est émis à la
+ * signature) n'exige d'avance que le niveau qu'il nomme.
  */
 public class NiveauPrealable implements PreconditionsSignature {
 
@@ -35,8 +37,9 @@ public class NiveauPrealable implements PreconditionsSignature {
             return;
         }
         int atteint = sessions.niveauSession(s.session()).map(this::rang).orElse(0);
-        if (atteint < rang(exige)) {
-            throw new AuthentificationRequise(exige);
+        String prealable = referentiel.executer(NIVEAUX, new CodeReferentiel(exige)).attributs().getOrDefault("prealable", exige);
+        if (atteint < rang(prealable)) {
+            throw new AuthentificationRequise(prealable);
         }
     }
 

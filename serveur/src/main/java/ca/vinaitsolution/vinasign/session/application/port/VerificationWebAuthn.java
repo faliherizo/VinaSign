@@ -1,10 +1,12 @@
 package ca.vinaitsolution.vinasign.session.application.port;
 
+import java.util.Set;
+
 /** Vérification des cérémonies WebAuthn (VS-043) ; lève {@code CleAccesRefusee} si la réponse de l'authentificateur est invalide. */
 public interface VerificationWebAuthn {
 
-    /** Défi émis, origine de l'interface du signataire, identifiant de la partie de confiance. */
-    record Ceremonie(byte[] defi, String origine, String rpId) {
+    /** Défi émis, origines admises de l'interface du signataire, identifiant de la partie de confiance. */
+    record Ceremonie(byte[] defi, Set<String> origines, String rpId) {
     }
 
     record Enregistree(String credentialId, byte[] donnees, long compteur) {

@@ -77,8 +77,8 @@ class SmsUnitaireTest {
     void le_simulateur_est_refuse_en_production_et_sans_fournisseur_l_envoi_echoue_explicitement() {
         NotificationConfiguration c = new NotificationConfiguration();
         assertThrows(IllegalStateException.class,
-                () -> c.sms(new NotificationProprietes("https://s", "e@x.ca", 1, 1, "simulateur", "production"), null));
+                () -> c.sms(new NotificationProprietes("e@x.ca", 1, 1, "simulateur", "production"), null));
         assertThrows(IllegalStateException.class,
-                () -> c.sms(new NotificationProprietes("https://s", "e@x.ca", 1, 1, null, "poste"), null).envoyer("+1", "t"));
+                () -> c.sms(new NotificationProprietes("e@x.ca", 1, 1, null, "poste"), null).envoyer("+1", "t"));
     }
 }

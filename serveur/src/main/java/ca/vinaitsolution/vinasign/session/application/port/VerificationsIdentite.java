@@ -15,6 +15,9 @@ public interface VerificationsIdentite {
 
     Optional<VerificationIdentite> parReference(String reference);
 
+    /** Dernière vérification réussie de cette session, la plus récemment conclue. */
+    Optional<VerificationIdentite> derniereReussie(UUID session);
+
     /** Hors organisation : l'organisation de cette référence, pour y exécuter la suite du rappel. */
     Optional<UUID> organisationDe(String reference);
 }

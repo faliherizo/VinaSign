@@ -2,6 +2,7 @@ package ca.vinaitsolution.vinasign.notification.application;
 
 import ca.vinaitsolution.vinasign.commun.application.dto.DossierEnveloppe;
 import ca.vinaitsolution.vinasign.commun.application.port.AbonneEvenements;
+import ca.vinaitsolution.vinasign.commun.application.port.AdressesSignataire;
 import ca.vinaitsolution.vinasign.commun.application.port.GenerateurIdentifiant;
 import ca.vinaitsolution.vinasign.commun.application.port.LectureEnveloppes;
 import ca.vinaitsolution.vinasign.commun.domain.EvenementMetier;
@@ -25,16 +26,16 @@ public class InviterParCourriel implements AbonneEvenements {
     private final ModelesCourriel modeles;
     private final GenerateurIdentifiant identifiants;
     private final Clock horloge;
-    private final String urlSignataire;
+    private final AdressesSignataire adresses;
 
     public InviterParCourriel(BoiteEnvoi boite, LectureEnveloppes enveloppes, ModelesCourriel modeles, GenerateurIdentifiant identifiants,
-                              Clock horloge, String urlSignataire) {
+                              Clock horloge, AdressesSignataire adresses) {
         this.boite = boite;
         this.enveloppes = enveloppes;
         this.modeles = modeles;
         this.identifiants = identifiants;
         this.horloge = horloge;
-        this.urlSignataire = urlSignataire.replaceAll("/+$", "");
+        this.adresses = adresses;
     }
 
     @Override
@@ -49,7 +50,7 @@ public class InviterParCourriel implements AbonneEvenements {
         DossierEnveloppe d = enveloppes.dossier(enveloppe).orElseThrow(() -> new IllegalStateException("Enveloppe introuvable."));
         DossierEnveloppe.SignataireDossier s = d.signataires().stream().filter(x -> x.id().equals(signataire)).findFirst()
                 .orElseThrow(() -> new IllegalStateException("Signataire introuvable."));
-        ModelesCourriel.Rendu r = modeles.rendre(e.attributs().getOrDefault("modele", MODELE), s.langue(), Map.of("nom", s.nom(), "lien", urlSignataire + "/s/" + e.attributs().get("jeton"),
+        ModelesCourriel.Rendu r = modeles.rendre(e.attributs().getOrDefault("modele", MODELE), s.langue(), Map.of("nom", s.nom(), "lien", adresses.de(d.organisation()) + "/s/" + e.attributs().get("jeton"),
                 "echeance", d.expireLe().toString(), "reference", d.referenceExterne()));
         boite.deposer(new CourrielSortant(identifiants.suivant(), d.organisation(), s.courriel(), r.sujet(), r.corps(), 0, horloge.instant(), d.id()));
     }

@@ -208,27 +208,18 @@
       },
       "Demande" : {
         "properties" : {
-          "couleurPrimaire" : {
-            "maxLength" : 7,
-            "minLength" : 0,
-            "type" : "string"
-          },
-          "logo" : {
-            "maxLength" : 140000,
-            "minLength" : 0,
-            "type" : "string"
-          },
-          "nomAffiche" : {
-            "maxLength" : 80,
-            "minLength" : 0,
-            "type" : "string"
-          },
-          "sousDomaine" : {
+          "coffre" : {
             "maxLength" : 40,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "uriCle" : {
+            "maxLength" : 400,
             "minLength" : 0,
             "type" : "string"
           }
         },
+        "required" : [ "coffre", "uriCle" ],
         "type" : "object"
       },
       "DemandeCode" : {
@@ -1098,6 +1089,25 @@
           },
           "statut" : {
             "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "VueCle" : {
+        "properties" : {
+          "coffre" : {
+            "type" : "string"
+          },
+          "creeeLe" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "uriCle" : {
+            "type" : "string"
+          },
+          "version" : {
+            "format" : "int32",
+            "type" : "integer"
           }
         },
         "type" : "object"
@@ -5130,6 +5140,192 @@
           }
         },
         "tags" : [ "moi-controller" ]
+      }
+    },
+    "/api/v1/organisation/data-key" : {
+      "get" : {
+        "operationId" : "cleDonneesConsulter",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/VueCle"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "400" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Probleme"
+                }
+              }
+            },
+            "description" : "Requête mal formée"
+          },
+          "401" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Probleme"
+                }
+              }
+            },
+            "description" : "Authentification requise"
+          },
+          "403" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Probleme"
+                }
+              }
+            },
+            "description" : "Accès refusé"
+          },
+          "404" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Probleme"
+                }
+              }
+            },
+            "description" : "Introuvable"
+          },
+          "409" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Probleme"
+                }
+              }
+            },
+            "description" : "Conflit d'état"
+          },
+          "422" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Probleme"
+                }
+              }
+            },
+            "description" : "Données invalides"
+          },
+          "429" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Probleme"
+                }
+              }
+            },
+            "description" : "Débit dépassé"
+          }
+        },
+        "tags" : [ "cle-donnees-controller" ],
+        "x-roles" : [ "administrateur-organisation" ]
+      },
+      "put" : {
+        "operationId" : "cleDonneesConfigurer",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/Demande"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/VueCle"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "400" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Probleme"
+                }
+              }
+            },
+            "description" : "Requête mal formée"
+          },
+          "401" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Probleme"
+                }
+              }
+            },
+            "description" : "Authentification requise"
+          },
+          "403" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Probleme"
+                }
+              }
+            },
+            "description" : "Accès refusé"
+          },
+          "404" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Probleme"
+                }
+              }
+            },
+            "description" : "Introuvable"
+          },
+          "409" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Probleme"
+                }
+              }
+            },
+            "description" : "Conflit d'état"
+          },
+          "422" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Probleme"
+                }
+              }
+            },
+            "description" : "Données invalides"
+          },
+          "429" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Probleme"
+                }
+              }
+            },
+            "description" : "Débit dépassé"
+          }
+        },
+        "tags" : [ "cle-donnees-controller" ],
+        "x-roles" : [ "administrateur-organisation" ]
       }
     },
     "/api/v1/organisations" : {

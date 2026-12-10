@@ -26,7 +26,8 @@ import org.springframework.stereotype.Component;
 
 /** Enveloppes et signataires dans PostgreSQL, sous la RLS ; l'expiration passe par ses fonctions de plateforme. */
 @Component
-class EnveloppesJdbc implements Enveloppes, EcheancesEnveloppes, ca.vinaitsolution.vinasign.enveloppe.application.port.EnveloppesAFinaliser {
+class EnveloppesJdbc implements Enveloppes, EcheancesEnveloppes, ca.vinaitsolution.vinasign.enveloppe.application.port.EnveloppesAFinaliser,
+        ca.vinaitsolution.vinasign.enveloppe.application.port.VerrouEnveloppes {
 
     private final NamedParameterJdbcTemplate jdbc;
     private final Chiffrement chiffrement;
@@ -49,6 +50,11 @@ class EnveloppesJdbc implements Enveloppes, EcheancesEnveloppes, ca.vinaitsoluti
             throw new ReferenceDejaUtilisee();
         }
         ecrireSignataires(e);
+    }
+
+    @Override
+    public void verrouiller(IdentifiantEnveloppe id) {
+        jdbc.query("SELECT id FROM enveloppe WHERE id = :id FOR UPDATE", new MapSqlParameterSource("id", id.valeur()), (rs, n) -> rs.getObject(1));
     }
 
     @Override

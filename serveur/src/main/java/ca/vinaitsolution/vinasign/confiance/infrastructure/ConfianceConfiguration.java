@@ -48,4 +48,15 @@ public class ConfianceConfiguration {
         return new ChoisirFournisseurConfiance(choix, new ChoisirFournisseurConfiance.Sources(referentiels, exiger, adaptateurs),
                 new ChoisirFournisseurConfiance.Contexte(organisation, acteur, audit, identifiants, horloge));
     }
+
+    /**
+     * Certificats individuels pour la signature personnelle (VS-130) : par l'AC Vina quand les services de confiance sont
+     * activés ({@code vinasign.confiance.individuels.actif}), refusés sinon.
+     */
+    @org.springframework.context.annotation.Bean
+    ca.vinaitsolution.vinasign.commun.application.port.CertificatsIndividuels certificatsIndividuels(
+            org.springframework.beans.factory.ObjectProvider<ca.vinaitsolution.vinasign.confiance.application.SignerAvecCertificatIndividuel> signer) {
+        var actif = signer.getIfAvailable();
+        return actif == null ? new CertificatsIndividuelsAbsents() : new CertificatsIndividuelsParAc(actif);
+    }
 }

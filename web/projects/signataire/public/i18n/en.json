@@ -84,5 +84,7 @@
   "progression.authentification": "Verification",
   "progression.signature": "Read and sign",
   "progression.fin": "Done",
-  "progression.faite": "step completed"
+  "progression.faite": "step completed",
+  "erreur.verification-identite-perimee": "Your identity check is no longer recent enough to issue your personal certificate: verify again, then sign.",
+  "erreur.signature-personnelle-indisponible": "Your personal certificate could not be issued. Try again in a few moments; if the problem persists, contact the sender."
 }

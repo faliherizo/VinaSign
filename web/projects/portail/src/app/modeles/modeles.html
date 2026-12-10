@@ -1,0 +1,101 @@
+<div class="titre">
+  <h1>{{ i18n.t('modeles.titre') }}</h1>
+</div>
+<p class="aide">{{ i18n.t('modeles.intro') }}</p>
+<p class="succes" role="status">{{ annonce() }}</p>
+@if (erreur(); as e) {
+  <p class="bandeau erreur" role="alert">{{ i18n.t(e) }}</p>
+}
+
+<section aria-labelledby="titre-liste">
+  <h2 id="titre-liste">{{ i18n.t('modeles.liste') }}</h2>
+  @if (echecChargement()) {
+    <p class="bandeau erreur" role="alert">{{ i18n.t('modeles.erreur.chargement') }}</p>
+  } @else if (liste() === null) {
+    <p class="vs-chargement" aria-live="polite">{{ i18n.t('modeles.chargement') }}</p>
+  } @else if (liste()!.length === 0) {
+    <p class="aucun">{{ i18n.t('modeles.aucun') }}</p>
+  } @else {
+    <ul class="cartes">
+      @for (m of liste(); track m.id) {
+        <li class="vs-carte">
+          <p class="reference">{{ m.nom }}</p>
+          <dl>
+            <div><dt>{{ i18n.t('modeles.version') }}</dt><dd>{{ m.version }}</dd></div>
+            <div><dt>{{ i18n.t('modeles.roles') }}</dt><dd>{{ m.roles.length }}</dd></div>
+          </dl>
+          @if (peutGerer) {
+            <button type="button" (click)="choisir(m)">{{ i18n.t('modeles.utiliser') }} {{ m.nom }}</button>
+          }
+        </li>
+      }
+    </ul>
+  }
+</section>
+
+@if (choisi(); as m) {
+  <form class="formulaire utilisation" (submit)="$event.preventDefault(); utiliser()">
+    <fieldset>
+      <legend>{{ i18n.t('modeles.nouvelleEnveloppe') }} {{ m.nom }}</legend>
+      <div class="grille">
+        <label>{{ i18n.t('envoi.reference') }}
+          <input name="reference" required maxlength="200" autocomplete="off" [value]="reference()" (input)="reference.set(texte($event))" />
+        </label>
+        <label>{{ i18n.t('envoi.echeance') }}
+          <input name="echeance" type="date" required [value]="echeance()" (input)="echeance.set(texte($event))" />
+        </label>
+        <label>{{ i18n.t('envoi.fichier') }}
+          <input name="document" type="file" accept=".pdf,.docx,.odt,application/pdf" required (change)="choisirFichier($event)" />
+        </label>
+      </div>
+      @for (p of personnes(); track p.role; let i = $index) {
+        <div class="signataire" role="group" [attr.aria-label]="i18n.t('modeles.role') + ' ' + p.role">
+          <p class="nom-role">{{ i18n.t('modeles.role') }} : {{ p.role }}</p>
+          <label>{{ i18n.t('envoi.nom') }}
+            <input [name]="'nom' + i" required maxlength="200" autocomplete="off" [value]="p.nom" (input)="modifierPersonne(i, 'nom', texte($event))" />
+          </label>
+          <label>{{ i18n.t('envoi.courriel') }}
+            <input [name]="'courriel' + i" type="email" maxlength="320" autocomplete="off" [value]="p.courriel" (input)="modifierPersonne(i, 'courriel', texte($event))" />
+          </label>
+          <vs-liste-referentiel type="langue" [valeur]="p.langue" (valeurChange)="modifierPersonne(i, 'langue', $event)" [messageErreur]="i18n.t('envoi.erreurListe')" />
+        </div>
+      }
+    </fieldset>
+    <div class="vs-actions barre-envoi">
+      <button type="button" (click)="choisi.set(null)">{{ i18n.t('modeles.annuler') }}</button>
+      <button type="submit" name="creer-enveloppe" class="principal" [disabled]="envoi()">{{ i18n.t('modeles.creerEnveloppe') }}</button>
+    </div>
+  </form>
+}
+
+@if (peutGerer) {
+  <form class="formulaire creation" (submit)="$event.preventDefault(); enregistrer()">
+    <fieldset>
+      <legend>{{ i18n.t('modeles.nouveau') }}</legend>
+      <div class="grille">
+        <label>{{ i18n.t('modeles.nom') }}
+          <input name="nom" required maxlength="200" autocomplete="off" [value]="nom()" (input)="nom.set(texte($event))" />
+        </label>
+        <vs-liste-referentiel type="mode-enveloppe" [(valeur)]="mode" [messageErreur]="i18n.t('envoi.erreurListe')" />
+      </div>
+      @for (r of roles(); track $index; let i = $index) {
+        <div class="signataire" role="group" [attr.aria-label]="i18n.t('modeles.role') + ' ' + (i + 1)">
+          <p class="rang" aria-hidden="true">{{ i + 1 }}</p>
+          <label>{{ i18n.t('modeles.codeRole') }}
+            <input [name]="'role' + i" required maxlength="60" autocomplete="off" [value]="r.code" (input)="modifierRole(i, 'code', texte($event))" />
+          </label>
+          <vs-liste-referentiel type="type-signataire" [valeur]="r.type" (valeurChange)="modifierRole(i, 'type', $event)" [messageErreur]="i18n.t('envoi.erreurListe')" />
+          <vs-liste-referentiel type="niveau-authentification" [libelleVide]="i18n.t('modeles.niveauLibre')" [valeur]="r.niveau"
+            (valeurChange)="modifierRole(i, 'niveau', $event)" [messageErreur]="i18n.t('envoi.erreurListe')" />
+          @if (roles().length > 1) {
+            <button type="button" (click)="retirerRole(i)">{{ i18n.t('modeles.retirerRole') }} {{ i + 1 }}</button>
+          }
+        </div>
+      }
+      <button type="button" (click)="ajouterRole()">{{ i18n.t('modeles.ajouterRole') }}</button>
+    </fieldset>
+    <div class="vs-actions barre-envoi">
+      <button type="submit" name="enregistrer" class="principal" [disabled]="envoi()">{{ i18n.t('modeles.enregistrer') }}</button>
+    </div>
+  </form>
+}

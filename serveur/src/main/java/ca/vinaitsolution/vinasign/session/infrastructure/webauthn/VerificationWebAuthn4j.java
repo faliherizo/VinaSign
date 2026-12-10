@@ -66,6 +66,7 @@ public class VerificationWebAuthn4j implements VerificationWebAuthn {
     }
 
     private static ServerProperty serveur(Ceremonie c) {
-        return new ServerProperty(new Origin(c.origine()), c.rpId(), new DefaultChallenge(c.defi()));
+        return new ServerProperty(c.origines().stream().map(Origin::new).collect(java.util.stream.Collectors.toSet()), c.rpId(),
+                new DefaultChallenge(c.defi()));
     }
 }

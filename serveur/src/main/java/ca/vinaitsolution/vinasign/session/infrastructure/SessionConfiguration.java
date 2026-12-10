@@ -125,9 +125,11 @@ public class SessionConfiguration {
             ca.vinaitsolution.vinasign.session.application.port.ClesAcces cles, ServicesSession services,
             @org.springframework.beans.factory.annotation.Value("${vinasign.session.cles-acces.rp-id:localhost}") String rpId,
             @org.springframework.beans.factory.annotation.Value("${vinasign.session.cles-acces.origine:${vinasign.session.url-signataire}}") String origine,
-            @org.springframework.beans.factory.annotation.Value("${vinasign.session.cles-acces.niveau:renforce}") String niveau) {
+            @org.springframework.beans.factory.annotation.Value("${vinasign.session.cles-acces.niveau:renforce}") String niveau,
+            ca.vinaitsolution.vinasign.commun.application.port.AdressesSignataire adresses) {
         return new ca.vinaitsolution.vinasign.session.application.CleAccesSignataire(new ca.vinaitsolution.vinasign.session.application.CleAccesSignataire
-                .Sources(signataire, enveloppes, cles, new ca.vinaitsolution.vinasign.session.infrastructure.webauthn.VerificationWebAuthn4j()), services,
+                .Sources(signataire, enveloppes, cles, new ca.vinaitsolution.vinasign.session.application.CleAccesSignataire.Verification(
+                        new ca.vinaitsolution.vinasign.session.infrastructure.webauthn.VerificationWebAuthn4j(), adresses)), services,
                 new ca.vinaitsolution.vinasign.session.application.CleAccesSignataire.Reglages(rpId, origine.replaceAll("/+$", ""), niveau,
                         java.time.Duration.ofMinutes(5)));
     }
@@ -146,8 +148,9 @@ public class SessionConfiguration {
     @Bean
     OuvrirSessionIntegree ouvrirSessionIntegree(LiensSignature liens, LectureEnveloppes enveloppes, ContexteAccesCourant acces,
                                                 ExigerValeurReferentiel referentiel, ServicesSession services, SessionProprietes p,
-                                                AttestationProprietes a, VerificateurAttestations verificateur, AttestationsLiens retenues) {
-        return new OuvrirSessionIntegree(liens, enveloppes, acces, referentiel, services, p.dureeIntegree(), p.urlSignataire(),
+                                                AttestationProprietes a, VerificateurAttestations verificateur, AttestationsLiens retenues,
+                                                ca.vinaitsolution.vinasign.commun.application.port.AdressesSignataire adresses) {
+        return new OuvrirSessionIntegree(liens, enveloppes, acces, referentiel, services, p.dureeIntegree(), adresses,
                 new OuvrirSessionIntegree.Attestations(verificateur, new ExigenceAttestation(a.rangRenforce(), a.methodesFortes(), a.fraicheur()),
                         retenues, a.niveauParDefaut()));
     }
@@ -191,6 +194,14 @@ public class SessionConfiguration {
         FilterRegistrationBean<FiltreSessionSignataire> inscription = new FilterRegistrationBean<>(filtre);
         inscription.setEnabled(false);
         return inscription;
+    }
+
+    /** Vérification retenue pour un certificat personnel (VS-130) : réussie dans la session, depuis au plus {@code fraicheur}. */
+    @Bean
+    ca.vinaitsolution.vinasign.commun.application.port.IdentitesVerifiees identitesVerifiees(
+            ca.vinaitsolution.vinasign.session.application.port.VerificationsIdentite verifications, Clock horloge,
+            @org.springframework.beans.factory.annotation.Value("${vinasign.session.verification-identite.fraicheur:PT15M}") java.time.Duration fraicheur) {
+        return new ca.vinaitsolution.vinasign.session.application.IdentitesVerifieesParSession(verifications, horloge, fraicheur);
     }
 
     /** Fournisseur de vérification d'identité (VS-131) : « aucun » par défaut ; « generique » : adresse et secret de l'environnement. */

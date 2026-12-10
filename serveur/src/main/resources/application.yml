@@ -153,6 +153,11 @@ vinasign:
     cle-secrete: ${VINASIGN_PAIEMENT_CLE:}
     secret-webhook: ${VINASIGN_PAIEMENT_SECRET_WEBHOOK:}
     url-retour: ${VINASIGN_PAIEMENT_URL_RETOUR:http://localhost:4300/facturation}
+  # Sous-domaines de marque (VS-123) : modèle d'adresse du signataire, « {sous-domaine} » en tête de l'hôte (par exemple
+  # https://{sous-domaine}.signer.exemple.ca). Vide tant que le DNS générique et son certificat ne sont pas en place :
+  # chaque organisation reçoit alors l'adresse commune.
+  organisation:
+    url-signataire-sous-domaine: ${VINASIGN_SIGNATAIRE_URL_SOUS_DOMAINE:}
   # Inscription en libre-service (VS-122) : fermee, bac-a-sable (courriel confirmé suffit) ou production (domaine prouvé par
   # un enregistrement TXT, puis validation) ; serveur DNS interrogé (dns://hôte:port, vide : celui du système).
   inscription:
@@ -194,6 +199,8 @@ vinasign:
       url: ${VINASIGN_IDV_URL:}
       secret: ${VINASIGN_IDV_SECRET:}
       niveau: ${VINASIGN_IDV_NIVEAU:identite-verifiee}
+      # Âge maximal d'une vérification réussie pour émettre un certificat personnel (VS-130).
+      fraicheur: ${VINASIGN_IDV_FRAICHEUR:PT15M}
     # Clé HMAC des codes à usage unique (256 bits, base64) : coffre de secrets ; aucune valeur par défaut.
     cle-codes: ${VINASIGN_CLE_CODES:}
     # Attestation de l'utilisateur de l'application (VS-044, VS-ADR-007) : niveau accordé sans demande (code du
@@ -206,7 +213,6 @@ vinasign:
       fraicheur: ${VINASIGN_ATTESTATION_FRAICHEUR:PT5M}
   # Courriels (VS-080) : boîte d'envoi expédiée régulièrement, reprise avec délai croissant, abandon au plafond.
   notification:
-    url-signataire: ${VINASIGN_SIGNATAIRE_URL:http://localhost:4301}
     expediteur: ${VINASIGN_EXPEDITEUR:ne-pas-repondre@vinasign.ca}
     lot: ${VINASIGN_COURRIELS_LOT:50}
     tentatives-max: ${VINASIGN_COURRIELS_TENTATIVES:8}
@@ -216,6 +222,14 @@ vinasign:
   # Chiffrement des champs sensibles (téléphone) : clé de 256 bits en base64, coffre de secrets ; aucune valeur par défaut.
   chiffrement:
     cle: ${VINASIGN_CLE_CHIFFREMENT:}
+    # Clés de données des organisations (VS-133, VS-ADR-014) : durée maximale pendant laquelle une clé déballée reste en
+    # mémoire (délai de prise d'effet d'une révocation) ; clés AES-256 du coffre de la plateforme, par nom
+    # (VINASIGN_CHIFFREMENT_PLATEFORME_CLES_<NOM>, base64, par le coffre de secrets) ; coffre Azure Key Vault des
+    # organisations, et suffixes d'hôte admis pour l'adresse de leur clé.
+    duree-cache: ${VINASIGN_CHIFFREMENT_DUREE_CACHE:PT5M}
+    azure:
+      actif: ${VINASIGN_CHIFFREMENT_AZURE_ACTIF:false}
+      suffixes: ${VINASIGN_CHIFFREMENT_AZURE_SUFFIXES:.vault.azure.net,.managedhsm.azure.net}
   langue-principale: ${VINASIGN_LANGUE_PRINCIPALE:fr}
   # Environnement de déploiement (poste, integration, preproduction, production, bac-a-sable) : décide des facultés propres
   # au bac à sable (réinitialisation, VS-095).

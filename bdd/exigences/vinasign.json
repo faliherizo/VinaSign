@@ -568,10 +568,8 @@
       "source": "docs/architecture/05-Backlog-et-stories.md",
       "libelle": "En tant que préparateur, je veux des modèles d'enveloppe",
       "caractere": "Should — V1 commerciale",
-      "conformiteDeclaree": "🟡",
-      "verification": "documentaire",
-      "justification": "API livrée et éprouvée par 7 scénarios Cucumber du serveur (versions immuables, enveloppe préparée d'une version, isolation, portées) ; reste l'écran du portail.",
-      "reference": "serveur/src/bdd/resources/fonctionnalites/enveloppe/17-modeles.feature"
+      "conformiteDeclaree": "✅",
+      "verification": "bdd"
     },
     {
       "id": "VS-063",
@@ -625,7 +623,7 @@
       "caractere": "Should — V1 commerciale",
       "conformiteDeclaree": "🟡",
       "verification": "bdd",
-      "justification": "API, parcours du signataire et écran du portail livrés ; reste le routage du sous-domaine (DNS, certificat, nginx)."
+      "justification": "API, parcours du signataire, écran du portail et routage du sous-domaine livrés (VS-ADR-015) ; reste l'exploitation : certificat joker *.signer par DNS-01 et enregistrement DNS générique."
     },
     {
       "id": "VS-124",
@@ -650,9 +648,10 @@
       "source": "docs/architecture/05-Backlog-et-stories.md",
       "libelle": "En tant que signataire, je veux une signature avancée avec un certificat personnel",
       "caractere": "Could — V2",
-      "conformiteDeclaree": "⏳",
-      "verification": "a-realiser",
-      "justification": "Émission du certificat livrée (VS-173) ; moment et support de la signature PAdES personnelle : VS-ADR-013 proposé, à valider avant le code."
+      "conformiteDeclaree": "✅",
+      "verification": "documentaire",
+      "justification": "Signature PAdES personnelle apposée quand le signataire agit, en révision incrémentale, puis scellée par-dessus (VS-ADR-013) : 3 scénarios Cucumber du serveur sur la chaîne réelle (SoftHSM2, AC d'essai), signatures vérifiées dans le document final ; parcours du signataire éprouvé par ses specs.",
+      "reference": "serveur/src/bdd/resources/fonctionnalites/enveloppe/18-signature-personnelle.feature"
     },
     {
       "id": "VS-131",
@@ -677,9 +676,8 @@
       "source": "docs/architecture/05-Backlog-et-stories.md",
       "libelle": "En tant que client entreprise, je veux apporter ma propre clé",
       "caractere": "Could — V2",
-      "conformiteDeclaree": "⏳",
-      "verification": "a-realiser",
-      "justification": "Conception proposée : VS-ADR-014 (chiffrement d'enveloppe, DEK enveloppée par la clé du client), à valider avant le code."
+      "conformiteDeclaree": "✅",
+      "verification": "bdd"
     },
     {
       "id": "VS-134",

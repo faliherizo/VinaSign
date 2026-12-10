@@ -90,6 +90,16 @@ public class EtapesSessionVerificationIdentite {
         reference = URLDecoder.decode(URI.create(adresse).getRawQuery().replaceAll(".*ref=([^&]*).*", "$1"), StandardCharsets.UTF_8);
     }
 
+    /** Vérification menée jusqu'au rappel de réussite, pour une session ouverte par d'autres étapes (VS-130). */
+    void reussiePourJeton(String jeton) throws Exception {
+        MockHttpServletResponse r = api.executer(post("/api/v1/signataire/verification-identite").header("X-Session-Signataire", jeton));
+        assertThat(r.getStatus()).as(r.getContentAsString()).isEqualTo(200);
+        adresse = api.corps().get("url").asString();
+        reference = URLDecoder.decode(URI.create(adresse).getRawQuery().replaceAll(".*ref=([^&]*).*", "$1"), StandardCharsets.UTF_8);
+        reussie();
+        assertThat(api.reponse().getStatus()).as(api.reponse().getContentAsString()).isEqualTo(204);
+    }
+
     @Alors("{string} est envoyée chez le fournisseur dans sa langue")
     public void dansSaLangue(String nom) {
         assertThat(adresse).endsWith("&lang=" + session.vue(nom).get("langue").asString());

@@ -8,7 +8,9 @@ public abstract class ErreurMetier extends RuntimeException {
 
     /** Nature de l'erreur, vue de l'appelant. */
     public enum Nature {
-        INTROUVABLE, CONFLIT, INVALIDE, INTERDIT, PERIME
+        INTROUVABLE, CONFLIT, INVALIDE, INTERDIT, PERIME,
+        /** La ressource existe mais reste illisible tant que son détenteur ne la déverrouille pas (clé révoquée, VS-133). */
+        VERROUILLE
     }
 
     private final Nature nature;

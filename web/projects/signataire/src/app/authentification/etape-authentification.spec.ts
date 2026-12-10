@@ -145,6 +145,18 @@ describe('EtapeAuthentification', () => {
       await c.attendre();
     }
 
+    it('offre la vérification pour un niveau dont le préalable l\'exige (certificat personnel, VS-130)', () => {
+      const c = creer(true);
+      c.fixture.componentRef.setInput('niveau', 'avance');
+      c.fixture.detectChanges();
+      c.http.expectOne((r) => r.url.endsWith('/referentiels/niveau-authentification')).flush({ code: 'niveau-authentification', libelle: 'N', langue: 'fr',
+        valeurs: [{ code: 'identite-verifiee', libelle: 'Identité', ordre: 3, attributs: { methode: 'verification-identite' } },
+          { code: 'avance', libelle: 'Avancé', ordre: 4, attributs: { certificatPersonnel: 'true', prealable: 'identite-verifiee' } }] });
+      c.fixture.detectChanges();
+      expect(c.bouton('authentification.verifierIdentite')).toBeDefined();
+      expect(c.bouton('authentification.recevoirCode')).toBeUndefined();
+    });
+
     it('n\'offre que la vérification, puis suit le fournisseur jusqu\'au succès', async () => {
       const c = avecNiveau('identite-verifiee');
       expect(c.bouton('authentification.recevoirCode')).toBeUndefined();

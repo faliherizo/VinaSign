@@ -51,6 +51,12 @@ class VerificationsIdentiteJdbc implements VerificationsIdentite {
     }
 
     @Override
+    public Optional<VerificationIdentite> derniereReussie(UUID session) {
+        return jdbc.query("SELECT * FROM verification_identite WHERE session_id = :s AND etat = :etat ORDER BY fin DESC LIMIT 1",
+                new MapSqlParameterSource("s", session).addValue("etat", VerificationIdentite.Etat.REUSSIE.code()), (rs, n) -> lire(rs)).stream().findFirst();
+    }
+
+    @Override
     public Optional<UUID> organisationDe(String reference) {
         return Optional.ofNullable(jdbc.queryForObject("SELECT verification_identite_organisation(:r)", new MapSqlParameterSource("r", reference),
                 UUID.class));

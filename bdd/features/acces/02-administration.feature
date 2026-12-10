@@ -62,3 +62,20 @@ Fonctionnalité: Accès — organisations, utilisateurs du portail et applicatio
     Et je clique sur "Enregistrer la marque"
     Alors je vois "Marque enregistrée"
     Et l'écran est accessible à 390, 768, 1280 et 1680 px de large
+
+  @VS-133
+  Scénario: L'administrateur désigne la clé de son organisation ; refus expliqués, écran accessible dans chaque état
+    Quand j'exécute le cas "portail.preparateur"
+    Alors la plateforme se comporte comme attendu
+    Quand je me connecte au portail avec MFA en tant que "admin-sig-${unique}@exemple.ca"
+    Et je clique sur "^Clé de l'organisation$"
+    Alors je vois "Aucune clé n'est retenue"
+    Et l'écran est accessible à 390, 768, 1280 et 1680 px de large
+    Quand je clique sur "Retenir une clé"
+    Alors je vois "corrigez les champs signalés"
+    Et l'écran est accessible à 390, 768, 1280 et 1680 px de large
+    Quand je choisis "Coffre de la plateforme VinaSign" dans la liste "Coffre de la clé de l'organisation"
+    Et je saisis "cle-inconnue" dans le champ "Adresse de la clé"
+    Et je clique sur "Retenir une clé"
+    Alors je vois "VinaSign n'a pas pu utiliser cette clé"
+    Et l'écran est accessible à 390, 768, 1280 et 1680 px de large

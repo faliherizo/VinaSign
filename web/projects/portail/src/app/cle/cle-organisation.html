@@ -1,0 +1,39 @@
+<h1>{{ i18n.t('cle.titre') }}</h1>
+<p class="aide">{{ i18n.t('cle.aide') }}</p>
+@if (erreur()) {
+  <p class="bandeau erreur" role="alert">{{ i18n.t(erreur()) }}</p>
+}
+@if (confirmation()) {
+  <p class="bandeau succes" role="status">{{ i18n.t(confirmation()) }}</p>
+}
+@if (charge()) {
+  <section class="vs-carte actuelle" aria-labelledby="cle-actuelle">
+    <h2 id="cle-actuelle">{{ i18n.t('cle.actuelle') }}</h2>
+    @if (actuelle(); as c) {
+      <dl>
+        <dt>{{ i18n.t('cle.coffre') }}</dt><dd>{{ libelleCoffre(c.coffre) }}</dd>
+        <dt>{{ i18n.t('cle.uri') }}</dt><dd class="uri">{{ c.uriCle }}</dd>
+        <dt>{{ i18n.t('cle.version') }}</dt><dd>{{ c.version }}</dd>
+        <dt>{{ i18n.t('cle.depuis') }}</dt><dd>{{ depuis(c) }}</dd>
+      </dl>
+    } @else {
+      <p>{{ i18n.t('cle.aucune') }}</p>
+    }
+  </section>
+
+  <form class="vs-carte formulaire" novalidate (submit)="$event.preventDefault(); retenir()">
+    <h2>{{ actuelle() ? i18n.t('cle.changer') : i18n.t('cle.retenir') }}</h2>
+    <p class="avertissement">{{ i18n.t('cle.avertissement') }}</p>
+    <div class="champ">
+      <vs-liste-referentiel type="coffre-cles" [(valeur)]="coffre" [messageErreur]="i18n.t('cle.coffresIndisponibles')" />
+      @if (defauts().coffre; as cle) { <p class="message-champ erreur-champ">{{ i18n.t(cle) }}</p> }
+    </div>
+    <div class="champ">
+      <label for="cle-uri">{{ i18n.t('cle.uri') }}</label>
+      <input id="cle-uri" type="text" maxlength="400" spellcheck="false" autocapitalize="off" autocomplete="off" [value]="uri()"
+             (input)="uri.set($any($event.target).value)" [attr.aria-invalid]="defauts().uri ? 'true' : null" aria-describedby="cle-uri-aide" />
+      <p id="cle-uri-aide" class="message-champ" [class.erreur-champ]="defauts().uri">{{ i18n.t(defauts().uri ?? 'cle.uriAide') }}</p>
+    </div>
+    <button type="submit" class="principal" [disabled]="envoi()">{{ i18n.t(actuelle() ? 'cle.changer' : 'cle.retenir') }}</button>
+  </form>
+}

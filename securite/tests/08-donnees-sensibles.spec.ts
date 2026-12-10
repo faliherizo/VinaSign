@@ -20,7 +20,8 @@ test.describe('INT-08 Données sensibles et affectation de masse [A04 · A08]', 
 
   test('le secret d\'un webhook n\'est rendu qu\'une fois, et jamais dans une liste', async () => {
     const a = await application()
-    const creee = await (await a.ctx.post('/api/v1/webhooks', { data: { url: 'https://recepteur.exemple.ca/vinasign' } })).json()
+    // Adresse littérale de documentation (RFC 5737) : publique pour la garde anti-SSRF, sans dépendre d'une résolution DNS.
+    const creee = await (await a.ctx.post('/api/v1/webhooks', { data: { url: 'https://203.0.113.10/vinasign/int-08' } })).json()
     const liste = await (await a.ctx.get('/api/v1/webhooks')).text()
     expect(creee.secret).toBeTruthy()
     expect(liste).not.toContain(creee.secret)

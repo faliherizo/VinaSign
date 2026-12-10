@@ -7,4 +7,10 @@ import java.util.List;
 public interface CompositionDocument {
 
     byte[] composer(byte[] pdf, List<Apposition> appositions);
+
+    /**
+     * Même apposition, en révision incrémentale (VS-130) : les octets du PDF reçu restent le début du PDF rendu, si bien
+     * que les signatures qu'il porte déjà restent valides.
+     */
+    byte[] reviser(byte[] pdf, List<Apposition> appositions);
 }

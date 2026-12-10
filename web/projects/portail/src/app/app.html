@@ -26,11 +26,13 @@
     <a routerLink="/referentiels" routerLinkActive="actif" ariaCurrentWhenActive="page">{{ i18n.t('nav.referentiels') }}</a>
     @if (session.aLeRole(roles.preparateur) || session.aLeRole(roles.auditeur)) {
       <a routerLink="/enveloppes" routerLinkActive="actif" ariaCurrentWhenActive="page">{{ i18n.t('nav.enveloppes') }}</a>
+      <a routerLink="/modeles" routerLinkActive="actif" ariaCurrentWhenActive="page">{{ i18n.t('nav.modeles') }}</a>
     }
     @if (session.aLeRole(roles.administrateur)) {
       <a routerLink="/facturation" routerLinkActive="actif" ariaCurrentWhenActive="page">{{ i18n.t('nav.facturation') }}</a>
       <a routerLink="/fournisseurs" routerLinkActive="actif" ariaCurrentWhenActive="page">{{ i18n.t('nav.fournisseurs') }}</a>
       <a routerLink="/marque" routerLinkActive="actif" ariaCurrentWhenActive="page">{{ i18n.t('nav.marque') }}</a>
+      <a routerLink="/cle" routerLinkActive="actif" ariaCurrentWhenActive="page">{{ i18n.t('nav.cle') }}</a>
     }
     @if (session.aLeRole(roles.operateur)) {
       <a routerLink="/cachets" routerLinkActive="actif" ariaCurrentWhenActive="page">{{ i18n.t('nav.cachets') }}</a>

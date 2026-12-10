@@ -1,6 +1,6 @@
 # VS-ADR-014 — Clé de données apportée par l'organisation (BYOK)
 
-- **Statut** : Proposé
+- **Statut** : Acceptée (2026-12-10)
 - **Date** : 2026-12-09
 - **Précise** : [VS-ADR-006](VS-ADR-006-isolation-multi-organisation.md) (isolation multi-organisation)
 - **Story** : VS-133 (« apporter ma propre clé »)
@@ -35,9 +35,9 @@
 3. **Une clé du client par objet.** La révocation est la plus fine, mais coûte un appel au coffre par document. Cette
    option est écartée.
 
-## Décision proposée
+## Décision
 
-L'option 2 est proposée.
+L'option 2 est retenue.
 
 - **Ports** :
   - `CleDeDonnees` (domaine du stockage) : chiffrer et déchiffrer un objet.
@@ -63,5 +63,30 @@ L'option 2 est proposée.
   l'alertent, plutôt que de produire un document non chiffré.
 - Les essais contractuels de `StockageDocuments` doivent passer sur la version chiffrée. Le coffre Azure s'éprouve
   contre un émulateur (Lowkey Vault) avec Testcontainers.
-- La décision reste à valider par un pair avant le code, et à confronter à la PC et à l'EFVP (révocation, conservation
-  des preuves).
+- La décision reste à confronter à la PC et à l'EFVP (révocation, conservation des preuves).
+
+## Mise en œuvre (VS-133)
+
+- Contexte `chiffrement` :
+  - domaine `ObjetChiffre` (en-tête `VSC1`, version de la clé de données, nonce, AES-256-GCM ; la clé de l'objet est la
+    donnée associée) et `CleDeDonnees` ;
+  - ports `CoffreDeCles` (un adaptateur par code du référentiel `coffre-cles`) et `ClesDeDonnees` (table
+    `cle_donnees_organisation`, sous RLS).
+- Le port s'appelle `CoffreDeCles` ; le chiffrement des objets passe par `ChiffrementObjets` (commun), que le décorateur
+  `StockageChiffre` emploie. Les adaptateurs bruts implémentent `StockageBrut` : la suppression à l'échéance de
+  conservation (VS-112) porte sur les clés d'objets et n'a pas à déchiffrer.
+- **Aucune organisation n'est chiffrée par défaut.** Le chiffrement commence quand son administrateur retient une clé
+  (`PUT /api/v1/organisation/data-key`). Les objets écrits avant restent en clair et lisibles. Le coffre `plateforme`
+  sert l'organisation qui veut le chiffrement sans détenir de clé.
+- Coffre `azure-key-vault` : API REST `wrapkey` / `unwrapkey` (RSA-OAEP-256), jeton de l'identité gérée. L'URI vient de
+  l'organisation : seuls `https` et les suffixes d'hôte configurés sont admis (pas de requête vers une adresse
+  arbitraire). 400, 401, 403 et 404 valent révocation.
+- La clé déballée est gardée en mémoire au plus `vinasign.chiffrement.duree-cache` (5 minutes par défaut) : c'est le
+  délai maximal entre la révocation et le refus de lire.
+- Révocation : `cle-organisation-revoquee`, 423. L'organisation la voit dans la réponse. Le journal d'audit n'en garde
+  pas trace, car il est écrit dans la transaction que le refus annule. Une métrique pourra la compter si l'exploitation
+  le demande.
+- L'émulateur Lowkey Vault n'est pas employé : les essais passent par un serveur d'essai qui répond comme l'API REST
+  (`EtapesCleDonnees.Coffre`). L'adaptateur est donc éprouvé sur son protocole, pas contre Azure lui-même.
+- Restent hors de cette story : AWS KMS, l'écran du portail, la recherche de la clé de l'organisation dans l'export du
+  dossier de preuve (il lit les objets par le décorateur, donc en clair, comme prévu).

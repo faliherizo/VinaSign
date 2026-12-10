@@ -104,4 +104,31 @@ class CompositionPdfBoxTest {
         assertEquals(1, a.image()[0]);
         assertNull(new Apposition(1, 0, 0, 0.1, 0.1, "x", null).image());
     }
+
+    /** VS-130 — révision incrémentale : les octets reçus restent en tête (les signatures déjà apposées restent valides). */
+    @Test
+    void la_revision_ajoute_texte_et_image_apres_les_octets_d_origine() throws Exception {
+        byte[] pdf = Pdfs.pages(2);
+        BufferedImage image = new BufferedImage(20, 10, BufferedImage.TYPE_INT_RGB);
+        ByteArrayOutputStream png = new ByteArrayOutputStream();
+        ImageIO.write(image, "png", png);
+        byte[] revise = composition.reviser(pdf, List.of(new Apposition(2, 0.1, 0.1, 0.5, 0.05, "Anne Tremblay", null),
+                new Apposition(1, 0.1, 0.5, 0.3, 0.1, null, png.toByteArray())));
+
+        assertArrayEquals(pdf, java.util.Arrays.copyOf(revise, pdf.length));
+        assertTrue(revise.length > pdf.length);
+        try (PDDocument doc = PDDocument.load(revise)) {
+            assertEquals(2, doc.getNumberOfPages());
+            PDFTextStripper lecteur = new PDFTextStripper();
+            lecteur.setStartPage(2);
+            assertTrue(lecteur.getText(doc).contains("Anne Tremblay"));
+            assertTrue(doc.getPage(0).getResources().getXObjectNames().iterator().hasNext(), "l'image est dans les ressources de la page 1");
+        }
+    }
+
+    @Test
+    void une_revision_hors_du_document_ou_d_un_pdf_illisible_est_refusee() {
+        assertThrows(IllegalArgumentException.class, () -> composition.reviser(Pdfs.pages(1), List.of(new Apposition(3, 0.1, 0.1, 0.1, 0.1, "x", null))));
+        assertThrows(UncheckedIOException.class, () -> composition.reviser(new byte[] {1, 2, 3}, List.of()));
+    }
 }

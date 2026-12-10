@@ -84,5 +84,7 @@
   "progression.authentification": "Vérification",
   "progression.signature": "Lecture et signature",
   "progression.fin": "Terminé",
-  "progression.faite": "étape terminée"
+  "progression.faite": "étape terminée",
+  "erreur.verification-identite-perimee": "Votre vérification d'identité n'est plus assez récente pour émettre votre certificat personnel : refaites-la, puis signez.",
+  "erreur.signature-personnelle-indisponible": "Votre certificat personnel n'a pas pu être émis. Réessayez dans quelques instants ; si le problème persiste, contactez l'expéditeur."
 }

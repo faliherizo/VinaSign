@@ -36,6 +36,7 @@ public class GestionErreurs {
             case INVALIDE -> HttpStatus.UNPROCESSABLE_CONTENT;
             case INTERDIT -> HttpStatus.FORBIDDEN;
             case PERIME -> HttpStatus.GONE;
+            case VERROUILLE -> HttpStatus.LOCKED;
         };
         return probleme(statut, e.type(), e.getMessage());
     }

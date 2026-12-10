@@ -130,7 +130,7 @@ public class CachetPades implements Cachet {
     }
 
     /** Signature ajoutée en révision incrémentale : les révisions précédentes et leurs signatures restent intactes. */
-    private static byte[] incrementer(byte[] pdf, PDSignature signature, SignatureInterface signataire) {
+    static byte[] incrementer(byte[] pdf, PDSignature signature, SignatureInterface signataire) {
         return OperationCms.executer("Scellement PAdES", () -> {
             try (PDDocument doc = PDDocument.load(pdf); ByteArrayOutputStream sortie = new ByteArrayOutputStream()) {
                 SignatureOptions o = new SignatureOptions();
@@ -177,16 +177,17 @@ public class CachetPades implements Cachet {
     private byte[] signer(org.bouncycastle.cms.CMSTypedData contenu, org.bouncycastle.operator.DigestCalculatorProvider empreintes, boolean pades) {
         return OperationCms.executer("Signature CMS", () -> {
             SignerInfoGenerator info = new JcaSignerInfoGeneratorBuilder(empreintes)
-                    .setSignedAttributeGenerator(attributs(pades)).build(new SignataireCle(cle), certificat);
+                    .setSignedAttributeGenerator(attributs(certificat, pades)).build(new SignataireCle(cle), certificat);
             CMSSignedDataGenerator generateur = new CMSSignedDataGenerator();
             generateur.addSignerInfoGenerator(info);
             generateur.addCertificates(new JcaCertStore(chaine));
             CMSSignedData signe = generateur.generate(contenu, false);
-            return (autorites.existe() ? horodater(signe) : signe).getEncoded();
+            return (autorites.existe() ? horodater(signe, autorites) : signe).getEncoded();
         });
     }
 
-    private CMSAttributeTableGenerator attributs(boolean pades) throws GeneralSecurityException {
+    /** ESS signing-certificate-v2 du certificat ; en PAdES, sans signing-time (l'heure est dans le dictionnaire). */
+    static CMSAttributeTableGenerator attributs(X509Certificate certificat, boolean pades) throws GeneralSecurityException {
         SigningCertificateV2 essV2 = new SigningCertificateV2(new ESSCertIDv2(new AlgorithmIdentifier(NISTObjectIdentifiers.id_sha256),
                 sha256(certificat.getEncoded())));
         ASN1EncodableVector v = new ASN1EncodableVector();
@@ -199,7 +200,7 @@ public class CachetPades implements Cachet {
     }
 
     /** Jeton RFC 3161 sur la valeur de signature, ajouté comme attribut non signé (signature-time-stamp). */
-    private CMSSignedData horodater(CMSSignedData signe) {
+    static CMSSignedData horodater(CMSSignedData signe, AutoritesHorodatage autorites) {
         SignerInformation si = signe.getSignerInfos().getSigners().iterator().next();
         TimeStampToken jeton = autorites.jeton(sha256(si.getSignature()));
         Hashtable<ASN1ObjectIdentifier, Attribute> nonSignes = new Hashtable<>();

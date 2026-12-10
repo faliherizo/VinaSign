@@ -20,6 +20,12 @@ public final class IdentiteAzure {
         return new CryptographyClientBuilder().keyIdentifier(identifiantCle).credential(new DefaultAzureCredentialBuilder().build()).buildClient();
     }
 
+    /** Jeton de l'identité gérée pour Key Vault : wrapKey et unwrapKey sur la clé d'une organisation (VS-133). */
+    public static String jetonCoffre() {
+        return new DefaultAzureCredentialBuilder().build().getTokenSync(new com.azure.core.credential.TokenRequestContext()
+                .addScopes("https://vault.azure.net/.default")).getToken();
+    }
+
     public static BlobServiceClientBuilder stockage(String pointDeTerminaison) {
         return new BlobServiceClientBuilder().endpoint(pointDeTerminaison).credential(new DefaultAzureCredentialBuilder().build());
     }

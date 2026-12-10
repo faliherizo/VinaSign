@@ -11,6 +11,8 @@ import { Avis, AvisParent } from './avis-parent';
 import { TypesChamp } from '../champs/types-champ';
 import { EtapeAuthentification } from '../authentification/etape-authentification';
 
+const VERIFICATION_PERIMEE = 'verification-identite-perimee';
+
 export type Etape = 'ouverture' | 'erreur' | 'consentement' | 'authentification' | 'attente' | 'signature' | 'refus' | 'signe' | 'refuse';
 
 /** Étapes annoncées au signataire ; chaque étape du parcours y correspond, sauf l'ouverture, l'attente et l'erreur. */
@@ -48,6 +50,7 @@ export class Parcours implements OnInit {
 
   protected readonly etape = signal<Etape>('ouverture');
   protected readonly erreur = signal('');
+  protected readonly messageAuthentification = signal('');
   protected readonly session = signal<VueSession | null>(null);
   protected readonly document = signal<ArrayBuffer | null>(null);
   protected readonly champs = signal<readonly Champ[]>([]);
@@ -122,6 +125,7 @@ export class Parcours implements OnInit {
 
   /** Identité vérifiée (code ou clé d'accès) : le niveau exigé est atteint pour cette session. */
   protected authentifie(): void {
+    this.messageAuthentification.set('');
     const s = this.session()!;
     this.session.set({ ...s, niveauAtteint: s.niveauExige });
     this.charger();
@@ -200,6 +204,13 @@ export class Parcours implements OnInit {
   private echouer(e: unknown): void {
     this.envoi.set(false);
     const type = typeProbleme(e);
+    if (type === VERIFICATION_PERIMEE) {
+      // Le certificat personnel exige une vérification récente (VS-130) : le signataire la refait, puis signe.
+      this.session.set({ ...this.session()!, niveauAtteint: null });
+      this.messageAuthentification.set(this.i18n.t(`erreur.${type}`));
+      this.etape.set('authentification');
+      return;
+    }
     this.erreur.set(this.i18n.t(`erreur.${type}`) === `erreur.${type}` ? this.i18n.t('erreur.inconnu') : this.i18n.t(`erreur.${type}`));
     this.etape.set('erreur');
     this.avis.signaler('error');

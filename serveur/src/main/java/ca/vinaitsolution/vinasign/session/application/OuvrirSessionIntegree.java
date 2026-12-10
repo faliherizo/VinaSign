@@ -1,6 +1,7 @@
 package ca.vinaitsolution.vinasign.session.application;
 
 import ca.vinaitsolution.vinasign.commun.application.dto.DossierEnveloppe;
+import ca.vinaitsolution.vinasign.commun.application.port.AdressesSignataire;
 import ca.vinaitsolution.vinasign.commun.application.port.ContexteAccesCourant;
 import ca.vinaitsolution.vinasign.commun.application.port.LectureEnveloppes;
 import ca.vinaitsolution.vinasign.commun.domain.ContexteAcces;
@@ -48,11 +49,11 @@ public class OuvrirSessionIntegree {
     private final ExigerValeurReferentiel referentiel;
     private final ServicesSession services;
     private final Duration duree;
-    private final String urlSignataire;
+    private final AdressesSignataire adresses;
     private final Attestations attestations;
 
     public OuvrirSessionIntegree(LiensSignature liens, LectureEnveloppes enveloppes, ContexteAccesCourant acces, ExigerValeurReferentiel referentiel,
-                                 ServicesSession services, Duration duree, String urlSignataire, Attestations attestations) {
+                                 ServicesSession services, Duration duree, AdressesSignataire adresses, Attestations attestations) {
         this.attestations = attestations;
         this.liens = liens;
         this.enveloppes = enveloppes;
@@ -60,7 +61,7 @@ public class OuvrirSessionIntegree {
         this.referentiel = referentiel;
         this.services = services;
         this.duree = duree;
-        this.urlSignataire = urlSignataire.replaceAll("/+$", "");
+        this.adresses = adresses;
     }
 
     public Integration executer(UUID enveloppe, UUID signataire, Set<String> actions, Attestee attestee) {
@@ -80,7 +81,7 @@ public class OuvrirSessionIntegree {
         liens.ajouter(LienSignature.integree(lien, enveloppe, signataire, ServicesSession.empreinte(jeton), expire, actions));
         accordee.ifPresent(r -> attestations.retenues().ajouter(new AttestationRetenue(lien, r.attestation().sujet(), r.attestation().methodes(),
                 r.attestation().authentifieLe(), r.niveau(), r.le())));
-        return new Integration(urlSignataire + "/integre/" + jeton, expire);
+        return new Integration(adresses.de(d.organisation()) + "/integre/" + jeton, expire);
     }
 
     /**

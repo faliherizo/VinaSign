@@ -10,7 +10,7 @@ garde son scénario en attente. La démarche est décrite dans [`bdd/README.md`]
 
 | Appel d'offres | Document | Exigences | Par scénario | Réussies | Documentaires | Écarts | Sans objet |
 |---|---|---|---|---|---|---|---|
-| VinaSign — backlog produit | [vinasign.md](vinasign.md) | 82 | 24 | 24 | 12 | 0 | 0 |
+| VinaSign — backlog produit | [vinasign.md](vinasign.md) | 82 | 26 | 26 | 12 | 0 | 0 |
 
-Scénarios : 36 dans 15 fonctionnalités ; cas exécutables : 31.
+Scénarios : 38 dans 16 fonctionnalités ; cas exécutables : 31.
 Résultats : dernière exécution de `bdd/test-results/resultats.json`.

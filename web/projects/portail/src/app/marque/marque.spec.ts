@@ -46,9 +46,13 @@ describe('Marque de l\'organisation (écran)', () => {
     const fichiers = new DataTransfer();
     fichiers.items.add(new File([octets], 'logo.png', { type: 'image/png' }));
     champ.files = fichiers.files;
+    const avant = el.innerHTML;
     champ.dispatchEvent(new Event('change'));
-    await new Promise((fin) => setTimeout(fin, 20));
-    detecter();
+    // La lecture du fichier est asynchrone : on attend que l'écran en rende le résultat, un délai fixe échouait sous charge.
+    for (let essai = 0; essai < 200 && el.innerHTML === avant; essai++) {
+      await new Promise((fin) => setTimeout(fin, 10));
+      detecter();
+    }
   }
 
   it('reprend la marque enregistrée, chaque champ relié à son libellé', () => {

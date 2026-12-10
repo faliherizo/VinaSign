@@ -45,7 +45,12 @@ export class EtapeAuthentification implements OnDestroy {
       const niveau = this.niveau();
       if (!niveau) return;
       this.referentiels.referentiel(REFERENTIEL_NIVEAUX, this.langues.langue()).subscribe({
-        next: (r) => this.exigeIdentite.set(r.valeurs.find((v) => v.code === niveau)?.attributs['methode'] === 'verification-identite'),
+        // Un niveau qui s'achève à la signature (certificat personnel, VS-130) exige d'abord son niveau « prealable ».
+        next: (r) => {
+          const valeur = r.valeurs.find((v) => v.code === niveau);
+          const prealable = r.valeurs.find((v) => v.code === valeur?.attributs['prealable']);
+          this.exigeIdentite.set([valeur, prealable].some((v) => v?.attributs['methode'] === 'verification-identite'));
+        },
         error: () => this.exigeIdentite.set(false),
       });
     });

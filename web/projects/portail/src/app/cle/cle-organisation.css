@@ -1,0 +1,15 @@
+:host { display: flex; flex-direction: column; gap: var(--vs-espace-5); min-width: 0; }
+h1, h2 { margin: 0; }
+.aide, .avertissement { margin: 0; }
+.actuelle, .formulaire { display: flex; flex-direction: column; gap: var(--vs-espace-4); max-width: 40rem; min-width: 0; }
+dl { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: var(--vs-espace-2) var(--vs-espace-4); margin: 0; }
+dt { font-weight: 600; }
+dd { margin: 0; min-width: 0; }
+.uri { overflow-wrap: anywhere; }
+.champ { display: flex; flex-direction: column; gap: var(--vs-espace-2); min-width: 0; }
+.champ label { font-weight: 600; }
+.champ input[type='text'] { min-height: var(--vs-cible); max-width: 100%; }
+.message-champ { margin: 0; color: var(--vs-texte-doux); }
+.message-champ.erreur-champ { color: var(--vs-erreur); font-weight: 600; }
+button { min-height: var(--vs-cible); align-self: flex-start; }
+@media (max-width: 30rem) { dl { grid-template-columns: minmax(0, 1fr); } dd { margin-block-end: var(--vs-espace-2); } }

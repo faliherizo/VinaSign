@@ -20,7 +20,7 @@ class GestionErreursTest {
     }
 
     @ParameterizedTest
-    @CsvSource({"INTROUVABLE,404", "CONFLIT,409", "INVALIDE,422", "INTERDIT,403", "PERIME,410"})
+    @CsvSource({"INTROUVABLE,404", "CONFLIT,409", "INVALIDE,422", "INTERDIT,403", "PERIME,410", "VERROUILLE,423"})
     void chaque_nature_d_erreur_metier_a_son_statut_et_son_type(ErreurMetier.Nature nature, int statut) {
         ProblemDetail p = new GestionErreurs().metier(new Essai(nature));
         assertEquals(statut, p.getStatus());

@@ -42,6 +42,9 @@
     </section>
   }
   @case ('authentification') {
+    @if (messageAuthentification()) {
+      <p role="status" class="message">{{ messageAuthentification() }}</p>
+    }
     <vs-etape-authentification class="vs-carte" [niveau]="session()?.niveauExige ?? null" (authentifie)="authentifie()" />
   }
   @case ('signature') {

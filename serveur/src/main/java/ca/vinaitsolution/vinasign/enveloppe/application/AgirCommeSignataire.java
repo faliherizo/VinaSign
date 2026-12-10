@@ -13,6 +13,7 @@ import ca.vinaitsolution.vinasign.enveloppe.domain.EnveloppeIntrouvable;
 import ca.vinaitsolution.vinasign.enveloppe.domain.IdentifiantEnveloppe;
 import ca.vinaitsolution.vinasign.enveloppe.domain.Saisie;
 import ca.vinaitsolution.vinasign.enveloppe.domain.SaisieInvalide;
+import ca.vinaitsolution.vinasign.enveloppe.domain.VersionDocument;
 import ca.vinaitsolution.vinasign.referentiel.application.ExigerValeurReferentiel;
 import ca.vinaitsolution.vinasign.referentiel.domain.CodeReferentiel;
 import java.util.List;
@@ -43,13 +44,14 @@ public class AgirCommeSignataire {
     private final StockageDocuments stockage;
     private final SignaturesSignataires signatures;
     private final ExigerValeurReferentiel referentiel;
+    private final ReviserDocument revisions;
 
     /**
-     * Dépôts du signataire : champs, versions, documents, stockage, trace des signatures, et le référentiel des types de
-     * champ (quels champs l'acte de signer remplit).
+     * Dépôts du signataire : champs, versions, documents, stockage, trace des signatures, référentiel des types de champ
+     * (quels champs l'acte de signer remplit), et la révision du document quand il se signe par révisions (VS-130).
      */
     public record Depots(ChampsEnveloppe champs, VersionsDocuments versions, DeposerDocument documents, StockageDocuments stockage,
-                         SignaturesSignataires signatures, ExigerValeurReferentiel referentiel) {
+                         SignaturesSignataires signatures, ExigerValeurReferentiel referentiel, ReviserDocument revisions) {
     }
 
     public AgirCommeSignataire(ServicesEnveloppe services, SignataireCourant signataire, PreconditionsSignature preconditions, Depots depots) {
@@ -62,6 +64,7 @@ public class AgirCommeSignataire {
         this.stockage = depots.stockage();
         this.signatures = depots.signatures();
         this.referentiel = depots.referentiel();
+        this.revisions = depots.revisions();
     }
 
     private IdentiteSignataire identite() {
@@ -72,10 +75,14 @@ public class AgirCommeSignataire {
         return services.enveloppes().parId(new IdentifiantEnveloppe(s.enveloppe())).orElseThrow(EnveloppeIntrouvable::new);
     }
 
-    /** Document original, empreinte recalculée à la lecture (VS-022). */
+    /**
+     * Document à signer, empreinte recalculée à la lecture (VS-022) : la dernière révision s'il se signe par révisions
+     * (VS-130), avec les signatures déjà apposées ; l'original sinon.
+     */
     public byte[] document() {
         IdentiteSignataire s = identite();
-        return versions.de(new IdentifiantEnveloppe(s.enveloppe())).stream().filter(v -> "original".equals(v.nature())).findFirst()
+        List<VersionDocument> toutes = versions.de(new IdentifiantEnveloppe(s.enveloppe()));
+        return ReviserDocument.derniere(toutes).or(() -> toutes.stream().filter(v -> "original".equals(v.nature())).findFirst())
                 .map(documents::lireVerifie).orElseThrow(() -> new SaisieInvalide("document-absent", "Cette enveloppe ne porte pas de document."));
     }
 
@@ -102,6 +109,7 @@ public class AgirCommeSignataire {
         signatures.ajouter(services.identifiants().suivant(), id, s.signataire(), mode, cle, "saisie".equals(mode) ? demande.nomSaisi().strip() : null,
                 services.horloge().instant());
         champs.enregistrerValeurs(id, s.signataire(), valeurs);
+        revisions.apresSignature(e, s);
         services.enveloppes().remplacer(signee);
         services.consigner(signee, "signataire-a-signe", Map.of("signataire", s.signataire().toString(), "mode", mode));
         if (signee.toutesSignees()) {

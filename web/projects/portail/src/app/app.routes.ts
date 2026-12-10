@@ -13,6 +13,8 @@ import { Verification } from './verification/verification';
 import { DemandesCachet } from './cachets/demandes-cachet';
 import { FournisseursConfiance } from './fournisseurs/fournisseurs-confiance';
 import { MarqueOrganisation } from './marque/marque';
+import { CleOrganisation } from './cle/cle-organisation';
+import { Modeles } from './modeles/modeles';
 
 /** Rôles du portail (revendication « roles » du fournisseur d'identité, VS-ADR-009). */
 export const ROLES = {
@@ -29,9 +31,11 @@ export const routes: Routes = [
   { path: 'enveloppes', component: ListeEnveloppes, title: 'enveloppes.titre', canActivate: [exigerRole(ROLES.preparateur, ROLES.auditeur)] },
   { path: 'enveloppes/nouvelle', component: NouvelleEnveloppe, title: 'envoi.titre', canActivate: [exigerRole(ROLES.preparateur)] },
   { path: 'enveloppes/:id', component: DocumentEnveloppe, title: 'document.titre', canActivate: [exigerRole(ROLES.preparateur, ROLES.auditeur)] },
+  { path: 'modeles', component: Modeles, title: 'modeles.titre', canActivate: [exigerRole(ROLES.preparateur, ROLES.auditeur)] },
   { path: 'facturation', component: Facturation, title: 'facturation.titre', canActivate: [exigerRole(ROLES.administrateur)] },
   { path: 'fournisseurs', component: FournisseursConfiance, title: 'fournisseurs.titre', canActivate: [exigerRole(ROLES.administrateur)] },
   { path: 'marque', component: MarqueOrganisation, title: 'marque.titre', canActivate: [exigerRole(ROLES.administrateur)] },
+  { path: 'cle', component: CleOrganisation, title: 'cle.titre', canActivate: [exigerRole(ROLES.administrateur)] },
   { path: 'cachets', component: DemandesCachet, title: 'cachets.titre', canActivate: [exigerRole(ROLES.operateur)] },
   { path: '**', redirectTo: '' },
 ];

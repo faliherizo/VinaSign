@@ -6,6 +6,10 @@ import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.util.List;
+import org.apache.pdfbox.cos.COSArray;
+import org.apache.pdfbox.cos.COSBase;
+import org.apache.pdfbox.cos.COSDictionary;
+import org.apache.pdfbox.cos.COSName;
 import org.apache.pdfbox.pdmodel.PDDocument;
 import org.apache.pdfbox.pdmodel.PDPage;
 import org.apache.pdfbox.pdmodel.PDPageContentStream;
@@ -30,15 +34,57 @@ class CompositionPdfBox implements CompositionDocument {
     public byte[] composer(byte[] pdf, List<Apposition> appositions) {
         try (PDDocument doc = PDDocument.load(pdf); ByteArrayOutputStream sortie = new ByteArrayOutputStream()) {
             for (Apposition a : appositions) {
-                if (a.page() > doc.getNumberOfPages()) {
-                    throw new IllegalArgumentException("Champ hors du document : page " + a.page() + ".");
-                }
-                apposer(doc, doc.getPage(a.page() - 1), a);
+                apposer(doc, page(doc, a), a);
             }
             doc.save(sortie);
             return sortie.toByteArray();
         } catch (IOException e) {
             throw new UncheckedIOException("Composition du document final impossible.", e);
+        }
+    }
+
+    @Override
+    public byte[] reviser(byte[] pdf, List<Apposition> appositions) {
+        try (PDDocument doc = PDDocument.load(pdf); ByteArrayOutputStream sortie = new ByteArrayOutputStream()) {
+            for (Apposition a : appositions) {
+                PDPage page = page(doc, a);
+                apposer(doc, page, a);
+                marquer(page);
+            }
+            doc.getDocumentCatalog().getCOSObject().setNeedToBeUpdated(true);
+            doc.saveIncremental(sortie);
+            return sortie.toByteArray();
+        } catch (IOException e) {
+            throw new UncheckedIOException("Révision du document impossible.", e);
+        }
+    }
+
+    private static PDPage page(PDDocument doc, Apposition a) {
+        if (a.page() > doc.getNumberOfPages()) {
+            throw new IllegalArgumentException("Champ hors du document : page " + a.page() + ".");
+        }
+        return doc.getPage(a.page() - 1);
+    }
+
+    /**
+     * Une sauvegarde incrémentale de PDFBox n'écrit que les objets marqués et les objets neufs qu'ils référencent : la
+     * page, ses ancêtres jusqu'au catalogue, ses ressources (polices, images) et son tableau de contenus.
+     */
+    private static void marquer(PDPage page) {
+        COSDictionary d = page.getCOSObject();
+        d.setNeedToBeUpdated(true);
+        for (COSBase p = d.getDictionaryObject(COSName.PARENT); p instanceof COSDictionary parent; p = parent.getDictionaryObject(COSName.PARENT)) {
+            parent.setNeedToBeUpdated(true);
+        }
+        COSDictionary ressources = page.getResources().getCOSObject();
+        ressources.setNeedToBeUpdated(true);
+        for (COSName n : List.of(COSName.XOBJECT, COSName.FONT)) {
+            if (ressources.getDictionaryObject(n) instanceof COSDictionary sous) {
+                sous.setNeedToBeUpdated(true);
+            }
+        }
+        if (d.getDictionaryObject(COSName.CONTENTS) instanceof COSArray contenus) {
+            contenus.setNeedToBeUpdated(true);
         }
     }
 

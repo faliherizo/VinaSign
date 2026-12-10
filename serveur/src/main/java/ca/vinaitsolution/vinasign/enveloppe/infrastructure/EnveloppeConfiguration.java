@@ -109,10 +109,29 @@ public class EnveloppeConfiguration {
             ca.vinaitsolution.vinasign.commun.application.port.PreconditionsSignature preconditions,
             ca.vinaitsolution.vinasign.enveloppe.application.port.ChampsEnveloppe champs, VersionsDocuments versions, DeposerDocument documents,
             StockageDocuments stockage, ca.vinaitsolution.vinasign.enveloppe.application.port.SignaturesSignataires signatures,
-            ExigerValeurReferentiel referentiel) {
+            ExigerValeurReferentiel referentiel, ca.vinaitsolution.vinasign.enveloppe.application.ReviserDocument revisions) {
         return new ca.vinaitsolution.vinasign.enveloppe.application.AgirCommeSignataire(services, signataire, preconditions,
                 new ca.vinaitsolution.vinasign.enveloppe.application.AgirCommeSignataire.Depots(champs, versions, documents, stockage, signatures,
-                        referentiel));
+                        referentiel, revisions));
+    }
+
+    @Bean
+    ca.vinaitsolution.vinasign.enveloppe.application.AppositionsEnveloppe appositionsEnveloppe(
+            ca.vinaitsolution.vinasign.enveloppe.application.port.ChampsEnveloppe champs,
+            ca.vinaitsolution.vinasign.enveloppe.application.port.LectureSaisies saisies, StockageDocuments stockage, ExigerValeurReferentiel referentiel) {
+        return new ca.vinaitsolution.vinasign.enveloppe.application.AppositionsEnveloppe(champs, saisies, stockage, referentiel);
+    }
+
+    /** Révisions signées du document (VS-130, VS-ADR-013). */
+    @Bean
+    ca.vinaitsolution.vinasign.enveloppe.application.ReviserDocument reviserDocument(ServicesEnveloppe services, VersionsDocuments versions,
+            StockageDocuments stockage, ca.vinaitsolution.vinasign.enveloppe.application.port.CompositionDocument composition,
+            ca.vinaitsolution.vinasign.commun.application.port.SignaturePersonnelle signature,
+            ca.vinaitsolution.vinasign.enveloppe.application.port.VerrouEnveloppes verrou,
+            ca.vinaitsolution.vinasign.enveloppe.application.AppositionsEnveloppe appositions, ExigerValeurReferentiel referentiel) {
+        return new ca.vinaitsolution.vinasign.enveloppe.application.ReviserDocument(services,
+                new ca.vinaitsolution.vinasign.enveloppe.application.ReviserDocument.Outils(versions, stockage, composition, signature, verrou),
+                appositions, referentiel);
     }
 
     @Bean
@@ -124,14 +143,13 @@ public class EnveloppeConfiguration {
     ca.vinaitsolution.vinasign.enveloppe.application.FinaliserEnveloppes finaliserEnveloppes(
             ca.vinaitsolution.vinasign.enveloppe.application.port.EnveloppesAFinaliser aFinaliser,
             ca.vinaitsolution.vinasign.commun.application.port.ExecutionOrganisation execution, ServicesEnveloppe services, VersionsDocuments versions,
-            StockageDocuments stockage, ca.vinaitsolution.vinasign.enveloppe.application.port.ChampsEnveloppe champs,
-            ca.vinaitsolution.vinasign.enveloppe.application.port.LectureSaisies saisies,
+            StockageDocuments stockage, ca.vinaitsolution.vinasign.enveloppe.application.AppositionsEnveloppe appositions,
             ca.vinaitsolution.vinasign.enveloppe.application.port.CompositionDocument composition,
-            ca.vinaitsolution.vinasign.commun.application.port.ScellementOrganisations scellement, ExigerValeurReferentiel referentiel,
+            ca.vinaitsolution.vinasign.commun.application.port.ScellementOrganisations scellement,
             @org.springframework.beans.factory.annotation.Value("${vinasign.enveloppes.finalisation.lot:50}") int lot) {
         return new ca.vinaitsolution.vinasign.enveloppe.application.FinaliserEnveloppes(aFinaliser, execution, services,
-                new ca.vinaitsolution.vinasign.enveloppe.application.FinaliserEnveloppes.Documents(versions, stockage, champs, saisies, composition,
-                        scellement), referentiel, lot);
+                new ca.vinaitsolution.vinasign.enveloppe.application.FinaliserEnveloppes.Documents(versions, stockage, appositions, composition,
+                        scellement), lot);
     }
 
     @Bean
@@ -263,6 +281,14 @@ public class EnveloppeConfiguration {
     @ConditionalOnProperty(name = "vinasign.enveloppes.stockage.adaptateur", havingValue = "azure-blob", matchIfMissing = true)
     StockageAzureBlob stockageDocuments(BlobContainerClient conteneur) {
         return new StockageAzureBlob(conteneur);
+    }
+
+    /** Lecture et écriture des documents, chiffrées sous la clé de l'organisation quand elle en a une (VS-133). */
+    @Bean
+    @org.springframework.context.annotation.Primary
+    StockageDocuments stockageChiffre(ca.vinaitsolution.vinasign.enveloppe.infrastructure.stockage.StockageBrut brut,
+                                      ca.vinaitsolution.vinasign.commun.application.port.ChiffrementObjets chiffrement) {
+        return new ca.vinaitsolution.vinasign.enveloppe.infrastructure.stockage.StockageChiffre(brut, chiffrement);
     }
 
     @Bean

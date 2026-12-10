@@ -1,5 +1,6 @@
 package ca.vinaitsolution.vinasign.notification.infrastructure;
 
+import ca.vinaitsolution.vinasign.commun.application.port.AdressesSignataire;
 import ca.vinaitsolution.vinasign.commun.application.port.GenerateurIdentifiant;
 import ca.vinaitsolution.vinasign.commun.application.port.LectureEnveloppes;
 import ca.vinaitsolution.vinasign.commun.domain.CodeLangue;
@@ -32,12 +33,11 @@ import org.springframework.validation.annotation.Validated;
 public class NotificationConfiguration {
 
     /**
-     * @param urlSignataire adresse publique de l'interface du signataire (liens d'invitation)
-     * @param expediteur    adresse d'expédition
+     * @param expediteur adresse d'expédition ; l'adresse des liens d'invitation vient de {@link AdressesSignataire} (VS-123)
      */
     @Validated
     @ConfigurationProperties("vinasign.notification")
-    public record NotificationProprietes(@NotBlank String urlSignataire, @NotBlank String expediteur, @Min(1) int lot, @Min(1) int tentativesMax,
+    public record NotificationProprietes(@NotBlank String expediteur, @Min(1) int lot, @Min(1) int tentativesMax,
                                          String fournisseurSms, String environnement) {
     }
 
@@ -54,8 +54,8 @@ public class NotificationConfiguration {
 
     @Bean
     InviterParCourriel inviterParCourriel(BoiteEnvoi boite, LectureEnveloppes enveloppes, ModelesCourriel modeles, GenerateurIdentifiant identifiants,
-                                          Clock horloge, NotificationProprietes p) {
-        return new InviterParCourriel(boite, enveloppes, modeles, identifiants, horloge, p.urlSignataire());
+                                          Clock horloge, AdressesSignataire adresses) {
+        return new InviterParCourriel(boite, enveloppes, modeles, identifiants, horloge, adresses);
     }
 
     @Bean

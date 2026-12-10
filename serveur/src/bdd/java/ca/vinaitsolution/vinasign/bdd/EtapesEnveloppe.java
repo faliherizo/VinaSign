@@ -357,6 +357,20 @@ public class EtapesEnveloppe {
 
     // ---------------------------------------------------------------- signataires (DefinirSignataires)
 
+    /** Signataires dans l'ordre, chacun avec son niveau exigé (nul : aucun). */
+    void designesAvecNiveaux(String acteur, List<String> noms, List<String> niveaux) throws Exception {
+        ArrayNode liste = json.createArrayNode();
+        for (int i = 0; i < noms.size(); i++) {
+            ObjectNode s = signataire(noms.get(i), i + 1);
+            if (niveaux.get(i) != null) {
+                s.put("niveau", niveaux.get(i));
+            }
+            liste.add(s);
+        }
+        MockHttpServletResponse r = definir(acteur, liste);
+        assertThat(r.getStatus()).as(r.getContentAsString()).isEqualTo(200);
+    }
+
     private ObjectNode signataire(String nom, int ordre) throws Exception {
         String courriel = sansAccent(nom) + "-" + UUID.randomUUID().toString().substring(0, 6) + "@exemple.ca";
         courriels.put(nom, courriel);

@@ -1,7 +1,5 @@
 package ca.vinaitsolution.vinasign.enveloppe.infrastructure.stockage;
 
-import ca.vinaitsolution.vinasign.enveloppe.application.port.StockageDocuments;
-import ca.vinaitsolution.vinasign.enveloppe.application.port.SuppressionDocuments;
 import ca.vinaitsolution.vinasign.enveloppe.domain.VersionImmuable;
 import java.time.Clock;
 import java.time.Duration;
@@ -17,7 +15,7 @@ import software.amazon.awssdk.services.s3.model.S3Exception;
  * administrateur du stockage ne peuvent l'effacer ou le remplacer avant cette date (WORM). L'écriture exige en plus
  * l'absence de l'objet ({@code If-None-Match: *}), comme pour Azure Blob : un objet écrit ne se réécrit jamais (VS-022).
  */
-public class StockageS3Verrouille implements StockageDocuments, SuppressionDocuments {
+public class StockageS3Verrouille implements StockageBrut {
 
     private static final int PRECONDITION_ECHOUEE = 412;
     private static final int CONFLIT = 409;

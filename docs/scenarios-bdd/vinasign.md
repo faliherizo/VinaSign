@@ -9,7 +9,7 @@
 
 | Exigences | Éprouvées par scénario | Dont réussies à la dernière exécution | Documentaires | Écarts déclarés | Sans objet |
 |---|---|---|---|---|---|
-| 82 | 24 | 24 | 12 | 0 | 0 |
+| 82 | 26 | 26 | 12 | 0 | 0 |
 
 ## Matrice des exigences
 
@@ -40,23 +40,23 @@
 | `VS-034` | En tant qu'application cliente, je veux faire signer une empreinte sans transmettre le document | Must — pilote interne | Scénario BDD exécuté | ✅ [Empreinte signée et horodatée, puis vérifiée publiquement](#empreinte-signee-et-horodatee-puis-verifiee-publiquement) |
 | `VS-035` | En tant que système, je veux produire un PDF/A et convertir les formats bureautiques | Must — pilote interne | Documentaire | ✅ [Un Word déposé au portail est affiché ; la préparatrice y place initiales et signature où elle veut, puis la signataire signe](#un-word-depose-au-portail-est-affiche-la-preparatrice-y-place-initiales-et-signature-ou-elle-veut-puis-la-signataire-signe) |
 | `VS-036` | En tant que tiers, je veux vérifier un document signé ou une empreinte | Must — pilote interne | Scénario BDD exécuté | ✅ [Empreinte signée et horodatée, puis vérifiée publiquement](#empreinte-signee-et-horodatee-puis-verifiee-publiquement)<br>✅ [Deux signatures manuscrites dans l'ordre, puis le document scellé et horodaté se vérifie publiquement](#deux-signatures-manuscrites-dans-lordre-puis-le-document-scelle-et-horodate-se-verifie-publiquement)<br>✅ [Préparée au portail sans placer de zone, l'enveloppe est signée à la main ; la signature figure sur le document scellé](#preparee-au-portail-sans-placer-de-zone-lenveloppe-est-signee-a-la-main-la-signature-figure-sur-le-document-scelle)<br>✅ [Un Word déposé au portail est affiché ; la préparatrice y place initiales et signature où elle veut, puis la signataire signe](#un-word-depose-au-portail-est-affiche-la-preparatrice-y-place-initiales-et-signature-ou-elle-veut-puis-la-signataire-signe) |
-| `VS-040` | En tant qu'invité, je veux ouvrir un lien sécurisé sans compte | Must — pilote interne | Scénario BDD exécuté | ✅ [Du courriel d'invitation au consentement et au code, puis l'annulation invalide le lien](#du-courriel-dinvitation-au-consentement-et-au-code-puis-lannulation-invalide-le-lien)<br>✅ [Du lien reçu par courriel à la signature au clavier, accessible à chaque étape](#du-lien-recu-par-courriel-a-la-signature-au-clavier-accessible-a-chaque-etape)<br>✅ [Deux signatures manuscrites dans l'ordre, puis le document scellé et horodaté se vérifie publiquement](#deux-signatures-manuscrites-dans-lordre-puis-le-document-scelle-et-horodate-se-verifie-publiquement) |
+| `VS-040` | En tant qu'invité, je veux ouvrir un lien sécurisé sans compte | Must — pilote interne | Scénario BDD exécuté | ✅ [Du courriel d'invitation au consentement et au code, puis l'annulation invalide le lien](#du-courriel-dinvitation-au-consentement-et-au-code-puis-lannulation-invalide-le-lien)<br>❌ [Du lien reçu par courriel à la signature au clavier, accessible à chaque étape](#du-lien-recu-par-courriel-a-la-signature-au-clavier-accessible-a-chaque-etape)<br>✅ [Deux signatures manuscrites dans l'ordre, puis le document scellé et horodaté se vérifie publiquement](#deux-signatures-manuscrites-dans-lordre-puis-le-document-scelle-et-horodate-se-verifie-publiquement) |
 | `VS-041` | En tant que signataire, je veux accepter un consentement explicite | Must — pilote interne | Scénario BDD exécuté | ✅ [Du courriel d'invitation au consentement et au code, puis l'annulation invalide le lien](#du-courriel-dinvitation-au-consentement-et-au-code-puis-lannulation-invalide-le-lien)<br>✅ [Deux signatures manuscrites dans l'ordre, puis le document scellé et horodaté se vérifie publiquement](#deux-signatures-manuscrites-dans-lordre-puis-le-document-scelle-et-horodate-se-verifie-publiquement) |
 | `VS-042` | En tant que signataire au niveau renforcé, je veux recevoir un code par courriel ou SMS | Must — pilote interne | Scénario BDD exécuté | ✅ [Du courriel d'invitation au consentement et au code, puis l'annulation invalide le lien](#du-courriel-dinvitation-au-consentement-et-au-code-puis-lannulation-invalide-le-lien)<br>✅ [La vérification d'identité par code est accessible, du choix du moyen à la saisie du code](#la-verification-didentite-par-code-est-accessible-du-choix-du-moyen-a-la-saisie-du-code) |
 | `VS-043` | En tant que signataire récurrent, je veux signer avec une clé d'accès (WebAuthn) | Must — pilote interne | À réaliser (story du backlog) | ✅ [La vérification d'identité par code est accessible, du choix du moyen à la saisie du code](#la-verification-didentite-par-code-est-accessible-du-choix-du-moyen-a-la-saisie-du-code) |
 | `VS-044` | En tant qu'application cliente, je veux attester mon utilisateur déjà authentifié | Must — pilote interne | À réaliser (story du backlog) | ✅ [Session intégrée éphémère, à usage unique, pour l'utilisateur attesté par l'application](#session-integree-ephemere-a-usage-unique-pour-lutilisateur-atteste-par-lapplication) |
 | `VS-045` | En tant que signataire, je veux refuser de signer, avec un motif facultatif | Must — pilote interne | À réaliser (story du backlog) | Sprint 8. Critères : Refus distinct d'une signature ; enveloppe `DECLINED` ; webhook `signer.declined` Origine : D1 US-055. |
 | `VS-046` | En tant qu'application cliente, je veux une session intégrée éphémère pour un signataire | Must — pilote interne | Scénario BDD exécuté | ✅ [Session intégrée éphémère, à usage unique, pour l'utilisateur attesté par l'application](#session-integree-ephemere-a-usage-unique-pour-lutilisateur-atteste-par-lapplication)<br>✅ [L'application intègre la session, l'utilisateur signe, l'application est avisée](#lapplication-integre-la-session-lutilisateur-signe-lapplication-est-avisee) |
-| `VS-050` | En tant que signataire, je veux lire le document sur téléphone ou tablette | Must — pilote interne | À réaliser (story du backlog) | ✅ [Du lien reçu par courriel à la signature au clavier, accessible à chaque étape](#du-lien-recu-par-courriel-a-la-signature-au-clavier-accessible-a-chaque-etape) |
-| `VS-051` | En tant que signataire, je veux dessiner ma signature au doigt ou au stylet, l'effacer et recommencer | Must — pilote interne | À réaliser (story du backlog) | ✅ [Du lien reçu par courriel à la signature au clavier, accessible à chaque étape](#du-lien-recu-par-courriel-a-la-signature-au-clavier-accessible-a-chaque-etape)<br>✅ [Deux signatures manuscrites dans l'ordre, puis le document scellé et horodaté se vérifie publiquement](#deux-signatures-manuscrites-dans-lordre-puis-le-document-scelle-et-horodate-se-verifie-publiquement)<br>✅ [Préparée au portail sans placer de zone, l'enveloppe est signée à la main ; la signature figure sur le document scellé](#preparee-au-portail-sans-placer-de-zone-lenveloppe-est-signee-a-la-main-la-signature-figure-sur-le-document-scelle)<br>✅ [Un Word déposé au portail est affiché ; la préparatrice y place initiales et signature où elle veut, puis la signataire signe](#un-word-depose-au-portail-est-affiche-la-preparatrice-y-place-initiales-et-signature-ou-elle-veut-puis-la-signataire-signe) |
-| `VS-052` | En tant que signataire, je veux remplir les champs qui me sont assignés | Must — pilote interne | À réaliser (story du backlog) | ✅ [Du lien reçu par courriel à la signature au clavier, accessible à chaque étape](#du-lien-recu-par-courriel-a-la-signature-au-clavier-accessible-a-chaque-etape)<br>✅ [Deux signatures manuscrites dans l'ordre, puis le document scellé et horodaté se vérifie publiquement](#deux-signatures-manuscrites-dans-lordre-puis-le-document-scelle-et-horodate-se-verifie-publiquement) |
-| `VS-053` | En tant que signataire, je veux une interface accessible | Must — pilote interne | À réaliser (story du backlog) | ✅ [L'administrateur de l'organisation consulte sa facturation, accessible à toutes les largeurs](#ladministrateur-de-lorganisation-consulte-sa-facturation-accessible-a-toutes-les-largeurs)<br>✅ [Du lien reçu par courriel à la signature au clavier, accessible à chaque étape](#du-lien-recu-par-courriel-a-la-signature-au-clavier-accessible-a-chaque-etape)<br>✅ [La vérification d'identité par code est accessible, du choix du moyen à la saisie du code](#la-verification-didentite-par-code-est-accessible-du-choix-du-moyen-a-la-saisie-du-code)<br>✅ [La vitrine présente la démonstration et reste accessible du téléphone au grand écran](#la-vitrine-presente-la-demonstration-et-reste-accessible-du-telephone-au-grand-ecran) |
-| `VS-054` | En tant que signataire, je veux l'interface en français ou en anglais | Must — pilote interne | À réaliser (story du backlog) | ✅ [Du lien reçu par courriel à la signature au clavier, accessible à chaque étape](#du-lien-recu-par-courriel-a-la-signature-au-clavier-accessible-a-chaque-etape) |
+| `VS-050` | En tant que signataire, je veux lire le document sur téléphone ou tablette | Must — pilote interne | À réaliser (story du backlog) | ❌ [Du lien reçu par courriel à la signature au clavier, accessible à chaque étape](#du-lien-recu-par-courriel-a-la-signature-au-clavier-accessible-a-chaque-etape) |
+| `VS-051` | En tant que signataire, je veux dessiner ma signature au doigt ou au stylet, l'effacer et recommencer | Must — pilote interne | À réaliser (story du backlog) | ❌ [Du lien reçu par courriel à la signature au clavier, accessible à chaque étape](#du-lien-recu-par-courriel-a-la-signature-au-clavier-accessible-a-chaque-etape)<br>✅ [Deux signatures manuscrites dans l'ordre, puis le document scellé et horodaté se vérifie publiquement](#deux-signatures-manuscrites-dans-lordre-puis-le-document-scelle-et-horodate-se-verifie-publiquement)<br>✅ [Préparée au portail sans placer de zone, l'enveloppe est signée à la main ; la signature figure sur le document scellé](#preparee-au-portail-sans-placer-de-zone-lenveloppe-est-signee-a-la-main-la-signature-figure-sur-le-document-scelle)<br>✅ [Un Word déposé au portail est affiché ; la préparatrice y place initiales et signature où elle veut, puis la signataire signe](#un-word-depose-au-portail-est-affiche-la-preparatrice-y-place-initiales-et-signature-ou-elle-veut-puis-la-signataire-signe) |
+| `VS-052` | En tant que signataire, je veux remplir les champs qui me sont assignés | Must — pilote interne | À réaliser (story du backlog) | ❌ [Du lien reçu par courriel à la signature au clavier, accessible à chaque étape](#du-lien-recu-par-courriel-a-la-signature-au-clavier-accessible-a-chaque-etape)<br>✅ [Deux signatures manuscrites dans l'ordre, puis le document scellé et horodaté se vérifie publiquement](#deux-signatures-manuscrites-dans-lordre-puis-le-document-scelle-et-horodate-se-verifie-publiquement) |
+| `VS-053` | En tant que signataire, je veux une interface accessible | Must — pilote interne | À réaliser (story du backlog) | ✅ [L'administrateur de l'organisation consulte sa facturation, accessible à toutes les largeurs](#ladministrateur-de-lorganisation-consulte-sa-facturation-accessible-a-toutes-les-largeurs)<br>❌ [Du lien reçu par courriel à la signature au clavier, accessible à chaque étape](#du-lien-recu-par-courriel-a-la-signature-au-clavier-accessible-a-chaque-etape)<br>✅ [La vérification d'identité par code est accessible, du choix du moyen à la saisie du code](#la-verification-didentite-par-code-est-accessible-du-choix-du-moyen-a-la-saisie-du-code)<br>✅ [La vitrine présente la démonstration et reste accessible du téléphone au grand écran](#la-vitrine-presente-la-demonstration-et-reste-accessible-du-telephone-au-grand-ecran) |
+| `VS-054` | En tant que signataire, je veux l'interface en français ou en anglais | Must — pilote interne | À réaliser (story du backlog) | ❌ [Du lien reçu par courriel à la signature au clavier, accessible à chaque étape](#du-lien-recu-par-courriel-a-la-signature-au-clavier-accessible-a-chaque-etape) |
 | `VS-055` | En tant qu'application cliente, je veux intégrer la signature dans ma page (`@vinasign/embed`) | Must — pilote interne | À réaliser (story du backlog) | ✅ [L'application intègre la session, l'utilisateur signe, l'application est avisée](#lapplication-integre-la-session-lutilisateur-signe-lapplication-est-avisee) |
-| `VS-070` | En tant que système, je veux finaliser le document de façon idempotente | Must — pilote interne | À réaliser (story du backlog) | ✅ [Du lien reçu par courriel à la signature au clavier, accessible à chaque étape](#du-lien-recu-par-courriel-a-la-signature-au-clavier-accessible-a-chaque-etape)<br>✅ [Deux signatures manuscrites dans l'ordre, puis le document scellé et horodaté se vérifie publiquement](#deux-signatures-manuscrites-dans-lordre-puis-le-document-scelle-et-horodate-se-verifie-publiquement)<br>✅ [Préparée au portail sans placer de zone, l'enveloppe est signée à la main ; la signature figure sur le document scellé](#preparee-au-portail-sans-placer-de-zone-lenveloppe-est-signee-a-la-main-la-signature-figure-sur-le-document-scelle)<br>✅ [Un Word déposé au portail est affiché ; la préparatrice y place initiales et signature où elle veut, puis la signataire signe](#un-word-depose-au-portail-est-affiche-la-preparatrice-y-place-initiales-et-signature-ou-elle-veut-puis-la-signataire-signe) |
-| `VS-071` | En tant qu'auditeur, je veux un journal de preuve inaltérable | Must — pilote interne | À réaliser (story du backlog) | ✅ [Du lien reçu par courriel à la signature au clavier, accessible à chaque étape](#du-lien-recu-par-courriel-a-la-signature-au-clavier-accessible-a-chaque-etape) |
-| `VS-072` | En tant qu'expéditeur, je veux un certificat de réalisation | Must — pilote interne | À réaliser (story du backlog) | ✅ [Du lien reçu par courriel à la signature au clavier, accessible à chaque étape](#du-lien-recu-par-courriel-a-la-signature-au-clavier-accessible-a-chaque-etape)<br>✅ [Deux signatures manuscrites dans l'ordre, puis le document scellé et horodaté se vérifie publiquement](#deux-signatures-manuscrites-dans-lordre-puis-le-document-scelle-et-horodate-se-verifie-publiquement) |
-| `VS-073` | En tant qu'auditeur, je veux exporter le dossier de preuve | Must — pilote interne | À réaliser (story du backlog) | ✅ [Du lien reçu par courriel à la signature au clavier, accessible à chaque étape](#du-lien-recu-par-courriel-a-la-signature-au-clavier-accessible-a-chaque-etape)<br>✅ [Deux signatures manuscrites dans l'ordre, puis le document scellé et horodaté se vérifie publiquement](#deux-signatures-manuscrites-dans-lordre-puis-le-document-scelle-et-horodate-se-verifie-publiquement) |
+| `VS-070` | En tant que système, je veux finaliser le document de façon idempotente | Must — pilote interne | À réaliser (story du backlog) | ❌ [Du lien reçu par courriel à la signature au clavier, accessible à chaque étape](#du-lien-recu-par-courriel-a-la-signature-au-clavier-accessible-a-chaque-etape)<br>✅ [Deux signatures manuscrites dans l'ordre, puis le document scellé et horodaté se vérifie publiquement](#deux-signatures-manuscrites-dans-lordre-puis-le-document-scelle-et-horodate-se-verifie-publiquement)<br>✅ [Préparée au portail sans placer de zone, l'enveloppe est signée à la main ; la signature figure sur le document scellé](#preparee-au-portail-sans-placer-de-zone-lenveloppe-est-signee-a-la-main-la-signature-figure-sur-le-document-scelle)<br>✅ [Un Word déposé au portail est affiché ; la préparatrice y place initiales et signature où elle veut, puis la signataire signe](#un-word-depose-au-portail-est-affiche-la-preparatrice-y-place-initiales-et-signature-ou-elle-veut-puis-la-signataire-signe) |
+| `VS-071` | En tant qu'auditeur, je veux un journal de preuve inaltérable | Must — pilote interne | À réaliser (story du backlog) | ❌ [Du lien reçu par courriel à la signature au clavier, accessible à chaque étape](#du-lien-recu-par-courriel-a-la-signature-au-clavier-accessible-a-chaque-etape) |
+| `VS-072` | En tant qu'expéditeur, je veux un certificat de réalisation | Must — pilote interne | À réaliser (story du backlog) | ❌ [Du lien reçu par courriel à la signature au clavier, accessible à chaque étape](#du-lien-recu-par-courriel-a-la-signature-au-clavier-accessible-a-chaque-etape)<br>✅ [Deux signatures manuscrites dans l'ordre, puis le document scellé et horodaté se vérifie publiquement](#deux-signatures-manuscrites-dans-lordre-puis-le-document-scelle-et-horodate-se-verifie-publiquement) |
+| `VS-073` | En tant qu'auditeur, je veux exporter le dossier de preuve | Must — pilote interne | À réaliser (story du backlog) | ❌ [Du lien reçu par courriel à la signature au clavier, accessible à chaque étape](#du-lien-recu-par-courriel-a-la-signature-au-clavier-accessible-a-chaque-etape)<br>✅ [Deux signatures manuscrites dans l'ordre, puis le document scellé et horodaté se vérifie publiquement](#deux-signatures-manuscrites-dans-lordre-puis-le-document-scelle-et-horodate-se-verifie-publiquement) |
 | `VS-080` | En tant que signataire, je veux recevoir l'invitation et la confirmation par courriel | Must — pilote interne | Scénario BDD exécuté | ✅ [Du courriel d'invitation au consentement et au code, puis l'annulation invalide le lien](#du-courriel-dinvitation-au-consentement-et-au-code-puis-lannulation-invalide-le-lien) |
 | `VS-081` | En tant que signataire, je veux recevoir mon code par SMS | Must — pilote interne | Documentaire | Téléphone chiffré (AES-GCM), code par SMS via la boîte d'envoi et le simulateur ; simulateur refusé en production. |
 | `VS-082` | En tant qu'expéditeur, je veux des relances et une échéance | Must — pilote interne | Documentaire | Relance après la fréquence, lien réémis (ancien révoqué), arrêt au maximum (plafond 10) ; aucun courriel pour une enveloppe annulée. |
@@ -78,7 +78,7 @@
 | `VS-115` | En tant que direction, je veux l'avis juridique sur les niveaux et le mode empreinte | Must — pilote interne | À réaliser (story du backlog) | Sprint 10. Critères : Avis écrit (LCCJTI, C.c.Q., renseignements de santé) ; terminologie de l'offre validée Origine : D1 § 10.4. |
 | `VS-060` | En tant que préparateur, je veux placer, déplacer et redimensionner les champs au doigt | Should — V1 commerciale | À réaliser (story du backlog) | ✅ [Un Word déposé au portail est affiché ; la préparatrice y place initiales et signature où elle veut, puis la signataire signe](#un-word-depose-au-portail-est-affiche-la-preparatrice-y-place-initiales-et-signature-ou-elle-veut-puis-la-signataire-signe) |
 | `VS-061` | En tant que préparateur, je veux annuler et rétablir | Should — V1 commerciale | À réaliser (story du backlog) | ✅ [Un Word déposé au portail est affiché ; la préparatrice y place initiales et signature où elle veut, puis la signataire signe](#un-word-depose-au-portail-est-affiche-la-preparatrice-y-place-initiales-et-signature-ou-elle-veut-puis-la-signataire-signe) |
-| `VS-062` | En tant que préparateur, je veux des modèles d'enveloppe | Should — V1 commerciale | Documentaire | API livrée et éprouvée par 7 scénarios Cucumber du serveur (versions immuables, enveloppe préparée d'une version, isolation, portées) ; reste l'écran du portail. |
+| `VS-062` | En tant que préparateur, je veux des modèles d'enveloppe | Should — V1 commerciale | Scénario BDD exécuté | ✅ [Le préparateur enregistre un modèle puis s'en sert ; écran accessible dans chaque état](#le-preparateur-enregistre-un-modele-puis-sen-sert-ecran-accessible-dans-chaque-etat) |
 | `VS-063` | En tant qu'intégrateur, je veux placer les champs par ancres textuelles | Should — V1 commerciale | À réaliser (story du backlog) | Sprint 12. Critères : `{{signature:1}}` dans le PDF ; position calculée ; erreur claire si l'ancre est absente Origine : N. |
 | `VS-064` | En tant que préparateur, je veux envoyer depuis le portail, sans application cliente | Should — V1 commerciale | À réaliser (story du backlog) | ✅ [Liste paginée des enveloppes, filtrée par statut](#liste-paginee-des-enveloppes-filtree-par-statut)<br>✅ [Préparée au portail sans placer de zone, l'enveloppe est signée à la main ; la signature figure sur le document scellé](#preparee-au-portail-sans-placer-de-zone-lenveloppe-est-signee-a-la-main-la-signature-figure-sur-le-document-scelle)<br>✅ [La vitrine présente la démonstration et reste accessible du téléphone au grand écran](#la-vitrine-presente-la-demonstration-et-reste-accessible-du-telephone-au-grand-ecran) |
 | `VS-120` | En tant qu'organisation, je veux suivre ma consommation | Should — V1 commerciale | À réaliser (story du backlog) | ✅ [L'organisation relève et exporte sa consommation](#lorganisation-releve-et-exporte-sa-consommation) |
@@ -87,10 +87,10 @@
 | `VS-123` | En tant qu'organisation, je veux personnaliser la marque | Should — V1 commerciale | Scénario BDD exécuté | ✅ [L'administrateur définit la marque de son organisation ; contraste calculé, écran accessible dans chaque état](#ladministrateur-definit-la-marque-de-son-organisation-contraste-calcule-ecran-accessible-dans-chaque-etat) |
 | `VS-124` | En tant que client, je veux une page d'état et des SLO publiés | Should — V1 commerciale | À réaliser (story du backlog) | ✅ [L'état du service se consulte sans authentification](#letat-du-service-se-consulte-sans-authentification)<br>✅ [La page d'état reste accessible à toutes les largeurs](#la-page-detat-reste-accessible-a-toutes-les-largeurs) |
 | `VS-125` | En tant que développeur .NET, je veux un SDK | Should — V1 commerciale | À réaliser (story du backlog) | Sprint 15. Critères : .NET 8 ; tests de contrat Origine : D2 E15-11. |
-| `VS-130` | En tant que signataire, je veux une signature avancée avec un certificat personnel | Could — V2 | À réaliser (story du backlog) | Émission du certificat livrée (VS-173) ; moment et support de la signature PAdES personnelle : VS-ADR-013 proposé, à valider avant le code. |
+| `VS-130` | En tant que signataire, je veux une signature avancée avec un certificat personnel | Could — V2 | Documentaire | Signature PAdES personnelle apposée quand le signataire agit, en révision incrémentale, puis scellée par-dessus (VS-ADR-013) : 3 scénarios Cucumber du serveur sur la chaîne réelle (SoftHSM2, AC d'essai), signatures vérifiées dans le document final ; parcours du signataire éprouvé par ses specs. |
 | `VS-131` | En tant qu'organisation, je veux exiger une vérification d'identité | Could — V2 | À réaliser (story du backlog) | ✅ [Un rappel non signé par le fournisseur est refusé](#un-rappel-non-signe-par-le-fournisseur-est-refuse) |
 | `VS-132` | En tant que système, je veux renouveler la validité à long terme | Could — V2 | À réaliser (story du backlog) | Critères : Horodatage d'archive avant l'expiration de la chaîne ; tâche planifiée ; alerte |
-| `VS-133` | En tant que client entreprise, je veux apporter ma propre clé | Could — V2 | À réaliser (story du backlog) | Conception proposée : VS-ADR-014 (chiffrement d'enveloppe, DEK enveloppée par la clé du client), à valider avant le code. |
+| `VS-133` | En tant que client entreprise, je veux apporter ma propre clé | Could — V2 | Scénario BDD exécuté | ✅ [L'administrateur désigne la clé de son organisation ; refus expliqués, écran accessible dans chaque état](#ladministrateur-designe-la-cle-de-son-organisation-refus-expliques-ecran-accessible-dans-chaque-etat) |
 | `VS-134` | En tant que client entreprise, je veux une instance dédiée | Could — V2 | À réaliser (story du backlog) | Critères : Même code ; déploiement isolé par Terraform ; procédure de mise à jour |
 | `VS-135` | En tant que direction, je veux SOC 2 Type II puis ISO 27001 | Could — V2 | À réaliser (story du backlog) | Critères : Période d'observation ; audit externe |
 | `VS-157` | En tant qu'organisation, je veux choisir mon fournisseur de confiance | Confiance avancée — V2 | Scénario BDD exécuté | ✅ [L'administrateur de l'organisation choisit son fournisseur de confiance, écran accessible à toutes les largeurs](#ladministrateur-de-lorganisation-choisit-son-fournisseur-de-confiance-ecran-accessible-a-toutes-les-largeurs) |
@@ -111,7 +111,7 @@
 - `VS-035` — En tant que système, je veux produire un PDF/A et convertir les formats bureautiques : **Documentaire.** Document Word converti par Gotenberg en PDF/A-2b jugé conforme par veraPDF (conteneurs réels) ; service sans accès réseau sortant (chart Helm). Référence : `serveur/src/test/java/ca/vinaitsolution/vinasign/enveloppe/infrastructure/controle/ControlesDocumentsTest.java`.
 - `VS-081` — En tant que signataire, je veux recevoir mon code par SMS : **Documentaire.** Téléphone chiffré (AES-GCM), code par SMS via la boîte d'envoi et le simulateur ; simulateur refusé en production. Référence : `serveur/src/test/java/ca/vinaitsolution/vinasign/session/SessionApiTest.java`.
 - `VS-082` — En tant qu'expéditeur, je veux des relances et une échéance : **Documentaire.** Relance après la fréquence, lien réémis (ancien révoqué), arrêt au maximum (plafond 10) ; aucun courriel pour une enveloppe annulée. Référence : `serveur/src/test/java/ca/vinaitsolution/vinasign/session/SessionApiTest.java`.
-- `VS-062` — En tant que préparateur, je veux des modèles d'enveloppe : **Documentaire.** API livrée et éprouvée par 7 scénarios Cucumber du serveur (versions immuables, enveloppe préparée d'une version, isolation, portées) ; reste l'écran du portail. Référence : `serveur/src/bdd/resources/fonctionnalites/enveloppe/17-modeles.feature`.
+- `VS-130` — En tant que signataire, je veux une signature avancée avec un certificat personnel : **Documentaire.** Signature PAdES personnelle apposée quand le signataire agit, en révision incrémentale, puis scellée par-dessus (VS-ADR-013) : 3 scénarios Cucumber du serveur sur la chaîne réelle (SoftHSM2, AC d'essai), signatures vérifiées dans le document final ; parcours du signataire éprouvé par ses specs. Référence : `serveur/src/bdd/resources/fonctionnalites/enveloppe/18-signature-personnelle.feature`.
 
 ## Scénarios détaillés
 
@@ -317,6 +317,38 @@ Et l'écran est accessible à 390, 768, 1280 et 1680 px de large
 | 3 | `POST /api/v1/organisations/${org}/administrateurs` |  | 201 | — |
 | 4 | `POST /api/v1/utilisateurs` |  | 201 | — |
 
+#### L'administrateur désigne la clé de son organisation ; refus expliqués, écran accessible dans chaque état
+
+- **Résultat de la dernière exécution :** ✅ réussi
+- **Fonctionnalité :** Accès — organisations, utilisateurs du portail et applications (`bdd/features/acces/02-administration.feature`)
+- **Exigences éprouvées :** `VS-133`
+
+```gherkin
+Quand j'exécute le cas "portail.preparateur"
+Alors la plateforme se comporte comme attendu
+Quand je me connecte au portail avec MFA en tant que "admin-sig-${unique}@exemple.ca"
+Et je clique sur "^Clé de l'organisation$"
+Alors je vois "Aucune clé n'est retenue"
+Et l'écran est accessible à 390, 768, 1280 et 1680 px de large
+Quand je clique sur "Retenir une clé"
+Alors je vois "corrigez les champs signalés"
+Et l'écran est accessible à 390, 768, 1280 et 1680 px de large
+Quand je choisis "Coffre de la plateforme VinaSign" dans la liste "Coffre de la clé de l'organisation"
+Et je saisis "cle-inconnue" dans le champ "Adresse de la clé"
+Et je clique sur "Retenir une clé"
+Alors je vois "VinaSign n'a pas pu utiliser cette clé"
+Et l'écran est accessible à 390, 768, 1280 et 1680 px de large
+```
+
+**Cas `portail.preparateur`** — La plateforme crée une organisation et invite son administrateur ; celui-ci invite une personne qui prépare et suit les enveloppes au portail (préparatrice et auditrice) *(données : `bdd/donnees/signature.json` ; profil : administrateur-plateforme)*
+
+| # | Appel | Profil | Statut attendu | Vérifications et captures |
+|---|---|---|---|---|
+| 1 | `GET /api/v1/referentiels/role-portail` |  | 2xx | capture `preparateur` ← `$.valeurs[?code=preparateur].code` ; capture `auditeur` ← `$.valeurs[?code=auditeur].code` |
+| 2 | `POST /api/v1/organisations` |  | 201 | capture `org` ← `$.id` |
+| 3 | `POST /api/v1/organisations/${org}/administrateurs` |  | 201 | — |
+| 4 | `POST /api/v1/utilisateurs` |  | 201 | — |
+
 ### Confiance — écrans du portail : demandes de cachet et fournisseur de confiance
 
 L'opérateur d'enregistrement de la plateforme, authentifié avec MFA, voit les cachets d'organisation demandés à l'AC Vina et les approuve ou les refuse avec un motif de l'autorité d'enregistrement. Sur une plateforme sans services de confiance, l'écran le dit. Le parcours complet (dépôt, décision, émission, signature) est éprouvé par le scénario serveur « confiance/01-cachet-organisation ».
@@ -450,6 +482,53 @@ Alors la plateforme se comporte comme attendu
 | 5 | `GET /api/v1/envelopes?limite=1&statut=${brouillon}` |  | 2xx | `$.elements[0].id` egal "${seconde}" ; `$.suivant` existe true ; capture `suivant` ← `$.suivant` |
 | 6 | `GET /api/v1/envelopes?limite=1&statut=${brouillon}&apres=${suivant}` |  | 2xx | `$.elements[0].id` egal "${premiere}" |
 | 7 | `GET /api/v1/envelopes?apres=falsifie` |  | 422 | — |
+
+### Modèles d'enveloppe au portail
+
+Le préparateur enregistre un modèle (rôles, type de signataire, niveau exigé), puis crée une enveloppe à partir de ce modèle en nommant la personne de chaque rôle et en joignant le document. Chaque liste vient des référentiels.
+
+#### Le préparateur enregistre un modèle puis s'en sert ; écran accessible dans chaque état
+
+- **Résultat de la dernière exécution :** ✅ réussi
+- **Fonctionnalité :** Modèles d'enveloppe au portail (`bdd/features/enveloppes/02-modeles.feature`)
+- **Exigences éprouvées :** `VS-062`
+
+```gherkin
+Quand j'exécute le cas "portail.preparateur"
+Alors la plateforme se comporte comme attendu
+Quand je me connecte au portail en tant que "prep-sig-${unique}@exemple.ca"
+Et je clique sur "^Modèles$"
+Alors je vois "Aucun modèle pour l'instant"
+Et l'écran est accessible à 390, 768, 1280 et 1680 px de large
+Quand je saisis "Bail ${UNIQUE}" dans le champ "Nom du modèle"
+Et je choisis "Document" dans la liste "Mode de l'enveloppe"
+Et je saisis "locataire" dans le champ "Code du rôle"
+Et je choisis "Invité" dans la liste "Type de signataire"
+Et je choisis "Simple" dans la liste "Niveau d'authentification"
+Et je clique sur "Enregistrer le modèle"
+Alors je vois "Modèle enregistré"
+Et l'écran est accessible à 390, 768, 1280 et 1680 px de large
+Quand je clique sur "Créer une enveloppe avec Bail ${UNIQUE}"
+Alors l'écran est accessible à 390, 768, 1280 et 1680 px de large
+Quand je saisis "MODELE-${UNIQUE}" dans le champ "Référence"
+Et je saisis "${dansUnMois}" dans le champ "Date limite de signature"
+Et je joins un document PDF dans le champ "Document à signer"
+Et je saisis "Léa Fortin" dans le champ "Nom complet"
+Et je saisis "lea-${unique}@exemple.ca" dans le champ "Courriel"
+Alors l'écran est accessible, sans débordement ni superposition
+Quand je clique sur "Créer l'enveloppe"
+Alors je vois "MODELE-${UNIQUE}"
+Et je vois "Page 1 / 1"
+```
+
+**Cas `portail.preparateur`** — La plateforme crée une organisation et invite son administrateur ; celui-ci invite une personne qui prépare et suit les enveloppes au portail (préparatrice et auditrice) *(données : `bdd/donnees/signature.json` ; profil : administrateur-plateforme)*
+
+| # | Appel | Profil | Statut attendu | Vérifications et captures |
+|---|---|---|---|---|
+| 1 | `GET /api/v1/referentiels/role-portail` |  | 2xx | capture `preparateur` ← `$.valeurs[?code=preparateur].code` ; capture `auditeur` ← `$.valeurs[?code=auditeur].code` |
+| 2 | `POST /api/v1/organisations` |  | 201 | capture `org` ← `$.id` |
+| 3 | `POST /api/v1/organisations/${org}/administrateurs` |  | 201 | — |
+| 4 | `POST /api/v1/utilisateurs` |  | 201 | — |
 
 ### Intégration — webhooks signés
 
@@ -620,7 +699,7 @@ Le signataire ouvre le lien reçu, consent à signer électroniquement, lit le d
 
 #### Du lien reçu par courriel à la signature au clavier, accessible à chaque étape
 
-- **Résultat de la dernière exécution :** ✅ réussi
+- **Résultat de la dernière exécution :** ❌ délai dépassé
 - **Fonctionnalité :** Signataire — lire, remplir et signer à l'écran (`bdd/features/signataire/03-parcours-ecran.feature`)
 - **Exigences éprouvées :** `VS-040`, `VS-050`, `VS-051`, `VS-052`, `VS-053`, `VS-054`, `VS-070`, `VS-071`, `VS-072`, `VS-073`
 

@@ -1,7 +1,5 @@
 package ca.vinaitsolution.vinasign.enveloppe.infrastructure.stockage;
 
-import ca.vinaitsolution.vinasign.enveloppe.application.port.StockageDocuments;
-import ca.vinaitsolution.vinasign.enveloppe.application.port.SuppressionDocuments;
 import ca.vinaitsolution.vinasign.enveloppe.domain.VersionImmuable;
 import com.azure.core.util.BinaryData;
 import com.azure.storage.blob.BlobContainerClient;
@@ -15,7 +13,7 @@ import com.azure.storage.blob.options.BlobParallelUploadOptions;
  * Documents dans Azure Blob (conteneur privé). L'écriture exige l'absence de l'objet ({@code If-None-Match: *}) : un
  * objet écrit ne se réécrit jamais (VS-022), même par une requête concurrente.
  */
-public class StockageAzureBlob implements StockageDocuments, SuppressionDocuments {
+public class StockageAzureBlob implements StockageBrut {
 
     private static final int CONFLIT = 409;
 

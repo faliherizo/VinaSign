@@ -305,6 +305,34 @@ describe('Parcours du signataire', () => {
     expect(d.el.querySelector('[role="alert"]')!.textContent).toContain('Erreur.');
   });
 
+  it('ramène à la vérification d\'identité quand elle n\'est plus assez récente pour le certificat personnel (VS-130)', async () => {
+    const c = creer();
+    ouvrir(c.http, vue({ aConsenti: true, niveauExige: 'avance', niveauAtteint: 'avance' }));
+    c.http.expectOne(API + 'document').flush(new ArrayBuffer(4));
+    c.http.expectOne(API + 'champs').flush([]);
+    c.rendre();
+    typesDeChamp(c.http);
+    c.rendre();
+    await c.fixture.whenStable();
+    c.rendre();
+    [...c.el.querySelectorAll<HTMLButtonElement>('[role="radio"]')][1].click();
+    c.rendre();
+    const nom = c.el.querySelector<HTMLInputElement>('#nom-tape')!;
+    nom.value = 'M';
+    nom.dispatchEvent(new Event('input'));
+    c.bouton('signature.signer')!.click();
+    c.http.expectOne(API + 'signature').flush({ type: 'https://vinasign.ca/problemes/verification-identite-perimee' }, { status: 403, statusText: 'x' });
+    c.rendre();
+    expect(c.el.querySelector('vs-etape-authentification')).not.toBeNull();
+    expect(c.el.querySelector('[role="status"].message')!.textContent).toContain('erreur.verification-identite-perimee');
+    expect(c.el.querySelector('[role="alert"]')).toBeNull();
+    c.fixture.debugElement.query((d) => d.name === 'vs-etape-authentification').triggerEventHandler('authentifie');
+    c.http.expectOne(API + 'document').flush(new ArrayBuffer(4));
+    c.http.expectOne(API + 'champs').flush([]);
+    c.rendre();
+    expect(c.el.querySelector('[role="status"].message')).toBeNull();
+  });
+
   it('rend compte d\'un échec du consentement, du chargement, de la signature ou du refus', async () => {
     const c = creer();
     ouvrir(c.http, vue());
