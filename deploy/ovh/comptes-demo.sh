@@ -37,15 +37,20 @@ if [ -z "$ORG" ]; then
   # psql -q ne rend que l'identifiant : pas de « head », qui fermerait le tube et ferait échouer le script (pipefail).
   echo "✓ organisation de démonstration créée"
 fi
-compte() { # $1 courriel, $2 prénom, $3 nom, $4 rôles (tableau SQL), $5 libellé
-  printf "INSERT INTO utilisateur_portail (id, tenant_id, courriel, roles) SELECT gen_random_uuid(), '%s', '%s', %s
-          WHERE NOT EXISTS (SELECT 1 FROM utilisateur_portail WHERE courriel = '%s');\n" "$ORG" "$1" "$4" "$1" | sql
+compte() { # $1 courriel, $2 prénom, $3 nom, $4 rôles (tableau SQL), $5 libellé, $6 « plateforme » : sans organisation
+  local portee="'$ORG'" ou="Rivière-Claire, démonstration"
+  [ "${6:-}" = plateforme ] && portee=NULL && ou="plateforme VinaSign"
+  printf "INSERT INTO utilisateur_portail (id, tenant_id, courriel, roles) SELECT gen_random_uuid(), %s, '%s', %s
+          WHERE NOT EXISTS (SELECT 1 FROM utilisateur_portail WHERE courriel = '%s');\n" "$portee" "$1" "$4" "$1" | sql
   contient "$(kc get users -r vinasign -q email="$1" --fields id)" '"id"' && return 0
   kc create users -r vinasign -s username="$1" -s email="$1" -s emailVerified=true -s enabled=true -s firstName="$2" -s lastName="$3" >/dev/null
   local m; m="$(openssl rand -base64 24 | tr -d '\n/+=' | cut -c1-20)"
   docker exec -e MDP="$m" vinasign-keycloak sh -c '/opt/keycloak/bin/kcadm.sh set-password -r vinasign --username '"$1"' --new-password "$MDP" --temporary' >/dev/null
-  ( umask 077; printf '%s (Rivière-Claire, démonstration) : %s / %s (provisoire)\n' "$5" "$1" "$m" >> "$ICI/secrets/comptes-demo.txt" )
-  echo "✓ $5 créée (secrets/comptes-demo.txt)"
+  ( umask 077; printf '%s (%s) : %s / %s (provisoire)\n' "$5" "$ou" "$1" "$m" >> "$ICI/secrets/comptes-demo.txt" )
+  echo "✓ compte créé : $5 (secrets/comptes-demo.txt)"
 }
 compte admin@riviere-claire.vinasign.vinaitsolution.com Camille Gagnon "ARRAY['administrateur-organisation']" "Administratrice de l'organisation"
 compte preparation@riviere-claire.vinasign.vinaitsolution.com Léa Fortin "ARRAY['preparateur','auditeur']" "Préparatrice"
+# Opérateur d'enregistrement de Vina (VS-171, VS-172) : utilisateur de la plateforme, sans organisation ; il décide des
+# demandes de cachet d'organisation (écran « Demandes de cachet »). Rôle accordé seulement après le code à usage unique.
+compte operateur@vinasign.vinaitsolution.com Alex Tremblay "ARRAY['operateur-enregistrement']" "Opérateur d'enregistrement" plateforme

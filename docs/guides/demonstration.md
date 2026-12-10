@@ -22,12 +22,23 @@ Les mots de passe ne sont **jamais** dans le dépôt : ils sont tirés au hasard
 ssh deploy@51.222.86.37 cat ~/projets/VinaSign/deploy/ovh/secrets/comptes-demo.txt
 ```
 
-| Compte | Rôle | Ce qu'il peut faire |
-|---|---|---|
-| `plateforme@vinasign.vinaitsolution.com` | administrateur de la plateforme | organisations, plans, applications clientes — **par l'API seulement** : le portail n'a pas encore d'écran pour ce rôle, la connexion laisse donc sur la vitrine |
-| `admin@riviere-claire.vinasign.vinaitsolution.com` | administratrice de l'organisation de démonstration (Municipalité de Rivière-Claire) | utilisateurs et rôles de l'organisation, facturation |
-| `preparation@riviere-claire.vinasign.vinaitsolution.com` | préparatrice et auditrice (Rivière-Claire) | préparer, envoyer, suivre les enveloppes, télécharger documents et preuves |
-| `demo` (boîte des courriels) | — | lire les invitations envoyées aux signataires |
+| Compte | Rôle | Écran d'arrivée | Écrans du portail (menu) |
+|---|---|---|---|
+| `preparation@riviere-claire.vinasign.vinaitsolution.com` | préparatrice et auditrice (Municipalité de Rivière-Claire) | Enveloppes | **Enveloppes** (préparer, placer les zones, envoyer, suivre, télécharger le document final) · **Modèles** (créer un modèle, créer une enveloppe à partir d'un modèle) |
+| `admin@riviere-claire.vinasign.vinaitsolution.com` | administratrice de l'organisation (Rivière-Claire) | Facturation | **Facturation** (plan, usage, export CSV) · **Fournisseur de confiance** (qui scelle, par juridiction) · **Marque** (nom, couleur, logo, sous-domaine du signataire) · **Clé de l'organisation** (coffre de la plateforme ou Azure Key Vault de l'organisation, rotation, révocation) |
+| `operateur@vinasign.vinaitsolution.com` | opérateur d'enregistrement de Vina (plateforme, sans organisation) | Demandes de cachet | **Demandes de cachet** (approuver ou refuser les cachets d'organisation demandés à l'AC Vina). Sur la démonstration, les services de confiance ne sont pas déployés : l'écran le dit |
+| `plateforme@vinasign.vinaitsolution.com` | administrateur de la plateforme | Accueil | aucun écran : organisations, plans et applications clientes se gèrent **par l'API seulement** |
+| `demo` (boîte des courriels) | — | — | <https://courriel.vinasign.vinaitsolution.com> : invitations des signataires, codes, confirmations |
+
+Sans compte, tout visiteur voit **Accueil** (vitrine et vidéo), **Référentiels**, **Vérifier un document**, **État du
+service** et **Créer une organisation** (inscription en bac à sable, confirmation reçue dans la boîte des courriels).
+Les rôles `preparateur`, `auditeur`, `administrateur-organisation` et `operateur-enregistrement` ne sont accordés
+qu'après le code à usage unique (MFA) : sans lui, les liens correspondants n'apparaissent pas.
+
+Les comptes sont créés par [`deploy/ovh/comptes-demo.sh`](../../deploy/ovh/comptes-demo.sh), relancé à chaque
+déploiement sans rien recréer. Un compte ajouté au script y reçoit son mot de passe provisoire, rangé dans
+`comptes-demo.txt`. Les autres utilisateurs d'une organisation se créent par son administrateur (API `/api/v1/utilisateurs`),
+puis leur identité dans Keycloak (`kcadm.sh` dans `vinasign-keycloak`, même courriel).
 
 **Première connexion** : le mot de passe est provisoire. Keycloak demande d'en choisir un (12 caractères au moins), puis
 d'**enrôler un code à usage unique** : scanner le code QR avec une application d'authentification (Microsoft
@@ -38,7 +49,7 @@ Les signataires, eux, n'ont **pas de compte** : ils signent par le lien personne
 
 1. **Se connecter** : sur la vitrine, « Se connecter au portail », avec le compte de la **préparatrice**
    (`preparation@riviere-claire…`). Après Keycloak, le portail ouvre directement « Enveloppes » ; l'administratrice arrive
-   sur « Facturation ». La vitrine reste accessible par « Accueil ».
+   sur « Facturation », l'opérateur sur « Demandes de cachet ». La vitrine reste accessible par « Accueil ».
 2. **Nouvelle enveloppe** : menu « Enveloppes » › « Nouvelle enveloppe ».
    - Référence : votre numéro de dossier (unique dans l'organisation) ; date limite de signature.
    - Document : un **PDF** ou un **Word** (.docx, converti en PDF/A au dépôt), 25 Mo au plus ; l'antivirus l'analyse.
