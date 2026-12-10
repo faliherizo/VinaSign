@@ -3,8 +3,8 @@ package ca.vinaitsolution.vinasign.session.infrastructure.identite;
 import ca.vinaitsolution.vinasign.commun.domain.OperationCryptographique;
 import ca.vinaitsolution.vinasign.session.application.port.FournisseurIdentite;
 import ca.vinaitsolution.vinasign.session.domain.VerificationIdentiteRefusee;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 import java.io.IOException;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
@@ -60,19 +60,19 @@ public class FournisseurIdentiteGenerique implements FournisseurIdentite {
         }
         try {
             JsonNode n = json.readTree(corps);
-            String reference = n.path("reference").asText("");
-            String resultat = n.path("resultat").asText("");
+            String reference = n.path("reference").asString("");
+            String resultat = n.path("resultat").asString("");
             if (reference.isEmpty() || !(resultat.equals("reussie") || resultat.equals("echouee"))) {
                 throw new VerificationIdentiteRefusee("Rappel incomplet : reference et resultat (reussie ou echouee) attendus.");
             }
             return new Conclusion(reference, resultat.equals("reussie"), texte(n, "methode"), texte(n, "assurance"));
-        } catch (IOException e) {
+        } catch (tools.jackson.core.JacksonException e) {
             throw new VerificationIdentiteRefusee("Rappel illisible.");
         }
     }
 
     private static String texte(JsonNode n, String champ) {
-        String v = n.path(champ).asText("");
+        String v = n.path(champ).asString("");
         return v.isEmpty() ? null : v.substring(0, Math.min(v.length(), 60));
     }
 

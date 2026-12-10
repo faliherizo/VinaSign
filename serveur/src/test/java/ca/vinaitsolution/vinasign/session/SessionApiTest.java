@@ -8,8 +8,8 @@ import ca.vinaitsolution.vinasign.support.ApplicationsDeTest.Application;
 import ca.vinaitsolution.vinasign.support.InvitationsCapturees;
 import ca.vinaitsolution.vinasign.support.PostgresDeTest;
 import ca.vinaitsolution.vinasign.support.ReferentielsSql;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.time.Instant;
@@ -21,8 +21,8 @@ import javax.sql.DataSource;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.autoconfigure.liquibase.LiquibaseDataSource;
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.springframework.boot.liquibase.autoconfigure.LiquibaseDataSource;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
@@ -69,7 +69,7 @@ class SessionApiTest {
 
     private String valeur(String referentiel, String code) throws Exception {
         for (JsonNode v : corps(mvc.perform(MockMvcRequestBuilders.get("/api/v1/referentiels/" + referentiel)).andReturn().getResponse()).get("valeurs")) {
-            if (code == null || v.get("code").asText().equals(code)) return v.get("code").asText();
+            if (code == null || v.get("code").asString().equals(code)) return v.get("code").asString();
         }
         throw new IllegalStateException(referentiel);
     }
@@ -79,7 +79,7 @@ class SessionApiTest {
         String corpsEnveloppe = json.writeValueAsString(Map.of("externalReference", "S-" + UUID.randomUUID(),
                 "mode", valeur("mode-enveloppe", "empreinte"), "expiresAt", Instant.now().plusSeconds(86400).toString()));
         String id = corps(mvc.perform(MockMvcRequestBuilders.post("/api/v1/envelopes").with(jeton()).header("Idempotency-Key", UUID.randomUUID().toString())
-                .contentType(MediaType.APPLICATION_JSON).content(corpsEnveloppe)).andReturn().getResponse()).get("id").asText();
+                .contentType(MediaType.APPLICATION_JSON).content(corpsEnveloppe)).andReturn().getResponse()).get("id").asString();
         String langue = valeur("langue", "fr");
         String type = valeur("type-signataire", "invite");
         String signataires = json.writeValueAsString(List.of(
@@ -115,17 +115,17 @@ class SessionApiTest {
         MockHttpServletResponse r = ouvrir(jetonLien);
         assertEquals(200, r.getStatus(), r.getContentAsString());
         JsonNode session = corps(r);
-        assertEquals("Alice", session.get("nom").asText());
+        assertEquals("Alice", session.get("nom").asString());
         assertTrue(session.get("peutAgir").asBoolean());
         assertFalse(session.get("aConsenti").asBoolean());
-        assertFalse(session.get("texteConsentement").asText().isBlank());
+        assertFalse(session.get("texteConsentement").asString().isBlank());
 
-        String version = session.get("versionConsentement").asText();
-        String jetonSession = session.get("jetonSession").asText();
+        String version = session.get("versionConsentement").asString();
+        String jetonSession = session.get("jetonSession").asString();
         MockHttpServletResponse accepte = consentir(jetonSession, version);
         assertEquals(200, accepte.getStatus(), accepte.getContentAsString());
-        assertEquals(HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(session.get("texteConsentement").asText()
-                .getBytes(StandardCharsets.UTF_8))), corps(accepte).get("empreinteTexte").asText(), "l'empreinte du texte affiché");
+        assertEquals(HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(session.get("texteConsentement").asString()
+                .getBytes(StandardCharsets.UTF_8))), corps(accepte).get("empreinteTexte").asString(), "l'empreinte du texte affiché");
         assertTrue(corps(ouvrir(jetonLien)).get("aConsenti").asBoolean(), "le consentement est retenu");
         assertEquals(409, consentir(jetonSession, "version-ancienne").getStatus());
     }
@@ -139,7 +139,7 @@ class SessionApiTest {
         new JdbcTemplate(proprietaire).update("UPDATE lien_signature SET consomme_le = now() WHERE enveloppe_id = ?::uuid", id);
         MockHttpServletResponse rejoue = ouvrir(jetonLien);
         assertEquals(410, rejoue.getStatus(), "un lien rejoué après la signature");
-        assertTrue(corps(rejoue).get("type").asText().endsWith("/lien-consomme"));
+        assertTrue(corps(rejoue).get("type").asString().endsWith("/lien-consomme"));
         assertEquals(401, consentir(null, "v").getStatus());
         assertEquals(401, consentir("session-inconnue", "v").getStatus());
         assertEquals(401, consentir("y".repeat(101), "v").getStatus());
@@ -158,14 +158,14 @@ class SessionApiTest {
         String id = envoyee();
         JsonNode session = corps(ouvrir(invitations.pour(id).get(0).get("jeton")));
         new JdbcTemplate(proprietaire).update("UPDATE session_signataire SET expire_le = now() - interval '1 second' WHERE enveloppe_id = ?::uuid", id);
-        assertEquals(401, consentir(session.get("jetonSession").asText(), session.get("versionConsentement").asText()).getStatus());
+        assertEquals(401, consentir(session.get("jetonSession").asString(), session.get("versionConsentement").asString()).getStatus());
     }
 
     @Test
     void le_code_recu_par_courriel_eleve_la_session_et_cinq_erreurs_verrouillent() throws Exception {
         String id = envoyee();
         JsonNode session = corps(ouvrir(invitations.pour(id).get(0).get("jeton")));
-        String jetonSession = session.get("jetonSession").asText();
+        String jetonSession = session.get("jetonSession").asString();
         String canal = valeur("canal-code", "courriel");
         assertEquals(202, mvc.perform(MockMvcRequestBuilders.post("/api/v1/signataire/code").header("X-Session-Signataire", jetonSession)
                 .contentType(MediaType.APPLICATION_JSON).content(json.writeValueAsString(Map.of("canal", canal)))).andReturn().getResponse().getStatus());
@@ -191,20 +191,20 @@ class SessionApiTest {
         for (int i = 0; i < 5; i++) verifier(jetonSession, "999999".equals(code) ? "888888" : "999999");
         MockHttpServletResponse verrouille = verifier(jetonSession, "123456");
         assertEquals(409, verrouille.getStatus());
-        assertTrue(corps(verrouille).get("type").asText().endsWith("/code-verrouille"));
+        assertTrue(corps(verrouille).get("type").asString().endsWith("/code-verrouille"));
     }
 
     @Test
     void la_demande_de_code_ne_dit_rien_du_canal_et_refuse_un_canal_hors_referentiel() throws Exception {
         String id = envoyee();
-        String jetonSession = corps(ouvrir(invitations.pour(id).get(0).get("jeton"))).get("jetonSession").asText();
+        String jetonSession = corps(ouvrir(invitations.pour(id).get(0).get("jeton"))).get("jetonSession").asString();
         assertEquals(202, mvc.perform(MockMvcRequestBuilders.post("/api/v1/signataire/code").header("X-Session-Signataire", jetonSession)
                 .contentType(MediaType.APPLICATION_JSON).content(json.writeValueAsString(Map.of("canal", valeur("canal-code", "sms")))))
                 .andReturn().getResponse().getStatus(), "aucun téléphone : même réponse");
         assertEquals(422, mvc.perform(MockMvcRequestBuilders.post("/api/v1/signataire/code").header("X-Session-Signataire", jetonSession)
                 .contentType(MediaType.APPLICATION_JSON).content(json.writeValueAsString(Map.of("canal", "pigeon")))).andReturn().getResponse().getStatus());
-        assertEquals("code-absent", corps(verifier(corps(ouvrir(invitations.pour(id).get(0).get("jeton"))).get("jetonSession").asText(), "123456"))
-                .get("type").asText().replaceAll(".*/", ""));
+        assertEquals("code-absent", corps(verifier(corps(ouvrir(invitations.pour(id).get(0).get("jeton"))).get("jetonSession").asString(), "123456"))
+                .get("type").asString().replaceAll(".*/", ""));
     }
 
     private MockHttpServletResponse verifier(String session, String code) throws Exception {
@@ -233,13 +233,13 @@ class SessionApiTest {
         String id = envoyee();
         String invitation = invitations.pour(id).get(0).get("jeton");
         assertEquals("'none'", ancetres(invitation), "lien d'invitation : jamais intégré");
-        assertFalse(corps(ouvrir(invitation)).get("originesIntegration").elements().hasNext());
+        assertFalse(corps(ouvrir(invitation)).get("originesIntegration").values().iterator().hasNext());
         assertEquals("'none'", ancetres("inconnu"));
         assertEquals("'none'", ancetres(null));
         assertEquals("'none'", ancetres("x".repeat(101)));
         JwtRequestPostProcessor app = jwt().jwt(j -> j.subject(this.app.clientId()).claim("org", this.app.organisation().toString())
                 .claim("client_id", this.app.clientId())).authorities(new SimpleGrantedAuthority("SCOPE_sessions-creer"));
-        String jeton = corps(sessionIntegree(id, signataire(id, 1), List.of("signer"), app)).get("url").asText().replaceAll(".*/integre/", "");
+        String jeton = corps(sessionIntegree(id, signataire(id, 1), List.of("signer"), app)).get("url").asString().replaceAll(".*/integre/", "");
         assertEquals("'none'", ancetres(jeton), "application sans origine déclarée");
         new JdbcTemplate(proprietaire).update("UPDATE application_cliente SET origines_integration = ARRAY['https://rh.exemple.ca'], statut = 'revoquee', revoque_le = now() WHERE client_id = ?",
                 this.app.clientId());
@@ -259,17 +259,17 @@ class SessionApiTest {
         MockHttpServletResponse r = sessionIntegree(id, signataire(id, 1), List.of(valeur("action-signataire", "signer")), app);
         assertEquals(201, r.getStatus(), r.getContentAsString());
         JsonNode integration = corps(r);
-        assertTrue(Instant.parse(integration.get("expireLe").asText()).isBefore(Instant.now().plusSeconds(301)), "5 minutes");
-        String jetonIntegre = integration.get("url").asText().replaceAll(".*/integre/", "");
+        assertTrue(Instant.parse(integration.get("expireLe").asString()).isBefore(Instant.now().plusSeconds(301)), "5 minutes");
+        String jetonIntegre = integration.get("url").asString().replaceAll(".*/integre/", "");
         new JdbcTemplate(proprietaire).update("UPDATE application_cliente SET origines_integration = ARRAY['https://rh.exemple.ca', 'https://a.exemple.ca'] WHERE client_id = ?",
                 this.app.clientId());
         assertEquals("https://a.exemple.ca https://rh.exemple.ca", ancetres(jetonIntegre), "origines déclarées, triées, avant l'ouverture");
         JsonNode session = corps(ouvrir(jetonIntegre));
-        assertEquals(List.of("signer"), List.of(session.get("actions").get(0).asText()));
+        assertEquals(List.of("signer"), List.of(session.get("actions").get(0).asString()));
         assertEquals("[\"https://a.exemple.ca\",\"https://rh.exemple.ca\"]", session.get("originesIntegration").toString());
         assertEquals(404, ouvrir(jetonIntegre).getStatus(), "réutilisée : refusée");
         new JdbcTemplate(proprietaire).update("UPDATE lien_signature SET expire_le = now() WHERE utilisations_max = 1 AND enveloppe_id = ?::uuid", id);
-        String autre = corps(sessionIntegree(id, signataire(id, 1), List.of("signer"), app)).get("url").asText().replaceAll(".*/integre/", "");
+        String autre = corps(sessionIntegree(id, signataire(id, 1), List.of("signer"), app)).get("url").asString().replaceAll(".*/integre/", "");
         new JdbcTemplate(proprietaire).update("UPDATE lien_signature SET expire_le = now() - interval '1 second' WHERE utilisations = 0 AND utilisations_max = 1 AND enveloppe_id = ?::uuid", id);
         assertEquals(404, ouvrir(autre).getStatus(), "expirée : refusée");
     }
@@ -294,7 +294,7 @@ class SessionApiTest {
         String corpsEnveloppe = json.writeValueAsString(Map.of("externalReference", "SMS-" + UUID.randomUUID(),
                 "mode", valeur("mode-enveloppe", "empreinte"), "expiresAt", Instant.now().plusSeconds(86400).toString()));
         String id = corps(mvc.perform(MockMvcRequestBuilders.post("/api/v1/envelopes").with(jeton()).header("Idempotency-Key", UUID.randomUUID().toString())
-                .contentType(MediaType.APPLICATION_JSON).content(corpsEnveloppe)).andReturn().getResponse()).get("id").asText();
+                .contentType(MediaType.APPLICATION_JSON).content(corpsEnveloppe)).andReturn().getResponse()).get("id").asString();
         String numero = "+1418555" + String.format("%04d", (int) (Math.random() * 10000));
         mvc.perform(MockMvcRequestBuilders.put("/api/v1/envelopes/" + id + "/signers").with(jeton()).contentType(MediaType.APPLICATION_JSON)
                 .content(json.writeValueAsString(List.of(Map.of("nom", "Carole", "courriel", "carole@exemple.ca", "telephone", numero,
@@ -303,7 +303,7 @@ class SessionApiTest {
         assertEquals(0, new JdbcTemplate(proprietaire).queryForObject(
                 "SELECT count(*) FROM signataire WHERE enveloppe_id = ?::uuid AND position(convert_to(?, 'UTF8') IN telephone_chiffre) > 0", Integer.class, id,
                 numero.substring(1)), "le téléphone n'est jamais conservé en clair (comparaison d'octets : le chiffré peut contenir un octet nul)");
-        String session = corps(ouvrir(invitations.pour(id).get(0).get("jeton"))).get("jetonSession").asText();
+        String session = corps(ouvrir(invitations.pour(id).get(0).get("jeton"))).get("jetonSession").asString();
         assertEquals(202, mvc.perform(MockMvcRequestBuilders.post("/api/v1/signataire/code").header("X-Session-Signataire", session)
                 .contentType(MediaType.APPLICATION_JSON).content(json.writeValueAsString(Map.of("canal", valeur("canal-code", "sms")))))
                 .andReturn().getResponse().getStatus());

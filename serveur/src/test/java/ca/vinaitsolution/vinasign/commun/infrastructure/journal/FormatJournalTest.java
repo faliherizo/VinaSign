@@ -7,8 +7,8 @@ import ch.qos.logback.classic.Logger;
 import ch.qos.logback.classic.LoggerContext;
 import ch.qos.logback.classic.spi.LoggingEvent;
 import ch.qos.logback.classic.util.LogbackMDCAdapter;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
 
@@ -37,13 +37,13 @@ class FormatJournalTest {
 
         JsonNode ligne = formater(e);
 
-        assertEquals("invitation pour [courriel]", ligne.get("message").asText());
-        assertEquals("WARN", ligne.get("log.level").asText());
-        assertEquals("vinasign.essai", ligne.get("log.logger").asText());
-        assertEquals("vinasign", ligne.get("service.name").asText());
-        assertEquals("1970-01-01T00:00:00Z", ligne.get("@timestamp").asText());
-        assertEquals("t-1", ligne.get("trace.id").asText());
-        assertEquals("s-1", ligne.get("span.id").asText());
+        assertEquals("invitation pour [courriel]", ligne.get("message").asString());
+        assertEquals("WARN", ligne.get("log.level").asString());
+        assertEquals("vinasign.essai", ligne.get("log.logger").asString());
+        assertEquals("vinasign", ligne.get("service.name").asString());
+        assertEquals("1970-01-01T00:00:00Z", ligne.get("@timestamp").asString());
+        assertEquals("t-1", ligne.get("trace.id").asString());
+        assertEquals("s-1", ligne.get("span.id").asString());
         assertFalse(ligne.has("error.type"));
     }
 
@@ -53,8 +53,8 @@ class FormatJournalTest {
 
         JsonNode ligne = formater(e);
 
-        assertEquals(IllegalStateException.class.getName(), ligne.get("error.type").asText());
-        assertEquals("Bearer [jeton]", ligne.get("error.message").asText());
+        assertEquals(IllegalStateException.class.getName(), ligne.get("error.type").asString());
+        assertEquals("Bearer [jeton]", ligne.get("error.message").asString());
         assertFalse(ligne.has("trace.id"), "sans trace active, aucun identifiant inventé");
         assertFalse(ligne.toString().contains("at ca.vinaitsolution"), "aucune pile d'appels");
     }
@@ -64,6 +64,6 @@ class FormatJournalTest {
         LoggingEvent e = new LoggingEvent("x", journal, Level.INFO, "prêt", null, null);
         e.setMDCPropertyMap(null);
 
-        assertEquals("prêt", formater(e).get("message").asText());
+        assertEquals("prêt", formater(e).get("message").asString());
     }
 }

@@ -7,8 +7,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.regex.Pattern;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.Test;
 import org.springframework.context.annotation.ClassPathScanningCandidateComponentProvider;
 import org.springframework.core.annotation.AnnotatedElementUtils;
@@ -34,13 +34,13 @@ class SurfacePubliqueTest {
         assertThat(routes).isNotEmpty();
         for (String route : routes) {
             assertThat(operations).as("route publique non déclarée : " + route)
-                    .anyMatch(op -> Pattern.compile(op.path("motif").asText()).matcher(route).matches());
+                    .anyMatch(op -> Pattern.compile(op.path("motif").asString()).matcher(route).matches());
         }
         for (JsonNode op : operations) {
-            assertThat(op.path("raison").asText()).as("raison de " + op.path("motif")).isNotBlank();
-            assertThat(op.path("protection").asText()).as("protection de " + op.path("motif")).isNotBlank();
+            assertThat(op.path("raison").asString()).as("raison de " + op.path("motif")).isNotBlank();
+            assertThat(op.path("protection").asString()).as("protection de " + op.path("motif")).isNotBlank();
             assertThat(routes).as("entrée sans route publique : " + op.path("motif"))
-                    .anyMatch(route -> Pattern.compile(op.path("motif").asText()).matcher(route).matches());
+                    .anyMatch(route -> Pattern.compile(op.path("motif").asString()).matcher(route).matches());
         }
     }
 

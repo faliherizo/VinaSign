@@ -14,8 +14,8 @@ import ca.vinaitsolution.vinasign.servicesconfiance.journal.domain.Empreinte;
 import ca.vinaitsolution.vinasign.servicesconfiance.journal.domain.Entree;
 import ca.vinaitsolution.vinasign.servicesconfiance.journal.domain.Reference;
 import ca.vinaitsolution.vinasign.servicesconfiance.journal.domain.VerificationChaine;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 import io.cucumber.java.fr.Alors;
 import io.cucumber.java.fr.Etantdonné;
 import io.cucumber.java.fr.Quand;
@@ -129,16 +129,16 @@ public class EtapesJournal {
     public void recalcul() throws Exception {
         assertThat(export.get("entrees")).hasSize(2);
         for (JsonNode e : export.get("entrees")) {
-            long micro = ChronoUnit.MICROS.between(Instant.EPOCH, Instant.parse(e.get("instant").asText()));
+            long micro = ChronoUnit.MICROS.between(Instant.EPOCH, Instant.parse(e.get("instant").asString()));
             Map<String, String> details = new TreeMap<>();
-            e.get("details").fields().forEachRemaining(d -> details.put(d.getKey(), d.getValue().asText()));
-            String canonique = String.join("|", e.get("rang").asText(), Long.toString(micro), e.get("operation").asText(),
-                    e.get("acteur").asText(), e.get("objet").asText(),
+            e.get("details").properties().forEach(d -> details.put(d.getKey(), d.getValue().asString()));
+            String canonique = String.join("|", e.get("rang").asString(), Long.toString(micro), e.get("operation").asString(),
+                    e.get("acteur").asString(), e.get("objet").asString(),
                     String.join(";", details.entrySet().stream().map(d -> d.getKey() + "=" + d.getValue()).toList()),
-                    e.get("precedente").asText());
+                    e.get("precedente").asString());
             String empreinte = HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256")
                     .digest(canonique.getBytes(StandardCharsets.UTF_8)));
-            assertThat(empreinte).isEqualTo(e.get("empreinte").asText());
+            assertThat(empreinte).isEqualTo(e.get("empreinte").asString());
         }
     }
 

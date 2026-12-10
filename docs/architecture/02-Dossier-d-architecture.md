@@ -41,7 +41,7 @@ flowchart TB
         SIGNUI["signataire — Angular<br/>expérience de signature, intégrable en iframe"]
         APIGW["api — passerelle (WAF, limitation de débit, mTLS optionnel)"]
     end
-    APIGW --> SRV["serveur VinaSign — Spring Boot 3, Java 21<br/>monolithe modulaire"]
+    APIGW --> SRV["serveur VinaSign — Spring Boot 4, Java 21<br/>monolithe modulaire"]
     PORTAIL --> APIGW
     SIGNUI --> APIGW
     SRV --> PG[("PostgreSQL 16<br/>RLS par organisation")]
@@ -57,7 +57,7 @@ flowchart TB
 
 | Élément | Choix | Motif |
 |---|---|---|
-| Serveur | Java 21, Spring Boot 3.5, Spring Authorization Server, Spring Security | Alignement sur Télésoin ; serveur d'autorisation intégré pour les applications clientes |
+| Serveur | Java 21, Spring Boot 4.2 (Spring Framework 7, Jackson 3), Spring Security 7 et son serveur d'autorisation | Alignement sur Télésoin ; serveur d'autorisation intégré pour les applications clientes |
 | Signature PDF | Apache PDFBox et Bouncy Castle (portés du CLM) | Déjà validés PAdES-B-LTA ; signature externe d'une plage `ByteRange` |
 | Interfaces | Angular (portail, signataire) ; PDF.js ; Pointer Events | Dossier 1 ; une seule technologie Web côté VinaSign |
 | Intégration navigateur | `@vinasign/embed` : iframe et `postMessage`, sans framework | Utilisable depuis React (contrat) comme Angular (Télésoin) |

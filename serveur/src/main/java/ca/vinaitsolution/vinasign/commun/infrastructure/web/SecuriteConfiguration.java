@@ -3,7 +3,7 @@ package ca.vinaitsolution.vinasign.commun.infrastructure.web;
 import ca.vinaitsolution.vinasign.commun.infrastructure.VinaSignProprietes;
 import ca.vinaitsolution.vinasign.commun.application.port.ContexteAccesCourant;
 import ca.vinaitsolution.vinasign.commun.application.port.ControleAcces;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import jakarta.servlet.http.HttpServletRequest;
 import java.util.List;
 import org.springframework.security.authentication.AuthenticationManagerResolver;

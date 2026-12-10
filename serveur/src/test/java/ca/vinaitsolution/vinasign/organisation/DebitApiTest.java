@@ -12,8 +12,8 @@ import ca.vinaitsolution.vinasign.support.ApplicationsDeTest;
 import ca.vinaitsolution.vinasign.support.ApplicationsDeTest.Application;
 import ca.vinaitsolution.vinasign.support.PostgresDeTest;
 import ca.vinaitsolution.vinasign.support.ReferentielsSql;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 import io.micrometer.core.instrument.MeterRegistry;
 import java.time.Instant;
 import java.util.Map;
@@ -21,8 +21,8 @@ import java.util.UUID;
 import javax.sql.DataSource;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.autoconfigure.liquibase.LiquibaseDataSource;
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.springframework.boot.liquibase.autoconfigure.LiquibaseDataSource;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
@@ -87,7 +87,7 @@ class DebitApiTest {
         referentiels.ajouterValeurOrganisation("plan", a.organisation(), new ValeurReferentiel(new CodeReferentiel(plan),
                 Libelles.de(Map.of("fr", "Plan d'essai")), 9, Map.of("requetesParMinute", "2"), true));
         new JdbcTemplate(proprietaire).update("UPDATE organisation SET plan = ? WHERE id = ?", plan, a.organisation());
-        String jeton = json.readTree(demanderJeton(a, adresseUnique()).getContentAsString()).get("access_token").asText();
+        String jeton = json.readTree(demanderJeton(a, adresseUnique()).getContentAsString()).get("access_token").asString();
 
         for (int i = 0; i < 2; i++) {
             assertEquals(200, mvc.perform(MockMvcRequestBuilders.get("/api/v1/jeton").header("Authorization", "Bearer " + jeton))
@@ -97,7 +97,7 @@ class DebitApiTest {
                 .andReturn().getResponse();
         assertEquals(429, limite.getStatus());
         assertEquals("30", limite.getHeader("Retry-After"), "2 par minute : un jeton toutes les 30 s");
-        assertTrue(json.readTree(limite.getContentAsString()).get("type").asText().endsWith("/trop-de-requetes"));
+        assertTrue(json.readTree(limite.getContentAsString()).get("type").asString().endsWith("/trop-de-requetes"));
         assertEquals(2.0, metriques.counter("vinasign.api.requetes", "application", a.clientId(), "issue", "acceptee").count());
         assertEquals(1.0, metriques.counter("vinasign.api.requetes", "application", a.clientId(), "issue", "limitee").count());
     }
@@ -106,18 +106,18 @@ class DebitApiTest {
     void la_plateforme_change_le_plan_d_une_organisation_parmi_ceux_du_referentiel() throws Exception {
         JsonNode plans = json.readTree(mvc.perform(MockMvcRequestBuilders.get("/api/v1/referentiels/plan").with(depuis(adresseUnique())))
                 .andReturn().getResponse().getContentAsString()).get("valeurs");
-        String dernier = plans.get(plans.size() - 1).get("code").asText();
+        String dernier = plans.get(plans.size() - 1).get("code").asString();
         var admin = jwt().jwt(j -> j.subject("admin-plateforme")).authorities(new SimpleGrantedAuthority("ROLE_administrateur-plateforme"));
         MockHttpServletResponse creee = mvc.perform(MockMvcRequestBuilders.post("/api/v1/organisations").with(admin).with(depuis(adresseUnique()))
                 .contentType(MediaType.APPLICATION_JSON).content("{\"nom\":\"Planifiée\"}")).andReturn().getResponse();
         JsonNode org = json.readTree(creee.getContentAsString());
-        assertEquals(plans.get(0).get("code").asText(), org.get("plan").asText(), "le plan par défaut du référentiel");
-        MockHttpServletResponse change = mvc.perform(MockMvcRequestBuilders.put("/api/v1/organisations/" + org.get("id").asText() + "/plan")
+        assertEquals(plans.get(0).get("code").asString(), org.get("plan").asString(), "le plan par défaut du référentiel");
+        MockHttpServletResponse change = mvc.perform(MockMvcRequestBuilders.put("/api/v1/organisations/" + org.get("id").asString() + "/plan")
                 .with(admin).with(depuis(adresseUnique())).contentType(MediaType.APPLICATION_JSON).content("{\"plan\":\"" + dernier + "\"}"))
                 .andReturn().getResponse();
         assertEquals(200, change.getStatus(), change.getContentAsString());
-        assertEquals(dernier, json.readTree(change.getContentAsString()).get("plan").asText());
-        assertEquals(422, mvc.perform(MockMvcRequestBuilders.put("/api/v1/organisations/" + org.get("id").asText() + "/plan")
+        assertEquals(dernier, json.readTree(change.getContentAsString()).get("plan").asString());
+        assertEquals(422, mvc.perform(MockMvcRequestBuilders.put("/api/v1/organisations/" + org.get("id").asString() + "/plan")
                 .with(admin).with(depuis(adresseUnique())).contentType(MediaType.APPLICATION_JSON).content("{\"plan\":\"illimite\"}"))
                 .andReturn().getResponse().getStatus());
     }

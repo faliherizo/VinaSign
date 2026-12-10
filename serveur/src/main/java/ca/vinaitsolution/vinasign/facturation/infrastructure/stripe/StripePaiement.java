@@ -6,8 +6,8 @@ import ca.vinaitsolution.vinasign.facturation.domain.EtatAbonnement;
 import ca.vinaitsolution.vinasign.facturation.domain.EvenementPaiement;
 import ca.vinaitsolution.vinasign.facturation.domain.PaiementIndisponible;
 import ca.vinaitsolution.vinasign.facturation.domain.PaiementRefuse;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 import java.io.IOException;
 import java.net.URI;
 import java.net.URLEncoder;
@@ -84,12 +84,12 @@ public class StripePaiement implements PrestatairePaiement {
         if (s.client() != null) {
             f.put("customer", s.client());
         }
-        return poster("/v1/checkout/sessions", f).path("url").asText();
+        return poster("/v1/checkout/sessions", f).path("url").asString();
     }
 
     @Override
     public String ouvrirGestion(String client) {
-        return poster("/v1/billing_portal/sessions", Map.of("customer", client, "return_url", catalogue.urlRetour())).path("url").asText();
+        return poster("/v1/billing_portal/sessions", Map.of("customer", client, "return_url", catalogue.urlRetour())).path("url").asString();
     }
 
     @Override
@@ -98,18 +98,18 @@ public class StripePaiement implements PrestatairePaiement {
         JsonNode e;
         try {
             e = json.readTree(corps);
-        } catch (IOException ex) {
+        } catch (tools.jackson.core.JacksonException ex) {
             throw new PaiementRefuse("Événement illisible.");
         }
-        String id = e.path("id").asText("");
+        String id = e.path("id").asString("");
         JsonNode o = e.path("data").path("object");
-        return switch (e.path("type").asText("")) {
+        return switch (e.path("type").asString("")) {
             case "checkout.session.completed" -> new EvenementPaiement.PaiementConfirme(id, organisation(o),
-                    o.path("customer").asText(), texte(o, "subscription"), o.path("metadata").path("plan").asText());
-            case "customer.subscription.updated", "customer.subscription.deleted" -> new EvenementPaiement.AbonnementModifie(id, o.path("customer").asText(),
-                    texte(o, "id"), planDuPrix(o.path("items").path("data").path(0).path("price").path("id").asText("")), etat(e.path("type").asText(), o));
-            case "invoice.paid" -> new EvenementPaiement.FacturePayee(id, o.path("customer").asText(), o.path("id").asText(), texte(o, "number"),
-                    o.path("amount_paid").asLong(), o.path("currency").asText("cad").toUpperCase(java.util.Locale.ROOT), texte(o, "hosted_invoice_url"),
+                    o.path("customer").asString(), texte(o, "subscription"), o.path("metadata").path("plan").asString());
+            case "customer.subscription.updated", "customer.subscription.deleted" -> new EvenementPaiement.AbonnementModifie(id, o.path("customer").asString(),
+                    texte(o, "id"), planDuPrix(o.path("items").path("data").path(0).path("price").path("id").asString("")), etat(e.path("type").asString(), o));
+            case "invoice.paid" -> new EvenementPaiement.FacturePayee(id, o.path("customer").asString(), o.path("id").asString(), texte(o, "number"),
+                    o.path("amount_paid").asLong(), o.path("currency").asString("cad").toUpperCase(java.util.Locale.ROOT), texte(o, "hosted_invoice_url"),
                     texte(o, "invoice_pdf"), instant(o.path("period_start")), instant(o.path("period_end")),
                     o.path("status_transitions").path("paid_at").isNumber() ? instant(o.path("status_transitions").path("paid_at")) : horloge.instant());
             default -> new EvenementPaiement.Ignore(id);
@@ -167,7 +167,7 @@ public class StripePaiement implements PrestatairePaiement {
     /** Référence posée au départ du paiement : l'identifiant de l'organisation. */
     private static UUID organisation(JsonNode session) {
         try {
-            return UUID.fromString(session.path("client_reference_id").asText(""));
+            return UUID.fromString(session.path("client_reference_id").asString(""));
         } catch (IllegalArgumentException e) {
             throw new PaiementRefuse("Paiement sans référence d'organisation.");
         }
@@ -182,7 +182,7 @@ public class StripePaiement implements PrestatairePaiement {
         if (type.endsWith(".deleted")) {
             return EtatAbonnement.TERMINE;
         }
-        return switch (abonnement.path("status").asText("")) {
+        return switch (abonnement.path("status").asString("")) {
             case "active", "trialing" -> EtatAbonnement.ACTIF;
             case "canceled", "incomplete_expired" -> EtatAbonnement.TERMINE;
             default -> EtatAbonnement.IMPAYE;
@@ -190,7 +190,7 @@ public class StripePaiement implements PrestatairePaiement {
     }
 
     private static String texte(JsonNode n, String champ) {
-        String v = n.path(champ).asText("");
+        String v = n.path(champ).asString("");
         return v.isEmpty() ? null : v;
     }
 

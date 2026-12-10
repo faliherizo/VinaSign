@@ -3,7 +3,7 @@ package ca.vinaitsolution.vinasign.bdd;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 
-import com.fasterxml.jackson.databind.JsonNode;
+import tools.jackson.databind.JsonNode;
 import com.webauthn4j.data.AttestationConveyancePreference;
 import com.webauthn4j.data.AuthenticatorAssertionResponse;
 import com.webauthn4j.data.AuthenticatorAttestationResponse;
@@ -79,9 +79,9 @@ public class EtapesSessionCleAcces {
         assertThat(r.getStatus()).as(r.getContentAsString()).isEqualTo(200);
         JsonNode o = api.corps();
         PublicKeyCredential<AuthenticatorAttestationResponse, ?> cree = navigateur().create(new PublicKeyCredentialCreationOptions(
-                new PublicKeyCredentialRpEntity(o.get("rpId").asText(), "VinaSign"),
-                new PublicKeyCredentialUserEntity(D64.decode(o.get("identifiantUtilisateur").asText()), "signataire", o.get("nomAffiche").asText()),
-                new DefaultChallenge(D64.decode(o.get("defi").asText())),
+                new PublicKeyCredentialRpEntity(o.get("rpId").asString(), "VinaSign"),
+                new PublicKeyCredentialUserEntity(D64.decode(o.get("identifiantUtilisateur").asString()), "signataire", o.get("nomAffiche").asString()),
+                new DefaultChallenge(D64.decode(o.get("defi").asString())),
                 List.of(new PublicKeyCredentialParameters(PublicKeyCredentialType.PUBLIC_KEY, COSEAlgorithmIdentifier.ES256)), o.get("delaiMs").asLong(),
                 List.of(), new AuthenticatorSelectionCriteria(null, ResidentKeyRequirement.PREFERRED, UserVerificationRequirement.REQUIRED),
                 AttestationConveyancePreference.NONE, null));
@@ -102,10 +102,10 @@ public class EtapesSessionCleAcces {
         assertThat(r.getStatus()).as(r.getContentAsString()).isEqualTo(200);
         JsonNode a = api.corps();
         List<PublicKeyCredentialDescriptor> permises = new ArrayList<>();
-        a.get("clesPermises").forEach(c -> permises.add(new PublicKeyCredentialDescriptor(PublicKeyCredentialType.PUBLIC_KEY, D64.decode(c.asText()), null)));
+        a.get("clesPermises").forEach(c -> permises.add(new PublicKeyCredentialDescriptor(PublicKeyCredentialType.PUBLIC_KEY, D64.decode(c.asString()), null)));
         assertThat(permises).as("la clé enregistrée est proposée").anyMatch(d -> java.util.Arrays.equals(d.getId(), cle));
         PublicKeyCredential<AuthenticatorAssertionResponse, ?> signee = navigateur().get(new PublicKeyCredentialRequestOptions(
-                new DefaultChallenge(D64.decode(a.get("defi").asText())), a.get("delaiMs").asLong(), a.get("rpId").asText(), permises,
+                new DefaultChallenge(D64.decode(a.get("defi").asString())), a.get("delaiMs").asLong(), a.get("rpId").asString(), permises,
                 UserVerificationRequirement.REQUIRED, null));
         assertion = Map.of("credentialId", B64.encodeToString(signee.getRawId()),
                 "authenticatorData", B64.encodeToString(signee.getResponse().getAuthenticatorData()),

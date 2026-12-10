@@ -1,7 +1,7 @@
 package ca.vinaitsolution.vinasign.servicesconfiance;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
@@ -35,7 +35,7 @@ public final class EnregistrementDEssai {
 
     public record Reponse(int statut, JsonNode corps) {
         public String texte(String champ) {
-            return corps.path(champ).asText(null);
+            return corps.path(champ).asString(null);
         }
     }
 

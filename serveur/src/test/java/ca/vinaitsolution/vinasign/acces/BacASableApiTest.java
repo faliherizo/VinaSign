@@ -9,7 +9,7 @@ import ca.vinaitsolution.vinasign.commun.domain.ContexteAcces;
 import ca.vinaitsolution.vinasign.support.ApplicationsDeTest;
 import ca.vinaitsolution.vinasign.support.PostgresDeTest;
 import ca.vinaitsolution.vinasign.support.ReferentielsSql;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import java.time.Clock;
 import java.time.Instant;
 import java.util.List;
@@ -18,8 +18,8 @@ import java.util.UUID;
 import javax.sql.DataSource;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.autoconfigure.liquibase.LiquibaseDataSource;
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.springframework.boot.liquibase.autoconfigure.LiquibaseDataSource;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
@@ -58,11 +58,11 @@ class BacASableApiTest {
         String id = json.readTree(mvc.perform(MockMvcRequestBuilders.post("/api/v1/envelopes").with(jeton(app.clientId(), app.organisation()))
                 .header("Idempotency-Key", UUID.randomUUID().toString()).contentType(MediaType.APPLICATION_JSON)
                 .content(json.writeValueAsString(Map.of("externalReference", "BAS-" + UUID.randomUUID(), "mode", "empreinte",
-                        "expiresAt", Instant.now().plusSeconds(86400).toString())))).andReturn().getResponse().getContentAsString()).get("id").asText();
+                        "expiresAt", Instant.now().plusSeconds(86400).toString())))).andReturn().getResponse().getContentAsString()).get("id").asString();
 
         var r = mvc.perform(MockMvcRequestBuilders.post("/api/v1/sandbox/reset").with(jeton(app.clientId(), app.organisation()))).andReturn().getResponse();
         assertEquals(200, r.getStatus(), r.getContentAsString());
-        UUID nouvelle = UUID.fromString(json.readTree(r.getContentAsString()).get("organisation").asText());
+        UUID nouvelle = UUID.fromString(json.readTree(r.getContentAsString()).get("organisation").asString());
         assertNotEquals(app.organisation(), nouvelle);
         assertEquals(nouvelle.toString(), base.queryForObject("SELECT tenant_id::text FROM application_cliente WHERE client_id = ?", String.class, app.clientId()));
         assertEquals(base.queryForObject("SELECT plan FROM organisation WHERE id = ?", String.class, app.organisation()),
@@ -78,7 +78,7 @@ class BacASableApiTest {
         new JdbcTemplate(proprietaire).update("UPDATE application_cliente SET environnement = 'production' WHERE client_id = ?", app.clientId());
         var r = mvc.perform(MockMvcRequestBuilders.post("/api/v1/sandbox/reset").with(jeton(app.clientId(), app.organisation()))).andReturn().getResponse();
         assertEquals(403, r.getStatus());
-        assertTrue(json.readTree(r.getContentAsString()).get("type").asText().endsWith("bac-a-sable-requis"));
+        assertTrue(json.readTree(r.getContentAsString()).get("type").asString().endsWith("bac-a-sable-requis"));
     }
 
     @Test

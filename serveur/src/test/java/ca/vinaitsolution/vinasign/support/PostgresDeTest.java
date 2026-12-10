@@ -9,7 +9,7 @@ import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
 import org.springframework.context.annotation.Bean;
 import org.springframework.test.context.DynamicPropertyRegistrar;
-import org.testcontainers.containers.PostgreSQLContainer;
+import org.testcontainers.postgresql.PostgreSQLContainer;
 
 /**
  * PostgreSQL réel pour les tests d'intégration (jamais H2 ni double en mémoire de la base), partagé entre contextes.
@@ -24,7 +24,7 @@ public class PostgresDeTest {
     private static final String CLE_CODES = java.util.Base64.getEncoder().encodeToString(
             java.nio.ByteBuffer.allocate(32).putLong(java.util.concurrent.ThreadLocalRandom.current().nextLong())
                     .putLong(System.nanoTime()).putLong(java.util.concurrent.ThreadLocalRandom.current().nextLong()).array());
-    private static final PostgreSQLContainer<?> BASE = new PostgreSQLContainer<>("postgres:16-alpine").withCommand("postgres", "-c", "max_connections=400");
+    private static final PostgreSQLContainer BASE = new PostgreSQLContainer("postgres:16-alpine").withCommand("postgres", "-c", "max_connections=400");
 
     static {
         BASE.start();
@@ -40,7 +40,7 @@ public class PostgresDeTest {
 
     @Bean
     @ServiceConnection
-    PostgreSQLContainer<?> postgres() {
+    PostgreSQLContainer postgres() {
         return BASE;
     }
 

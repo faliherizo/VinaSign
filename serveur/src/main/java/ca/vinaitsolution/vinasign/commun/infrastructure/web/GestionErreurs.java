@@ -25,7 +25,7 @@ public class GestionErreurs {
 
     @ExceptionHandler(ValeurReferentielInconnue.class)
     ProblemDetail valeurInconnue(ValeurReferentielInconnue e) {
-        return probleme(HttpStatus.UNPROCESSABLE_ENTITY, "valeur-referentiel-inconnue", e.getMessage());
+        return probleme(HttpStatus.UNPROCESSABLE_CONTENT, "valeur-referentiel-inconnue", e.getMessage());
     }
 
     @ExceptionHandler(ErreurMetier.class)
@@ -33,7 +33,7 @@ public class GestionErreurs {
         HttpStatus statut = switch (e.nature()) {
             case INTROUVABLE -> HttpStatus.NOT_FOUND;
             case CONFLIT -> HttpStatus.CONFLICT;
-            case INVALIDE -> HttpStatus.UNPROCESSABLE_ENTITY;
+            case INVALIDE -> HttpStatus.UNPROCESSABLE_CONTENT;
             case INTERDIT -> HttpStatus.FORBIDDEN;
             case PERIME -> HttpStatus.GONE;
         };

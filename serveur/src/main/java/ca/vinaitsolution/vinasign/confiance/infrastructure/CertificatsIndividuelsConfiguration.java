@@ -10,7 +10,7 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.boot.http.client.ClientHttpRequestFactoryBuilder;
-import org.springframework.boot.http.client.ClientHttpRequestFactorySettings;
+import org.springframework.boot.http.client.HttpClientSettings;
 import org.springframework.boot.ssl.SslBundles;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -48,7 +48,7 @@ public class CertificatsIndividuelsConfiguration {
     @Bean
     SignerAvecCertificatIndividuel signerAvecCertificatIndividuel(IndividuelsProprietes p, RestClient.Builder client, SslBundles paquets,
                                                                   GenerateurIdentifiant identifiants, Clock horloge) {
-        var settings = ClientHttpRequestFactorySettings.defaults().withSslBundle(paquets.getBundle(p.paquetSsl()));
+        var settings = HttpClientSettings.defaults().withSslBundle(paquets.getBundle(p.paquetSsl()));
         var emission = new EmissionIndividuelleHttp(client.baseUrl(p.url()).requestFactory(ClientHttpRequestFactoryBuilder.detect().build(settings))
                 .build(), new EmissionIndividuelleHttp.Profil(p.autorite(), p.profil(), p.demandeur()));
         return new SignerAvecCertificatIndividuel(new ModuleCertificatsIndividuelsPkcs11(Path.of(p.modulePkcs11()), p.pin().toCharArray(), horloge),

@@ -5,7 +5,7 @@ import static org.springframework.security.test.web.servlet.request.SecurityMock
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 
-import com.fasterxml.jackson.databind.JsonNode;
+import tools.jackson.databind.JsonNode;
 import io.cucumber.java.fr.Alors;
 import io.cucumber.java.fr.Etantdonné;
 import io.cucumber.java.fr.Quand;
@@ -30,7 +30,7 @@ public class EtapesEtat {
     Api api;
 
     @Autowired
-    com.fasterxml.jackson.databind.ObjectMapper json;
+    tools.jackson.databind.ObjectMapper json;
 
     @Autowired
     org.springframework.test.web.servlet.MockMvc mvc;
@@ -44,7 +44,7 @@ public class EtapesEtat {
     private String incident;
 
     private List<String> codes(String referentiel) throws Exception {
-        return session.valeurs(referentiel).stream().map(v -> v.get("code").asText()).toList();
+        return session.valeurs(referentiel).stream().map(v -> v.get("code").asString()).toList();
     }
 
     private String normal() throws Exception {
@@ -82,7 +82,7 @@ public class EtapesEtat {
     @Alors("la page d'état publique annonce l'état normal pour chacun des composants du référentiel")
     public void etatNormal() throws Exception {
         JsonNode e = etat();
-        assertThat(e.get("impact").asText()).isEqualTo(normal());
+        assertThat(e.get("impact").asString()).isEqualTo(normal());
         assertThat(e.get("composants").size()).isEqualTo(codes("composant-service").size());
         assertThat(codes("objectif-service")).as("objectifs de service publiés").isNotEmpty();
     }
@@ -91,7 +91,7 @@ public class EtapesEtat {
     public void ouvrir() throws Exception {
         MockHttpServletResponse r = poster("/api/v1/platform/incidents", incidentSur(codes("composant-service").get(0)), organisation.plateforme());
         if (r.getStatus() == 201) {
-            incident = api.corps().get("id").asText();
+            incident = api.corps().get("id").asString();
         }
     }
 
@@ -99,11 +99,11 @@ public class EtapesEtat {
     public void etatDegrade() throws Exception {
         List<String> composants = codes("composant-service");
         JsonNode e = etat();
-        assertThat(e.get("impact").asText()).isEqualTo(grave());
-        assertThat(e.at("/composants/" + composants.get(0)).asText()).isEqualTo(grave());
-        assertThat(e.at("/composants/" + composants.get(composants.size() - 1)).asText()).isEqualTo(normal());
-        assertThat(e.at("/incidents/0/titre/en").asText()).isEqualTo("Slowness");
-        assertThat(e.at("/incidents/0/titre/fr").asText()).isEqualTo("Lenteurs");
+        assertThat(e.get("impact").asString()).isEqualTo(grave());
+        assertThat(e.at("/composants/" + composants.get(0)).asString()).isEqualTo(grave());
+        assertThat(e.at("/composants/" + composants.get(composants.size() - 1)).asString()).isEqualTo(normal());
+        assertThat(e.at("/incidents/0/titre/en").asString()).isEqualTo("Slowness");
+        assertThat(e.at("/incidents/0/titre/fr").asString()).isEqualTo("Lenteurs");
     }
 
     private void publier(String phase) throws Exception {
@@ -117,7 +117,7 @@ public class EtapesEtat {
 
     @Quand("l'administrateur de la plateforme publie une mise à jour à la phase de clôture")
     public void cloture() throws Exception {
-        publier(session.codeOu("phase-incident", v -> "true".equals(v.path("attributs").path("cloture").asText())));
+        publier(session.codeOu("phase-incident", v -> "true".equals(v.path("attributs").path("cloture").asString())));
     }
 
     @Quand("l'administrateur de la plateforme publie une mise à jour à la première phase")
@@ -133,7 +133,7 @@ public class EtapesEtat {
     @Alors("la page d'état revient à l'état normal et conserve l'historique des {int} communications")
     public void retourNormal(int communications) throws Exception {
         JsonNode e = etat();
-        assertThat(e.get("impact").asText()).isEqualTo(normal());
+        assertThat(e.get("impact").asString()).isEqualTo(normal());
         assertThat(e.at("/incidents/0/misesAJour").size()).isEqualTo(communications);
     }
 

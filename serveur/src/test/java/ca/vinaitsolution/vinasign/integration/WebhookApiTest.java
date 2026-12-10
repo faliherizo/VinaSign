@@ -9,8 +9,8 @@ import ca.vinaitsolution.vinasign.support.ApplicationsDeTest;
 import ca.vinaitsolution.vinasign.support.ApplicationsDeTest.Application;
 import ca.vinaitsolution.vinasign.support.PostgresDeTest;
 import ca.vinaitsolution.vinasign.support.ReferentielsSql;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 import com.sun.net.httpserver.HttpServer;
 import java.net.InetSocketAddress;
 import java.nio.charset.StandardCharsets;
@@ -25,8 +25,8 @@ import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.autoconfigure.liquibase.LiquibaseDataSource;
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.springframework.boot.liquibase.autoconfigure.LiquibaseDataSource;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.HttpMethod;
@@ -117,14 +117,14 @@ class WebhookApiTest {
 
     private String code(String referentiel, String code) throws Exception {
         for (JsonNode v : corps(mvc.perform(MockMvcRequestBuilders.get("/api/v1/referentiels/" + referentiel)).andReturn().getResponse()).get("valeurs")) {
-            if (v.get("code").asText().equals(code)) return code;
+            if (v.get("code").asString().equals(code)) return code;
         }
         throw new IllegalStateException(referentiel);
     }
 
     private String envoyee() throws Exception {
         String id = corps(appel(HttpMethod.POST, "/api/v1/envelopes", Map.of("externalReference", "W-" + UUID.randomUUID(), "mode", code("mode-enveloppe", "empreinte"),
-                "expiresAt", Instant.now().plusSeconds(86400).toString()))).get("id").asText();
+                "expiresAt", Instant.now().plusSeconds(86400).toString()))).get("id").asString();
         appel(HttpMethod.PUT, "/api/v1/envelopes/" + id + "/signers", List.of(Map.of("nom", "Alice", "courriel", "a@exemple.ca", "langue", code("langue", "fr"),
                 "type", code("type-signataire", "invite"), "ordre", 1)));
         assertEquals(200, appel(HttpMethod.POST, "/api/v1/envelopes/" + id + "/send", null).getStatus());
@@ -139,8 +139,8 @@ class WebhookApiTest {
     void l_evenement_est_livre_signe_et_trace_puis_la_destination_est_retiree() throws Exception {
         MockHttpServletResponse creee = appel(HttpMethod.POST, "/api/v1/webhooks", Map.of("url", url(), "evenements", List.of("envelope.sent")));
         assertEquals(201, creee.getStatus(), creee.getContentAsString());
-        String secret = corps(creee).get("secret").asText();
-        String destination = corps(creee).get("id").asText();
+        String secret = corps(creee).get("secret").asString();
+        String destination = corps(creee).get("id").asString();
         assertTrue(secret.length() >= 43, "256 bits");
         assertFalse(corps(appel(HttpMethod.GET, "/api/v1/webhooks", null)).toString().contains(secret), "le secret n'est jamais rendu de nouveau");
         assertFalse(new JdbcTemplate(proprietaire).queryForObject("SELECT secret_chiffre FROM webhook_destination WHERE id = ?::uuid", String.class, destination)
@@ -153,7 +153,7 @@ class WebhookApiTest {
         assertTrue(SignatureWebhook.verifier(secret.getBytes(StandardCharsets.UTF_8), r.entetes().get("signature"), r.corps(),
                 Instant.now().getEpochSecond(), 300), "signature HMAC horodatée vérifiable");
         JsonNode evenement = json.readTree(r.corps());
-        assertEquals(r.entetes().get("evenement"), evenement.get("id").asText(), "identifiant d'événement : déduplication par le destinataire");
+        assertEquals(r.entetes().get("evenement"), evenement.get("id").asString(), "identifiant d'événement : déduplication par le destinataire");
         assertFalse(new String(r.corps(), StandardCharsets.UTF_8).contains("a@exemple.ca"), "aucun renseignement personnel");
         JsonNode trace = corps(appel(HttpMethod.GET, "/api/v1/webhooks/" + destination + "/deliveries", null));
         assertEquals(200, trace.get(0).get("dernierCode").asInt());
@@ -166,14 +166,14 @@ class WebhookApiTest {
 
     @Test
     void un_refus_du_destinataire_est_repris_plus_tard_et_trace() throws Exception {
-        String destination = corps(appel(HttpMethod.POST, "/api/v1/webhooks", Map.of("url", url()))).get("id").asText();
+        String destination = corps(appel(HttpMethod.POST, "/api/v1/webhooks", Map.of("url", url()))).get("id").asString();
         REPONSE.set(503);
         envoyee();
         livraison.executer();
         JsonNode trace = corps(appel(HttpMethod.GET, "/api/v1/webhooks/" + destination + "/deliveries", null));
         assertEquals(503, trace.get(0).get("dernierCode").asInt());
         assertEquals(1, trace.get(0).get("tentatives").asInt());
-        assertTrue(Instant.parse(trace.get(0).get("prochaineTentative").asText()).isAfter(Instant.now().plusSeconds(30)), "reprise dans une minute");
+        assertTrue(Instant.parse(trace.get(0).get("prochaineTentative").asString()).isAfter(Instant.now().plusSeconds(30)), "reprise dans une minute");
         assertFalse(trace.get(0).hasNonNull("livreLe"));
         int recues = RECUES.size();
         livraison.executer();
@@ -186,9 +186,9 @@ class WebhookApiTest {
                 Map.of("url", url(), "evenements", List.of("evenement.inconnu")))) {
             MockHttpServletResponse r = appel(HttpMethod.POST, "/api/v1/webhooks", corps);
             assertEquals(422, r.getStatus(), corps + " : " + r.getContentAsString());
-            assertTrue(corps(r).get("type").asText().endsWith("destination-webhook-invalide"));
+            assertTrue(corps(r).get("type").asString().endsWith("destination-webhook-invalide"));
         }
-        String destination = corps(appel(HttpMethod.POST, "/api/v1/webhooks", Map.of("url", url()))).get("id").asText();
+        String destination = corps(appel(HttpMethod.POST, "/api/v1/webhooks", Map.of("url", url()))).get("id").asString();
         app = applications.enregistrer(PORTEES.toArray(String[]::new));
         assertEquals(404, appel(HttpMethod.GET, "/api/v1/webhooks/" + destination + "/deliveries", null).getStatus(), "autre application : introuvable");
         assertEquals(403, mvc.perform(MockMvcRequestBuilders.get("/api/v1/webhooks").with(jwt().jwt(j -> j.subject(app.clientId())

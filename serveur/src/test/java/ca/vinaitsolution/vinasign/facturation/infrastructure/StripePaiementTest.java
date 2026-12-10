@@ -10,7 +10,7 @@ import ca.vinaitsolution.vinasign.facturation.domain.PaiementIndisponible;
 import ca.vinaitsolution.vinasign.facturation.domain.PaiementRefuse;
 import ca.vinaitsolution.vinasign.facturation.infrastructure.stripe.PaiementAucun;
 import ca.vinaitsolution.vinasign.facturation.infrastructure.stripe.StripePaiement;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import java.nio.charset.StandardCharsets;
 import java.time.Clock;
 import java.time.Instant;

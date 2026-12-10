@@ -199,7 +199,7 @@ public class SessionConfiguration {
             @org.springframework.beans.factory.annotation.Value("${vinasign.session.verification-identite.fournisseur:aucun}") String fournisseur,
             @org.springframework.beans.factory.annotation.Value("${vinasign.session.verification-identite.url:}") String url,
             @org.springframework.beans.factory.annotation.Value("${vinasign.session.verification-identite.secret:}") String secret,
-            com.fasterxml.jackson.databind.ObjectMapper json) {
+            tools.jackson.databind.ObjectMapper json) {
         return "generique".equals(fournisseur)
                 ? new ca.vinaitsolution.vinasign.session.infrastructure.identite.FournisseurIdentiteGenerique(fournisseur, url, secret, json)
                 : new ca.vinaitsolution.vinasign.session.infrastructure.identite.FournisseurIdentiteAucun();

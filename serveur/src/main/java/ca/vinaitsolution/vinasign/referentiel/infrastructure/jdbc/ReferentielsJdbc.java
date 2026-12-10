@@ -5,9 +5,9 @@ import ca.vinaitsolution.vinasign.referentiel.application.port.Referentiels;
 import ca.vinaitsolution.vinasign.referentiel.domain.CodeReferentiel;
 import ca.vinaitsolution.vinasign.referentiel.domain.TypeReferentiel;
 import ca.vinaitsolution.vinasign.referentiel.domain.ValeurReferentiel;
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.core.type.TypeReference;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.core.JacksonException;
+import tools.jackson.core.type.TypeReference;
+import tools.jackson.databind.ObjectMapper;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.ArrayList;
@@ -80,7 +80,7 @@ class ReferentielsJdbc implements Referentiels {
         }
         try {
             return new LinkedHashMap<>(json.readValue(brut, CARTE));
-        } catch (JsonProcessingException e) {
+        } catch (JacksonException e) {
             throw new IllegalStateException("Référentiel illisible en base : JSON invalide.", e);
         }
     }

@@ -8,8 +8,8 @@ Dossiers de référence : `docs/architecture/00-LISEZMOI.md`, ADR dans `docs/adr
 
 | Dossier | Contenu |
 |---|---|
-| `serveur/` | Spring Boot 3.5, Java 21. Monolithe modulaire : `ca.vinaitsolution.vinasign.<contexte>.{domain,application,infrastructure}` |
-| `confiance/` | Services de confiance (VS-ADR-010) : Spring Boot 3.5, Java 21, déployable séparé. Connecteur interne en mTLS, connecteur public limité aux `@RoutePublique` ; `ca.vinaitsolution.vinasign.servicesconfiance.<contexte>.{domain,application,infrastructure}` |
+| `serveur/` | Spring Boot 4.2 (Spring Framework 7, Jackson 3), Java 21. Monolithe modulaire : `ca.vinaitsolution.vinasign.<contexte>.{domain,application,infrastructure}` |
+| `confiance/` | Services de confiance (VS-ADR-010) : Spring Boot 4.2, Java 21, déployable séparé. Connecteur interne en mTLS, connecteur public limité aux `@RoutePublique` ; `ca.vinaitsolution.vinasign.servicesconfiance.<contexte>.{domain,application,infrastructure}` |
 | `conformite/oracle-dss/` | Oracle EU DSS (VS-192), projet Maven séparé (PDFBox 3) : `./comparer.sh` confronte les indications EN 319 102-1 de VinaSign à DSS ; écarts admis seulement s'ils sont motivés dans `ecarts.json` |
 | `spikes/` | Prototypes jetables hors des portes de qualité, avec leur rapport (`spikes/vs-150-moteur-icp`) |
 | `web/` | Espace Angular : `projects/portail` (administration, préparation), `projects/signataire` (signature, origine propre, intégrable en iframe), `projects/commun` (configuration à l'exécution, référentiels, liste dynamique `<vs-liste-referentiel>`, traductions) ; `nginx/` frontal |

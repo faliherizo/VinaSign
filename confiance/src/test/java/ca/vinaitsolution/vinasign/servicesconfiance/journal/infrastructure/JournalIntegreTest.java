@@ -13,8 +13,8 @@ import ca.vinaitsolution.vinasign.servicesconfiance.journal.domain.Details;
 import ca.vinaitsolution.vinasign.servicesconfiance.journal.domain.Empreinte;
 import ca.vinaitsolution.vinasign.servicesconfiance.journal.domain.Entree;
 import ca.vinaitsolution.vinasign.servicesconfiance.journal.domain.Reference;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.time.Instant;
@@ -23,7 +23,6 @@ import java.util.HexFormat;
 import java.util.Map;
 import java.util.UUID;
 import java.util.stream.Collectors;
-import java.util.stream.StreamSupport;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.UncategorizedSQLException;
@@ -96,7 +95,7 @@ class JournalIntegreTest extends ServiceEssai {
         JsonNode verification = json.readTree(interne("/interne/v1/journal/verification").body());
         assertThat(verification.get("integre").asBoolean()).isTrue();
         assertThat(verification.get("rupture").isNull()).isTrue();
-        assertThat(verification.get("tete").asText()).isEqualTo(journal.derniere().orElseThrow().empreinte().hex());
+        assertThat(verification.get("tete").asString()).isEqualTo(journal.derniere().orElseThrow().empreinte().hex());
     }
 
     @Test
@@ -104,25 +103,25 @@ class JournalIntegreTest extends ServiceEssai {
         Entree premiere = consigner("revocation-confirmee");
         consigner("certificat-emis");
         JsonNode export = json.readTree(interne("/interne/v1/journal?depuis=" + premiere.rang() + "&limite=2").body());
-        assertThat(export.get("format").asText()).isEqualTo("vinasign-journal-confiance/1");
-        assertThat(export.get("algorithme").asText()).isEqualTo("SHA-256");
+        assertThat(export.get("format").asString()).isEqualTo("vinasign-journal-confiance/1");
+        assertThat(export.get("algorithme").asString()).isEqualTo("SHA-256");
         assertThat(export.get("verification").get("integre").asBoolean()).isTrue();
         String precedente = premiere.precedente().hex();
         for (JsonNode e : export.get("entrees")) {
-            assertThat(e.get("precedente").asText()).isEqualTo(precedente);
-            assertThat(recalculer(e)).isEqualTo(e.get("empreinte").asText());
-            precedente = e.get("empreinte").asText();
+            assertThat(e.get("precedente").asString()).isEqualTo(precedente);
+            assertThat(recalculer(e)).isEqualTo(e.get("empreinte").asString());
+            precedente = e.get("empreinte").asString();
         }
         assertThat(export.get("entrees")).hasSize(2);
     }
 
     /** Ce que ferait un auditeur, avec la seule description de l'export : rien de VinaSign n'est appelé ici. */
     private static String recalculer(JsonNode e) throws Exception {
-        long micro = ChronoUnit.MICROS.between(Instant.EPOCH, Instant.parse(e.get("instant").asText()));
-        String details = StreamSupport.stream(((Iterable<Map.Entry<String, JsonNode>>) e.get("details")::fields).spliterator(), false)
-                .sorted(Map.Entry.comparingByKey()).map(d -> d.getKey() + "=" + d.getValue().asText()).collect(Collectors.joining(";"));
-        String canonique = String.join("|", e.get("rang").asText(), Long.toString(micro), e.get("operation").asText(),
-                e.get("acteur").asText(), e.get("objet").asText(), details, e.get("precedente").asText());
+        long micro = ChronoUnit.MICROS.between(Instant.EPOCH, Instant.parse(e.get("instant").asString()));
+        String details = e.get("details").propertyStream()
+                .sorted(Map.Entry.comparingByKey()).map(d -> d.getKey() + "=" + d.getValue().asString()).collect(Collectors.joining(";"));
+        String canonique = String.join("|", e.get("rang").asString(), Long.toString(micro), e.get("operation").asString(),
+                e.get("acteur").asString(), e.get("objet").asString(), details, e.get("precedente").asString());
         return HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(canonique.getBytes(StandardCharsets.UTF_8)));
     }
 
@@ -139,7 +138,7 @@ class JournalIntegreTest extends ServiceEssai {
 
     @Test
     void l_origine_publiee_est_celle_du_domaine() throws Exception {
-        assertThat(json.readTree(interne("/interne/v1/journal?limite=1").body()).get("origine").asText())
+        assertThat(json.readTree(interne("/interne/v1/journal?limite=1").body()).get("origine").asString())
                 .isEqualTo(Empreinte.ORIGINE.hex());
     }
 }

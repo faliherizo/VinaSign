@@ -7,7 +7,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 
 import ca.vinaitsolution.vinasign.support.ReferentielsSql;
-import com.fasterxml.jackson.databind.JsonNode;
+import tools.jackson.databind.JsonNode;
 import io.cucumber.java.fr.Alors;
 import io.cucumber.java.fr.Etantdonné;
 import io.cucumber.java.fr.Quand;
@@ -37,10 +37,10 @@ public class EtapesReferentiel {
         JsonNode liste = api.corps();
         assertThat(liste.size()).isPositive();
         for (JsonNode resume : liste) {
-            api.executer(get("/api/v1/referentiels/" + resume.get("code").asText()));
+            api.executer(get("/api/v1/referentiels/" + resume.get("code").asString()));
             JsonNode valeurs = api.corps().get("valeurs");
-            assertThat(valeurs.size()).as(resume.get("code").asText()).isEqualTo(resume.get("nombreValeurs").asInt()).isPositive();
-            valeurs.forEach(v -> assertThat(v.get("libelle").asText()).isNotBlank());
+            assertThat(valeurs.size()).as(resume.get("code").asString()).isEqualTo(resume.get("nombreValeurs").asInt()).isPositive();
+            valeurs.forEach(v -> assertThat(v.get("libelle").asString()).isNotBlank());
         }
     }
 
@@ -63,7 +63,7 @@ public class EtapesReferentiel {
     private List<String> codesListes() throws Exception {
         api.executer(get("/api/v1/referentiels/" + code));
         List<String> codes = new ArrayList<>();
-        api.corps().get("valeurs").forEach(v -> codes.add(v.get("code").asText()));
+        api.corps().get("valeurs").forEach(v -> codes.add(v.get("code").asString()));
         return codes;
     }
 
@@ -88,7 +88,7 @@ public class EtapesReferentiel {
 
     @Alors("le libellé du référentiel commence par {string}")
     public void libelle(String prefixe) throws Exception {
-        assertThat(api.corps().get("libelle").asText()).isEqualTo(prefixe + " " + code);
+        assertThat(api.corps().get("libelle").asString()).isEqualTo(prefixe + " " + code);
     }
 
     @Quand("on consulte le référentiel {string}")

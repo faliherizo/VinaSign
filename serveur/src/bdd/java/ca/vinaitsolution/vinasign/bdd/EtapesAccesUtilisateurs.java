@@ -8,7 +8,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import ca.vinaitsolution.vinasign.acces.infrastructure.securite.PortailProprietes;
 import ca.vinaitsolution.vinasign.support.FournisseurIdentiteDeTest;
 import ca.vinaitsolution.vinasign.support.FournisseurIdentiteDeTest.Personne;
-import com.fasterxml.jackson.databind.JsonNode;
+import tools.jackson.databind.JsonNode;
 import io.cucumber.java.fr.Alors;
 import io.cucumber.java.fr.Etantdonné;
 import io.cucumber.java.fr.Quand;
@@ -34,7 +34,7 @@ public class EtapesAccesUtilisateurs {
     Api api;
 
     @Autowired
-    com.fasterxml.jackson.databind.ObjectMapper json;
+    tools.jackson.databind.ObjectMapper json;
 
     @Autowired
     org.springframework.test.web.servlet.MockMvc mvc;
@@ -67,13 +67,13 @@ public class EtapesAccesUtilisateurs {
     }
 
     private static Predicate<JsonNode> portee(String portee, boolean exigeMfa) {
-        return v -> portee.equals(v.path("attributs").path("portee").asText())
-                && String.valueOf(exigeMfa).equals(v.path("attributs").path("exigeMfa").asText());
+        return v -> portee.equals(v.path("attributs").path("portee").asString())
+                && String.valueOf(exigeMfa).equals(v.path("attributs").path("exigeMfa").asString());
     }
 
     /** Rôles de portée organisation sans exigence de MFA, dans l'ordre du référentiel. */
     private List<String> rolesSansMfa() throws Exception {
-        return session.valeurs("role-portail").stream().filter(portee("organisation", false)).map(v -> v.get("code").asText()).toList();
+        return session.valeurs("role-portail").stream().filter(portee("organisation", false)).map(v -> v.get("code").asString()).toList();
     }
 
     private String json(Object o) throws Exception {
@@ -87,7 +87,7 @@ public class EtapesAccesUtilisateurs {
                 role(portee("plateforme", true)));
         MockHttpServletResponse r = appel(post("/api/v1/organisations"), plateforme, json(Map.of("nom", nom)));
         assertThat(r.getStatus()).as(r.getContentAsString()).isEqualTo(201);
-        organisation = UUID.fromString(api.corps().get("id").asText());
+        organisation = UUID.fromString(api.corps().get("id").asString());
     }
 
     @Quand("la plateforme invite {string} comme premier administrateur de l'organisation")
@@ -152,14 +152,14 @@ public class EtapesAccesUtilisateurs {
     @Alors("{string} agit pour l'organisation avec le rôle d'administration, sous un acteur opaque")
     public void agitPourOrganisation(String nom) throws Exception {
         JsonNode moi = api.corps();
-        assertThat(moi.get("organisation").asText()).isEqualTo(organisation.toString());
+        assertThat(moi.get("organisation").asString()).isEqualTo(organisation.toString());
         assertThat(roles(moi)).containsExactly(role(portee("organisation", true)));
-        assertThat(moi.get("acteur").asText()).startsWith("utilisateur:").doesNotContain(personnes.get(nom).courriel());
+        assertThat(moi.get("acteur").asString()).startsWith("utilisateur:").doesNotContain(personnes.get(nom).courriel());
     }
 
     private static List<String> roles(JsonNode moi) {
         List<String> roles = new ArrayList<>();
-        moi.get("roles").forEach(r -> roles.add(r.asText()));
+        moi.get("roles").forEach(r -> roles.add(r.asString()));
         return roles;
     }
 
@@ -185,7 +185,7 @@ public class EtapesAccesUtilisateurs {
         Personne p = personnes.computeIfAbsent(nom, n -> Personne.sansMfa(courriel(n)));
         MockHttpServletResponse r = appel(post("/api/v1/utilisateurs"), personnes.get(admin), json(Map.of("courriel", p.courriel(), "roles", List.of(role))));
         if (r.getStatus() == 201) {
-            utilisateurs.put(nom, UUID.fromString(api.corps().get("id").asText()));
+            utilisateurs.put(nom, UUID.fromString(api.corps().get("id").asString()));
         }
     }
 
@@ -228,7 +228,7 @@ public class EtapesAccesUtilisateurs {
     @Alors("la liste des utilisateurs ne contient que {string} et {string}")
     public void listeDeux(String un, String autre) throws Exception {
         List<String> courriels = new ArrayList<>();
-        api.corps().forEach(u -> courriels.add(u.get("courriel").asText().toLowerCase(Locale.ROOT)));
+        api.corps().forEach(u -> courriels.add(u.get("courriel").asString().toLowerCase(Locale.ROOT)));
         assertThat(courriels).containsExactlyInAnyOrder(personnes.get(un).courriel(), personnes.get(autre).courriel());
     }
 

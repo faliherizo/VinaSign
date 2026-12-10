@@ -3,10 +3,10 @@ package ca.vinaitsolution.vinasign;
 import static org.junit.jupiter.api.Assertions.*;
 
 import ca.vinaitsolution.vinasign.support.PostgresDeTest;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.SerializationFeature;
-import com.fasterxml.jackson.databind.node.ObjectNode;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.SerializationFeature;
+import tools.jackson.databind.node.ObjectNode;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -14,7 +14,7 @@ import java.util.ArrayList;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.test.web.servlet.MockMvc;
@@ -32,8 +32,8 @@ import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
 class ContratOpenApiTest {
 
     static final Path REFERENCE = Path.of("contrat", "openapi-v1.json");
-    private static final ObjectMapper TRIE = new ObjectMapper().enable(SerializationFeature.ORDER_MAP_ENTRIES_BY_KEYS)
-            .enable(SerializationFeature.INDENT_OUTPUT);
+    private static final ObjectMapper TRIE = tools.jackson.databind.json.JsonMapper.builder().enable(SerializationFeature.ORDER_MAP_ENTRIES_BY_KEYS)
+            .enable(SerializationFeature.INDENT_OUTPUT).build();
 
     @Autowired MockMvc mvc;
 
@@ -63,14 +63,14 @@ class ContratOpenApiTest {
     @Test
     void chaque_operation_v1_declare_ses_erreurs_rfc_9457_et_le_contrat_porte_sa_version() throws Exception {
         JsonNode api = publie();
-        assertEquals("v1", api.at("/info/version").asText());
-        assertEquals("bearer", api.at("/components/securitySchemes/jeton/scheme").asText());
+        assertEquals("v1", api.at("/info/version").asString());
+        assertEquals("bearer", api.at("/components/securitySchemes/jeton/scheme").asString());
         List<String> manquantes = new ArrayList<>();
-        api.get("paths").fields().forEachRemaining(chemin -> {
+        api.get("paths").properties().forEach(chemin -> {
             if (!chemin.getKey().startsWith("/api/v1/")) {
                 return;
             }
-            chemin.getValue().fields().forEachRemaining(op -> {
+            chemin.getValue().properties().forEach(op -> {
                 for (String code : List.of("400", "401", "403", "404", "409", "422", "429")) {
                     if (!op.getValue().at("/responses/" + code + "/content").has("application/problem+json")) {
                         manquantes.add(op.getKey().toUpperCase() + " " + chemin.getKey() + " " + code);
@@ -80,7 +80,7 @@ class ContratOpenApiTest {
         });
         assertEquals(List.of(), manquantes);
         List<String> identifiants = new ArrayList<>();
-        api.get("paths").forEach(item -> item.forEach(op -> identifiants.add(op.path("operationId").asText())));
+        api.get("paths").forEach(item -> item.forEach(op -> identifiants.add(op.path("operationId").asString())));
         assertEquals(identifiants.size(), new java.util.HashSet<>(identifiants).size(), "identifiants d'opération uniques");
         assertTrue(identifiants.stream().noneMatch(id -> id.matches(".*\\d+$")), "aucun suffixe numérique : " + identifiants);
         assertTrue(api.get("paths").size() > 30, "inventaire complet");

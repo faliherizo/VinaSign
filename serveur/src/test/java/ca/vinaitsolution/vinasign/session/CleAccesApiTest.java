@@ -8,8 +8,8 @@ import ca.vinaitsolution.vinasign.support.ApplicationsDeTest.Application;
 import ca.vinaitsolution.vinasign.support.InvitationsCapturees;
 import ca.vinaitsolution.vinasign.support.PostgresDeTest;
 import ca.vinaitsolution.vinasign.support.ReferentielsSql;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 import com.webauthn4j.data.AttestationConveyancePreference;
 import com.webauthn4j.data.AuthenticatorAssertionResponse;
 import com.webauthn4j.data.AuthenticatorAttestationResponse;
@@ -40,8 +40,8 @@ import java.util.UUID;
 import javax.sql.DataSource;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.autoconfigure.liquibase.LiquibaseDataSource;
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.springframework.boot.liquibase.autoconfigure.LiquibaseDataSource;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
@@ -79,7 +79,7 @@ class CleAccesApiTest {
                 .authorities(PORTEES.stream().<GrantedAuthority>map(p -> new SimpleGrantedAuthority("SCOPE_" + p)).toList());
         String id = json.readTree(mvc.perform(MockMvcRequestBuilders.post("/api/v1/envelopes").with(jeton).header("Idempotency-Key", UUID.randomUUID().toString())
                 .contentType(MediaType.APPLICATION_JSON).content(json.writeValueAsString(Map.of("externalReference", "CA-" + UUID.randomUUID(), "mode", "empreinte",
-                        "expiresAt", Instant.now().plusSeconds(86400).toString())))).andReturn().getResponse().getContentAsString()).get("id").asText();
+                        "expiresAt", Instant.now().plusSeconds(86400).toString())))).andReturn().getResponse().getContentAsString()).get("id").asString();
         mvc.perform(MockMvcRequestBuilders.put("/api/v1/envelopes/" + id + "/signers").with(jeton).contentType(MediaType.APPLICATION_JSON)
                 .content(json.writeValueAsString(List.of(Map.of("nom", "Gabrielle", "courriel", courriel, "langue", "fr", "type", "invite", "ordre", 1,
                         "niveau", "renforce")))));
@@ -87,10 +87,10 @@ class CleAccesApiTest {
         String lien = invitations.pour(id).get(0).get("jeton");
         JsonNode vue = json.readTree(mvc.perform(MockMvcRequestBuilders.post("/api/v1/signataire/ouverture").contentType(MediaType.APPLICATION_JSON)
                 .content(json.writeValueAsString(Map.of("jeton", lien)))).andReturn().getResponse().getContentAsString());
-        assertEquals("renforce", vue.get("niveauExige").asText(), "l'interface sait quel niveau atteindre");
-        String session = vue.get("jetonSession").asText();
+        assertEquals("renforce", vue.get("niveauExige").asString(), "l'interface sait quel niveau atteindre");
+        String session = vue.get("jetonSession").asString();
         mvc.perform(MockMvcRequestBuilders.post("/api/v1/signataire/consentement").header("X-Session-Signataire", session)
-                .contentType(MediaType.APPLICATION_JSON).content(json.writeValueAsString(Map.of("version", vue.get("versionConsentement").asText()))));
+                .contentType(MediaType.APPLICATION_JSON).content(json.writeValueAsString(Map.of("version", vue.get("versionConsentement").asString()))));
         return session;
     }
 
@@ -113,17 +113,17 @@ class CleAccesApiTest {
         Application app = applications.enregistrer(PORTEES.toArray(String[]::new));
         String courriel = "gabrielle-" + UUID.randomUUID() + "@exemple.ca";
         String premiere = session(app, courriel);
-        assertTrue(corps(post(premiere, "enregistrement/options", null)).get("type").asText().endsWith("authentification-prealable-requise"));
+        assertTrue(corps(post(premiere, "enregistrement/options", null)).get("type").asString().endsWith("authentification-prealable-requise"));
         JdbcTemplate base = new JdbcTemplate(proprietaire);
         base.update("UPDATE session_signataire SET niveau_atteint = 'renforce' WHERE empreinte_jeton = ?", empreinte(premiere));
 
         JsonNode o = corps(post(premiere, "enregistrement/options", null));
-        assertEquals("signer.vinasign.test", o.get("rpId").asText());
-        assertEquals("Gabrielle", o.get("nomAffiche").asText());
+        assertEquals("signer.vinasign.test", o.get("rpId").asString());
+        assertEquals("Gabrielle", o.get("nomAffiche").asString());
         PublicKeyCredential<AuthenticatorAttestationResponse, ?> cree = navigateur.create(new PublicKeyCredentialCreationOptions(
-                new PublicKeyCredentialRpEntity(o.get("rpId").asText(), "VinaSign"),
-                new PublicKeyCredentialUserEntity(D64.decode(o.get("identifiantUtilisateur").asText()), "signataire", o.get("nomAffiche").asText()),
-                new DefaultChallenge(D64.decode(o.get("defi").asText())),
+                new PublicKeyCredentialRpEntity(o.get("rpId").asString(), "VinaSign"),
+                new PublicKeyCredentialUserEntity(D64.decode(o.get("identifiantUtilisateur").asString()), "signataire", o.get("nomAffiche").asString()),
+                new DefaultChallenge(D64.decode(o.get("defi").asString())),
                 List.of(new PublicKeyCredentialParameters(PublicKeyCredentialType.PUBLIC_KEY, COSEAlgorithmIdentifier.ES256)), o.get("delaiMs").asLong(),
                 List.of(), new AuthenticatorSelectionCriteria(null, ResidentKeyRequirement.PREFERRED, UserVerificationRequirement.REQUIRED),
                 AttestationConveyancePreference.NONE, null));
@@ -134,11 +134,11 @@ class CleAccesApiTest {
 
         String seconde = session(app, courriel.toUpperCase());
         JsonNode a = corps(post(seconde, "authentification/options", null));
-        assertEquals(List.of(B64.encodeToString(cree.getRawId())), List.of(a.get("clesPermises").get(0).asText()), "même personne, autre enveloppe");
+        assertEquals(List.of(B64.encodeToString(cree.getRawId())), List.of(a.get("clesPermises").get(0).asString()), "même personne, autre enveloppe");
         List<PublicKeyCredentialDescriptor> permises = new ArrayList<>();
-        a.get("clesPermises").forEach(c -> permises.add(new PublicKeyCredentialDescriptor(PublicKeyCredentialType.PUBLIC_KEY, D64.decode(c.asText()), null)));
+        a.get("clesPermises").forEach(c -> permises.add(new PublicKeyCredentialDescriptor(PublicKeyCredentialType.PUBLIC_KEY, D64.decode(c.asString()), null)));
         PublicKeyCredential<AuthenticatorAssertionResponse, ?> assertion = navigateur.get(new PublicKeyCredentialRequestOptions(
-                new DefaultChallenge(D64.decode(a.get("defi").asText())), a.get("delaiMs").asLong(), a.get("rpId").asText(), permises,
+                new DefaultChallenge(D64.decode(a.get("defi").asString())), a.get("delaiMs").asLong(), a.get("rpId").asString(), permises,
                 UserVerificationRequirement.REQUIRED, null));
         Map<String, String> corpsAssertion = Map.of("credentialId", B64.encodeToString(assertion.getRawId()),
                 "authenticatorData", B64.encodeToString(assertion.getResponse().getAuthenticatorData()),
@@ -147,12 +147,12 @@ class CleAccesApiTest {
         MockHttpServletResponse avant = mvc.perform(MockMvcRequestBuilders.post("/api/v1/signataire/signature").header("X-Session-Signataire", seconde)
                 .contentType(MediaType.APPLICATION_JSON).content("{\"nomSaisi\":\"Gabrielle\"}")).andReturn().getResponse();
         assertEquals(403, avant.getStatus());
-        assertTrue(corps(avant).get("type").asText().endsWith("authentification-requise"), "niveau renforcé exigé avant de signer");
+        assertTrue(corps(avant).get("type").asString().endsWith("authentification-requise"), "niveau renforcé exigé avant de signer");
         MockHttpServletResponse authentifiee = post(seconde, "authentification", corpsAssertion);
         assertEquals(204, authentifiee.getStatus(), authentifiee.getContentAsString());
         assertEquals(Map.of("niveau_atteint", "renforce", "amr", "hwk"),
                 base.queryForMap("SELECT niveau_atteint, amr FROM session_signataire WHERE empreinte_jeton = ?", empreinte(seconde)));
-        assertTrue(corps(post(seconde, "authentification", corpsAssertion)).get("type").asText().endsWith("cle-acces-refusee"), "défi à usage unique");
+        assertTrue(corps(post(seconde, "authentification", corpsAssertion)).get("type").asString().endsWith("cle-acces-refusee"), "défi à usage unique");
         assertEquals(204, mvc.perform(MockMvcRequestBuilders.post("/api/v1/signataire/signature").header("X-Session-Signataire", seconde)
                 .contentType(MediaType.APPLICATION_JSON).content("{\"nomSaisi\":\"Gabrielle\"}")).andReturn().getResponse().getStatus(),
                 "niveau atteint par la clé d'accès : la signature passe");
@@ -164,13 +164,13 @@ class CleAccesApiTest {
         String s = session(app, "sans-cle-" + UUID.randomUUID() + "@exemple.ca");
         MockHttpServletResponse r = post(s, "authentification/options", null);
         assertEquals(404, r.getStatus());
-        assertTrue(corps(r).get("type").asText().endsWith("aucune-cle-acces"));
+        assertTrue(corps(r).get("type").asString().endsWith("aucune-cle-acces"));
         new JdbcTemplate(proprietaire).update("UPDATE session_signataire SET niveau_atteint = 'renforce' WHERE empreinte_jeton = ?", empreinte(s));
         post(s, "enregistrement/options", null);
         MockHttpServletResponse faux = post(s, "enregistrement", Map.of("attestationObject", B64.encodeToString("faux".getBytes()),
                 "clientDataJSON", B64.encodeToString("{}".getBytes())));
         assertEquals(403, faux.getStatus());
-        assertTrue(corps(post(s, "enregistrement", Map.of("attestationObject", "AA", "clientDataJSON", "AA"))).get("type").asText()
+        assertTrue(corps(post(s, "enregistrement", Map.of("attestationObject", "AA", "clientDataJSON", "AA"))).get("type").asString()
                 .endsWith("cle-acces-refusee"), "sans défi en cours");
         assertEquals(401, mvc.perform(MockMvcRequestBuilders.post("/api/v1/signataire/cles-acces/authentification/options")).andReturn().getResponse()
                 .getStatus(), "session de signataire exigée");

@@ -11,8 +11,8 @@ import ca.vinaitsolution.vinasign.support.ApplicationsDeTest.Application;
 import ca.vinaitsolution.vinasign.support.InvitationsCapturees;
 import ca.vinaitsolution.vinasign.support.PostgresDeTest;
 import ca.vinaitsolution.vinasign.support.ReferentielsSql;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 import java.net.URI;
 import java.nio.charset.StandardCharsets;
 import java.time.Instant;
@@ -24,7 +24,7 @@ import javax.crypto.Mac;
 import javax.crypto.spec.SecretKeySpec;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
@@ -61,7 +61,7 @@ class VerificationIdentiteApiTest {
     private String niveauIdentite() throws Exception {
         for (JsonNode v : json.readTree(mvc.perform(MockMvcRequestBuilders.get("/api/v1/referentiels/niveau-authentification")).andReturn().getResponse()
                 .getContentAsString()).get("valeurs")) {
-            if ("verification-identite".equals(v.path("attributs").path("methode").asText())) return v.get("code").asText();
+            if ("verification-identite".equals(v.path("attributs").path("methode").asString())) return v.get("code").asString();
         }
         throw new IllegalStateException("aucun niveau à vérification d'identité");
     }
@@ -72,16 +72,16 @@ class VerificationIdentiteApiTest {
                 .authorities(PORTEES.stream().<GrantedAuthority>map(p -> new SimpleGrantedAuthority("SCOPE_" + p)).toList());
         String id = json.readTree(mvc.perform(MockMvcRequestBuilders.post("/api/v1/envelopes").with(jeton).header("Idempotency-Key", UUID.randomUUID().toString())
                 .contentType(MediaType.APPLICATION_JSON).content(json.writeValueAsString(Map.of("externalReference", "IDV-" + UUID.randomUUID(), "mode", "empreinte",
-                        "expiresAt", Instant.now().plusSeconds(86400).toString())))).andReturn().getResponse().getContentAsString()).get("id").asText();
+                        "expiresAt", Instant.now().plusSeconds(86400).toString())))).andReturn().getResponse().getContentAsString()).get("id").asString();
         String signataire = json.readTree(mvc.perform(MockMvcRequestBuilders.put("/api/v1/envelopes/" + id + "/signers").with(jeton).contentType(MediaType.APPLICATION_JSON)
                 .content(json.writeValueAsString(List.of(Map.of("nom", "Héloïse", "courriel", "heloise@exemple.ca", "langue", "fr", "type", "invite", "ordre", 1,
-                        "niveau", niveauIdentite()))))).andReturn().getResponse().getContentAsString()).get("signataires").get(0).get("id").asText();
+                        "niveau", niveauIdentite()))))).andReturn().getResponse().getContentAsString()).get("signataires").get(0).get("id").asString();
         mvc.perform(MockMvcRequestBuilders.post("/api/v1/envelopes/" + id + "/send").with(jeton));
         JsonNode vue = json.readTree(mvc.perform(MockMvcRequestBuilders.post("/api/v1/signataire/ouverture").contentType(MediaType.APPLICATION_JSON)
                 .content(json.writeValueAsString(Map.of("jeton", invitations.pour(id).get(0).get("jeton"))))).andReturn().getResponse().getContentAsString());
-        String session = vue.get("jetonSession").asText();
+        String session = vue.get("jetonSession").asString();
         mvc.perform(MockMvcRequestBuilders.post("/api/v1/signataire/consentement").header("X-Session-Signataire", session)
-                .contentType(MediaType.APPLICATION_JSON).content(json.writeValueAsString(Map.of("version", vue.get("versionConsentement").asText()))));
+                .contentType(MediaType.APPLICATION_JSON).content(json.writeValueAsString(Map.of("version", vue.get("versionConsentement").asString()))));
         return new String[] {id, signataire, session};
     }
 
@@ -116,12 +116,12 @@ class VerificationIdentiteApiTest {
 
         JsonNode demarrage = json.readTree(mvc.perform(MockMvcRequestBuilders.post("/api/v1/signataire/verification-identite").header("X-Session-Signataire", s[2]))
                 .andReturn().getResponse().getContentAsString());
-        String url = demarrage.get("url").asText();
+        String url = demarrage.get("url").asString();
         assertTrue(url.startsWith("https://idv.exemple.test/verifier?ref=") && url.endsWith("&lang=fr"), url);
         String ref = reference(url);
-        String suivi = "/api/v1/signataire/verification-identite/" + demarrage.get("verification").asText();
+        String suivi = "/api/v1/signataire/verification-identite/" + demarrage.get("verification").asString();
         assertEquals("en-cours", json.readTree(mvc.perform(MockMvcRequestBuilders.get(suivi).header("X-Session-Signataire", s[2])).andReturn().getResponse()
-                .getContentAsString()).get("etat").asText());
+                .getContentAsString()).get("etat").asString());
 
         assertEquals(403, rappel(Map.of("reference", ref, "resultat", "reussie"), "autre-secret-de-trente-deux-caracteres-au-moins").getStatus(),
                 "rappel non signé par le fournisseur");
@@ -131,7 +131,7 @@ class VerificationIdentiteApiTest {
         assertEquals(204, rappel(reussie, SECRET).getStatus(), "rappel répété : sans effet");
         assertEquals(403, rappel(Map.of("reference", ref, "resultat", "echouee"), SECRET).getStatus(), "résultat contraire refusé");
         assertEquals("reussie", json.readTree(mvc.perform(MockMvcRequestBuilders.get(suivi).header("X-Session-Signataire", s[2])).andReturn().getResponse()
-                .getContentAsString()).get("etat").asText());
+                .getContentAsString()).get("etat").asString());
 
         assertEquals(204, signer(s[2]).getStatus(), "identité vérifiée : la signature passe");
         List<String> methodes = execution.pour(new IdentifiantOrganisation(app.organisation()), "plateforme:essai",
@@ -145,10 +145,10 @@ class VerificationIdentiteApiTest {
         String[] s = session(app);
         JsonNode demarrage = json.readTree(mvc.perform(MockMvcRequestBuilders.post("/api/v1/signataire/verification-identite").header("X-Session-Signataire", s[2]))
                 .andReturn().getResponse().getContentAsString());
-        assertEquals(204, rappel(Map.of("reference", reference(demarrage.get("url").asText()), "resultat", "echouee"), SECRET).getStatus());
+        assertEquals(204, rappel(Map.of("reference", reference(demarrage.get("url").asString()), "resultat", "echouee"), SECRET).getStatus());
         assertEquals(403, signer(s[2]).getStatus(), "échec : niveau non atteint");
         String[] autre = session(app);
-        assertEquals(404, mvc.perform(MockMvcRequestBuilders.get("/api/v1/signataire/verification-identite/" + demarrage.get("verification").asText())
+        assertEquals(404, mvc.perform(MockMvcRequestBuilders.get("/api/v1/signataire/verification-identite/" + demarrage.get("verification").asString())
                 .header("X-Session-Signataire", autre[2])).andReturn().getResponse().getStatus(), "vérification d'une autre session");
         assertEquals(401, mvc.perform(MockMvcRequestBuilders.post("/api/v1/signataire/verification-identite")).andReturn().getResponse().getStatus());
     }

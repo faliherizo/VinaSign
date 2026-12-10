@@ -19,7 +19,8 @@ class ConversionJetonTest {
                 .issuedAt(Instant.now()).expiresAt(Instant.now().plusSeconds(60)).build();
         var auth = ConversionJeton.pourVinaSign().convert(jeton);
         Set<String> autorites = auth.getAuthorities().stream().map(GrantedAuthority::getAuthority).collect(Collectors.toSet());
-        assertEquals(Set.of("SCOPE_enveloppes-lire", "SCOPE_enveloppes-creer", "ROLE_administrateur-plateforme"), autorites);
+        // FACTOR_BEARER : facteur d'authentification ajouté par Spring Security 7 ; ni rôle ni portée, il n'ouvre aucune route.
+        assertEquals(Set.of("SCOPE_enveloppes-lire", "SCOPE_enveloppes-creer", "ROLE_administrateur-plateforme", "FACTOR_BEARER"), autorites);
         assertEquals("utilisateur-1", auth.getName());
     }
 }

@@ -7,9 +7,9 @@ import ca.vinaitsolution.vinasign.servicesconfiance.ceremonie.domain.CeremonieRe
 import ca.vinaitsolution.vinasign.servicesconfiance.ceremonie.domain.Participant;
 import ca.vinaitsolution.vinasign.servicesconfiance.ceremonie.domain.ProcesVerbal;
 import ca.vinaitsolution.vinasign.servicesconfiance.ceremonie.domain.ScriptCeremonie;
-import com.fasterxml.jackson.core.type.TypeReference;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.exc.ValueInstantiationException;
+import tools.jackson.core.type.TypeReference;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.exc.ValueInstantiationException;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -51,7 +51,7 @@ public final class DocumentsCeremonie {
         } catch (ValueInstantiationException refus) {
             throw refus.getCause() instanceof CeremonieRefusee regle ? regle
                     : new CeremonieRefusee("« " + fichier.getFileName() + " » incomplet.");
-        } catch (IOException illisible) {
+        } catch (tools.jackson.core.JacksonException illisible) {
             throw new CeremonieRefusee("« " + fichier.getFileName() + " » illisible.");
         }
     }

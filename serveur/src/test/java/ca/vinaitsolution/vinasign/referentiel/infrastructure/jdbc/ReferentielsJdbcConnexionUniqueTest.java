@@ -5,7 +5,7 @@ import static org.junit.jupiter.api.Assertions.*;
 import ca.vinaitsolution.vinasign.referentiel.domain.CodeReferentiel;
 import ca.vinaitsolution.vinasign.referentiel.domain.TypeReferentiel;
 import ca.vinaitsolution.vinasign.support.PostgresDeTest;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import com.zaxxer.hikari.HikariDataSource;
 import java.util.List;
 import org.junit.jupiter.api.Test;

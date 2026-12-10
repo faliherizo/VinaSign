@@ -8,8 +8,8 @@ import ca.vinaitsolution.vinasign.support.ApplicationsDeTest.Application;
 import ca.vinaitsolution.vinasign.support.InvitationsCapturees;
 import ca.vinaitsolution.vinasign.support.PostgresDeTest;
 import ca.vinaitsolution.vinasign.support.ReferentielsSql;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -19,7 +19,7 @@ import java.util.Set;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
@@ -63,7 +63,7 @@ class ListeEnveloppesApiTest {
         MockHttpServletResponse r = appel(MockMvcRequestBuilders.post("/api/v1/envelopes"), qui, Map.of("externalReference", "L-" + UUID.randomUUID(),
                 "mode", "empreinte", "expiresAt", Instant.now().plusSeconds(86400).toString()));
         assertEquals(201, r.getStatus(), r.getContentAsString());
-        return json.readTree(r.getContentAsString()).get("id").asText();
+        return json.readTree(r.getContentAsString()).get("id").asString();
     }
 
     private JsonNode lister(JwtRequestPostProcessor qui, String requete) throws Exception {
@@ -85,10 +85,10 @@ class ListeEnveloppesApiTest {
         int pages = 0;
         while (true) {
             JsonNode page = lister(utilisateur(app.organisation(), "auditeur"), requete);
-            page.get("elements").forEach(e -> lues.add(e.get("id").asText()));
+            page.get("elements").forEach(e -> lues.add(e.get("id").asString()));
             pages++;
             if (page.get("suivant").isNull()) break;
-            requete = "?limite=2&apres=" + page.get("suivant").asText();
+            requete = "?limite=2&apres=" + page.get("suivant").asString();
         }
         assertEquals(3, pages);
         assertEquals(portail.reversed(), lues, "les plus récentes d'abord, chacune une fois");
@@ -97,7 +97,7 @@ class ListeEnveloppesApiTest {
                 "rien d'une autre organisation");
 
         JsonNode premiere = lister(preparateur, "?limite=1").get("elements").get(0);
-        assertEquals("brouillon", premiere.get("statut").asText());
+        assertEquals("brouillon", premiere.get("statut").asString());
         assertEquals(0, premiere.get("signataires").asInt());
         assertFalse(premiere.has("courriel"));
     }
@@ -124,7 +124,7 @@ class ListeEnveloppesApiTest {
 
     private static List<String> ids(JsonNode page) {
         List<String> ids = new ArrayList<>();
-        page.get("elements").forEach(e -> ids.add(e.get("id").asText()));
+        page.get("elements").forEach(e -> ids.add(e.get("id").asString()));
         Set<String> uniques = new HashSet<>(ids);
         assertEquals(uniques.size(), ids.size());
         return ids;

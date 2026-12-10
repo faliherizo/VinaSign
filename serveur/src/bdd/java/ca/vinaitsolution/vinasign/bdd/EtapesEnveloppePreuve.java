@@ -10,7 +10,7 @@ import ca.vinaitsolution.vinasign.enveloppe.application.FinaliserEnveloppes;
 import ca.vinaitsolution.vinasign.enveloppe.application.RenouvelerArchives;
 import ca.vinaitsolution.vinasign.enveloppe.domain.ChaineScellee;
 import ca.vinaitsolution.vinasign.support.StockageDeTest;
-import com.fasterxml.jackson.databind.JsonNode;
+import tools.jackson.databind.JsonNode;
 import io.cucumber.java.fr.Alors;
 import io.cucumber.java.fr.Etantdonné;
 import io.cucumber.java.fr.Quand;
@@ -56,7 +56,7 @@ public class EtapesEnveloppePreuve {
 
     /** Accès direct : Api est un mandataire de portée scénario, ses champs ne se lisent pas à travers lui. */
     @Autowired
-    com.fasterxml.jackson.databind.ObjectMapper json;
+    tools.jackson.databind.ObjectMapper json;
 
     @Autowired
     FinaliserEnveloppes finalisation;
@@ -143,7 +143,7 @@ public class EtapesEnveloppePreuve {
     public void pasDeFinal() throws Exception {
         MockHttpServletResponse r = enveloppes.appel(enveloppes.createur(), get("/api/v1/envelopes/" + enveloppes.enveloppe() + "/documents/"
                 + enveloppes.codeExistant("nature-document", "final")), null);
-        assertThat(enveloppes.corps(r).path("type").asText()).endsWith("/version-introuvable");
+        assertThat(enveloppes.corps(r).path("type").asString()).endsWith("/version-introuvable");
     }
 
     @Etantdonné("la finalisation de l'enveloppe a été interrompue après la composition du document final")
@@ -209,7 +209,7 @@ public class EtapesEnveloppePreuve {
     @Alors("le manifeste du dossier donne l'empreinte de chaque fichier et sa signature se vérifie hors de VinaSign")
     public void manifeste() throws Exception {
         JsonNode m = json.readTree(dossier.get("manifeste.json"));
-        m.fields().forEachRemaining(f -> assertThat(f.getValue().asText()).as(f.getKey()).isEqualTo(ChaineScellee.sha256(dossier.get(f.getKey()))));
+        m.properties().forEach(f -> assertThat(f.getValue().asString()).as(f.getKey()).isEqualTo(ChaineScellee.sha256(dossier.get(f.getKey()))));
         CMSSignedData cms = new CMSSignedData(new CMSProcessableByteArray(dossier.get("manifeste.json")), dossier.get("manifeste.p7s"));
         SignerInformation s = cms.getSignerInfos().getSigners().iterator().next();
         @SuppressWarnings("unchecked")
@@ -221,9 +221,9 @@ public class EtapesEnveloppePreuve {
     public void journalExporte() throws Exception {
         JsonNode journal = json.readTree(dossier.get("journal.json"));
         List<ChaineScellee.Maillon> maillons = new ArrayList<>();
-        journal.get("maillons").forEach(m -> maillons.add(new ChaineScellee.Maillon(m.get("sequence").asLong(), m.get("type").asText(),
-                m.get("acteur").asText(), m.get("microsecondes").asLong(), m.get("donnees").asText(), m.get("empreintePrecedente").asText(),
-                m.get("empreinte").asText())));
+        journal.get("maillons").forEach(m -> maillons.add(new ChaineScellee.Maillon(m.get("sequence").asLong(), m.get("type").asString(),
+                m.get("acteur").asString(), m.get("microsecondes").asLong(), m.get("donnees").asString(), m.get("empreintePrecedente").asString(),
+                m.get("empreinte").asString())));
         assertThat(ChaineScellee.verifier(UUID.fromString(enveloppes.enveloppe()), maillons).integre()).isTrue();
     }
 

@@ -9,8 +9,8 @@ import ca.vinaitsolution.vinasign.support.ApplicationsDeTest;
 import ca.vinaitsolution.vinasign.support.ApplicationsDeTest.Application;
 import ca.vinaitsolution.vinasign.support.PostgresDeTest;
 import ca.vinaitsolution.vinasign.support.ReferentielsSql;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 import java.nio.charset.StandardCharsets;
 import java.time.Instant;
 import java.util.List;
@@ -21,8 +21,8 @@ import javax.sql.DataSource;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.autoconfigure.liquibase.LiquibaseDataSource;
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.springframework.boot.liquibase.autoconfigure.LiquibaseDataSource;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.dao.DataAccessException;
@@ -78,7 +78,7 @@ class JournalPreuveApiTest {
 
     private String code(String referentiel, String code) throws Exception {
         for (JsonNode v : corps(mvc.perform(MockMvcRequestBuilders.get("/api/v1/referentiels/" + referentiel)).andReturn().getResponse()).get("valeurs")) {
-            if (v.get("code").asText().equals(code)) return code;
+            if (v.get("code").asString().equals(code)) return code;
         }
         throw new IllegalStateException(referentiel);
     }
@@ -88,7 +88,7 @@ class JournalPreuveApiTest {
         String id = corps(mvc.perform(MockMvcRequestBuilders.post("/api/v1/envelopes").with(jeton()).header("Idempotency-Key", UUID.randomUUID().toString())
                 .contentType(MediaType.APPLICATION_JSON).content(json.writeValueAsString(Map.of("externalReference", "J-" + UUID.randomUUID(),
                         "mode", code("mode-enveloppe", "empreinte"), "expiresAt", Instant.now().plusSeconds(86400).toString()))))
-                .andReturn().getResponse()).get("id").asText();
+                .andReturn().getResponse()).get("id").asString();
         for (String nom : List.of("Alice", "Alice | Tremblay")) {
             mvc.perform(MockMvcRequestBuilders.put("/api/v1/envelopes/" + id + "/signers").with(jeton()).contentType(MediaType.APPLICATION_JSON)
                     .content(json.writeValueAsString(List.of(Map.of("nom", nom, "courriel", "a@exemple.ca", "langue", code("langue", "fr"),
@@ -115,7 +115,7 @@ class JournalPreuveApiTest {
         assertTrue(a.get().signature().length > 100, "signature CMS du cachet");
         JsonNode apres = integrite(id);
         assertTrue(apres.get("integre").asBoolean(), apres.toString());
-        assertEquals(a.get().empreinteAgregee(), apres.get("ancrage").get("empreinteAgregee").asText());
+        assertEquals(a.get().empreinteAgregee(), apres.get("ancrage").get("empreinteAgregee").asString());
         assertTrue(apres.get("ancrage").get("integre").asBoolean());
         assertTrue(ancrage.executer().isEmpty(), "rien de nouveau à ancrer");
     }

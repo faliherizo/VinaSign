@@ -13,9 +13,9 @@ import ca.vinaitsolution.vinasign.support.ApplicationsDeTest;
 import ca.vinaitsolution.vinasign.support.ApplicationsDeTest.Application;
 import ca.vinaitsolution.vinasign.support.Fabrique;
 import ca.vinaitsolution.vinasign.support.ReferentielsSql;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.node.ArrayNode;
-import com.fasterxml.jackson.databind.node.ObjectNode;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.node.ArrayNode;
+import tools.jackson.databind.node.ObjectNode;
 import io.cucumber.datatable.DataTable;
 import io.cucumber.java.fr.Alors;
 import io.cucumber.java.fr.Etantdonné;
@@ -33,7 +33,7 @@ import java.util.UUID;
 import java.util.function.Predicate;
 import javax.sql.DataSource;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.autoconfigure.liquibase.LiquibaseDataSource;
+import org.springframework.boot.liquibase.autoconfigure.LiquibaseDataSource;
 import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.mock.web.MockHttpServletResponse;
@@ -59,7 +59,7 @@ public class EtapesEnveloppe {
 
     /** Accès direct : Api est un mandataire de portée scénario, ses champs ne se lisent pas à travers lui. */
     @Autowired
-    com.fasterxml.jackson.databind.ObjectMapper json;
+    tools.jackson.databind.ObjectMapper json;
 
     @Autowired
     org.springframework.test.web.servlet.MockMvc mvc;
@@ -136,7 +136,7 @@ public class EtapesEnveloppe {
     String code(String referentiel, Predicate<JsonNode> critere) throws Exception {
         for (JsonNode v : valeurs(referentiel)) {
             if (critere.test(v)) {
-                return v.get("code").asText();
+                return v.get("code").asString();
             }
         }
         throw new IllegalStateException("Aucune valeur de " + referentiel + " ne convient.");
@@ -144,7 +144,7 @@ public class EtapesEnveloppe {
 
     /** Code d'une valeur initiale, désignée par son code : le référentiel servi par l'API doit la contenir. */
     String codeExistant(String referentiel, String code) throws Exception {
-        return code(referentiel, v -> v.get("code").asText().equals(code));
+        return code(referentiel, v -> v.get("code").asString().equals(code));
     }
 
     JsonNode valeurs(String referentiel) throws Exception {
@@ -224,7 +224,7 @@ public class EtapesEnveloppe {
         }
         MockHttpServletResponse reponse = api.executer(r);
         if (reponse.getStatus() == 201) {
-            enveloppe = corps(reponse).get("id").asText();
+            enveloppe = corps(reponse).get("id").asString();
             createur = acteur;
             creeesPar.computeIfAbsent(acteur, a -> new ArrayList<>()).add(enveloppe);
             signataires.clear();
@@ -296,22 +296,22 @@ public class EtapesEnveloppe {
     public void refus(String motif) throws Exception {
         MockHttpServletResponse r = api.reponse();
         assertThat(r.getStatus()).as(r.getContentAsString()).isBetween(400, 499);
-        assertThat(corps(r).path("type").asText()).as(r.getContentAsString()).endsWith("/" + motif);
+        assertThat(corps(r).path("type").asString()).as(r.getContentAsString()).endsWith("/" + motif);
     }
 
     @Alors("l'enveloppe est au statut {string}")
     public void statut(String statut) throws Exception {
-        assertThat(consulter().get("statut").asText()).isEqualTo(statut);
+        assertThat(consulter().get("statut").asString()).isEqualTo(statut);
     }
 
     @Alors("le journal de l'enveloppe relate dans l'ordre {string}")
     public void journal(String types) throws Exception {
-        assertThat(consulter().get("evenements").findValuesAsText("type")).containsExactlyElementsOf(liste(types));
+        assertThat(consulter().get("evenements").findValuesAsString("type")).containsExactlyElementsOf(liste(types));
     }
 
     @Alors("le journal de l'enveloppe relate {string}")
     public void journalContient(String types) throws Exception {
-        assertThat(consulter().get("evenements").findValuesAsText("type")).containsAll(liste(types));
+        assertThat(consulter().get("evenements").findValuesAsString("type")).containsAll(liste(types));
     }
 
     @Alors("la boîte d'envoi des webhooks de l'enveloppe contient exactement {string}")
@@ -325,7 +325,7 @@ public class EtapesEnveloppe {
         String courriel = sansAccent(nom) + "-" + UUID.randomUUID().toString().substring(0, 6) + "@exemple.ca";
         courriels.put(nom, courriel);
         return json.createObjectNode().put("nom", nom).put("courriel", courriel).put("langue", code("langue", v -> true))
-                .put("type", code("type-signataire", v -> v.path("attributs").path("exigeCourriel").asText().equals("true")))
+                .put("type", code("type-signataire", v -> v.path("attributs").path("exigeCourriel").asString().equals("true")))
                 .put("ordre", ordre);
     }
 
@@ -333,7 +333,7 @@ public class EtapesEnveloppe {
         MockHttpServletResponse r = appel(acteur, put("/api/v1/envelopes/" + enveloppe() + "/signers"), liste);
         if (r.getStatus() == 200) {
             signataires.clear();
-            corps(r).get("signataires").forEach(s -> signataires.put(s.get("nom").asText(), s.get("id").asText()));
+            corps(r).get("signataires").forEach(s -> signataires.put(s.get("nom").asString(), s.get("id").asString()));
         }
         return r;
     }
@@ -361,14 +361,14 @@ public class EtapesEnveloppe {
     @Quand("{string} désigne un signataire d'un type qui exige {string} sans le fournir")
     public void sansExigence(String acteur, String exigence) throws Exception {
         ObjectNode s = json.createObjectNode().put("nom", "Signataire incomplet").put("langue", code("langue", v -> true))
-                .put("type", code("type-signataire", v -> v.path("attributs").path(exigence).asText().equals("true"))).put("ordre", 1);
+                .put("type", code("type-signataire", v -> v.path("attributs").path(exigence).asString().equals("true"))).put("ordre", 1);
         definir(acteur, json.createArrayNode().add(s));
     }
 
     @Quand("{string} désigne un signataire d'un type qui exige {string} en le fournissant")
     public void avecExigence(String acteur, String exigence) throws Exception {
         ObjectNode s = json.createObjectNode().put("nom", "Signataire complet").put("langue", code("langue", v -> true))
-                .put("type", code("type-signataire", v -> v.path("attributs").path(exigence).asText().equals("true"))).put("ordre", 1)
+                .put("type", code("type-signataire", v -> v.path("attributs").path(exigence).asString().equals("true"))).put("ordre", 1)
                 .put("courriel", "complet-" + UUID.randomUUID().toString().substring(0, 6) + "@exemple.ca")
                 .put("sujetExterne", "utilisateur-" + UUID.randomUUID());
         definir(acteur, json.createArrayNode().add(s));
@@ -388,7 +388,7 @@ public class EtapesEnveloppe {
     @Alors("seul {string} peut agir parmi les signataires de l'enveloppe")
     public void seulPeutAgir(String nom) throws Exception {
         Map<String, Boolean> peutAgir = new HashMap<>();
-        consulter().get("signataires").forEach(s -> peutAgir.put(s.get("nom").asText(), s.get("peutAgir").asBoolean()));
+        consulter().get("signataires").forEach(s -> peutAgir.put(s.get("nom").asString(), s.get("peutAgir").asBoolean()));
         assertThat(peutAgir).hasSize(signataires.size());
         peutAgir.forEach((n, agit) -> assertThat(agit).as(n).isEqualTo(n.equals(nom)));
     }
@@ -446,12 +446,12 @@ public class EtapesEnveloppe {
             MockHttpServletResponse r = appel(acteur, get("/api/v1/envelopes" + requete), null);
             assertThat(r.getStatus()).as(r.getContentAsString()).isEqualTo(200);
             JsonNode page = corps(r);
-            page.get("elements").forEach(e -> listees.add(e.get("id").asText()));
+            page.get("elements").forEach(e -> listees.add(e.get("id").asString()));
             pagesLues++;
             if (page.get("suivant").isNull()) {
                 return;
             }
-            requete = "?limite=" + taille + "&apres=" + page.get("suivant").asText();
+            requete = "?limite=" + taille + "&apres=" + page.get("suivant").asString();
         }
     }
 
@@ -461,7 +461,7 @@ public class EtapesEnveloppe {
         listees.clear();
         if (r.getStatus() == 200) {
             pageListee = corps(r);
-            pageListee.get("elements").forEach(e -> listees.add(e.get("id").asText()));
+            pageListee.get("elements").forEach(e -> listees.add(e.get("id").asString()));
         }
     }
 

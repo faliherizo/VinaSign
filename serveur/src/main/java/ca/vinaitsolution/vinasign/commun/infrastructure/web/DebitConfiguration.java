@@ -4,7 +4,7 @@ import ca.vinaitsolution.vinasign.commun.application.LimiterDebit;
 import ca.vinaitsolution.vinasign.commun.application.port.ContexteAccesCourant;
 import ca.vinaitsolution.vinasign.commun.application.port.PlanOrganisations;
 import ca.vinaitsolution.vinasign.referentiel.application.port.Referentiels;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import io.micrometer.core.instrument.MeterRegistry;
 import jakarta.validation.constraints.Min;
 import java.time.Clock;

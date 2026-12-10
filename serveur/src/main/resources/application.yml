@@ -225,14 +225,15 @@ logging:
       console: ca.vinaitsolution.vinasign.commun.infrastructure.journal.FormatJournal
 
 # Traces et métriques OpenTelemetry (VS-004). Les adresses des collecteurs viennent de l'environnement :
-# MANAGEMENT_OTLP_TRACING_ENDPOINT et MANAGEMENT_OTLP_METRICS_EXPORT_URL ; sans elles, rien n'est exporté.
+# MANAGEMENT_OPENTELEMETRY_TRACING_EXPORT_OTLP_ENDPOINT et MANAGEMENT_OTLP_METRICS_EXPORT_URL ; sans elles, rien n'est exporté.
 management:
   # Un relais de courriel indisponible ne rend pas l'API malade : la boîte d'envoi reprend les envois (VS-080).
   health:
     mail:
       enabled: false
   tracing:
-    enabled: ${VINASIGN_TRACES_ACTIVES:false}
+    export:
+      enabled: ${VINASIGN_TRACES_ACTIVES:false}
     sampling:
       probability: ${VINASIGN_TRACES_ECHANTILLON:0.1}
   otlp:

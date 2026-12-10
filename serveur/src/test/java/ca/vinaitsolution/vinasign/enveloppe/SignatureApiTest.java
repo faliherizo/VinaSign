@@ -10,8 +10,8 @@ import ca.vinaitsolution.vinasign.support.InvitationsCapturees;
 import ca.vinaitsolution.vinasign.support.PostgresDeTest;
 import ca.vinaitsolution.vinasign.support.ReferentielsSql;
 import ca.vinaitsolution.vinasign.support.StockageDeTest;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 import java.awt.image.BufferedImage;
 import java.io.ByteArrayOutputStream;
 import java.net.URI;
@@ -26,8 +26,8 @@ import javax.sql.DataSource;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.autoconfigure.liquibase.LiquibaseDataSource;
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.springframework.boot.liquibase.autoconfigure.LiquibaseDataSource;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.HttpMethod;
@@ -105,7 +105,7 @@ class SignatureApiTest {
 
     private String code(String referentiel, String code) throws Exception {
         for (JsonNode v : corps(mvc.perform(MockMvcRequestBuilders.get("/api/v1/referentiels/" + referentiel)).andReturn().getResponse()).get("valeurs")) {
-            if (v.get("code").asText().equals(code)) return code;
+            if (v.get("code").asString().equals(code)) return code;
         }
         throw new IllegalStateException(referentiel + " sans " + code);
     }
@@ -113,15 +113,15 @@ class SignatureApiTest {
     /** Enveloppe en mode document, deux signataires dans l'ordre, document de deux pages, champs ; envoyée. Rend id et signataires. */
     private Map<String, String> envoyee() throws Exception {
         String id = corps(app(HttpMethod.POST, "/api/v1/envelopes", Map.of("externalReference", "SIG-" + UUID.randomUUID(),
-                "mode", code("mode-enveloppe", "document"), "expiresAt", Instant.now().plusSeconds(86400).toString()))).get("id").asText();
+                "mode", code("mode-enveloppe", "document"), "expiresAt", Instant.now().plusSeconds(86400).toString()))).get("id").asString();
         JsonNode e = corps(app(HttpMethod.PUT, "/api/v1/envelopes/" + id + "/signers", List.of(
                 Map.of("nom", "Alice", "courriel", "alice-s@exemple.ca", "langue", code("langue", "fr"), "type", code("type-signataire", "invite"), "ordre", 1),
                 Map.of("nom", "Bruno", "courriel", "bruno-s@exemple.ca", "langue", code("langue", "fr"), "type", code("type-signataire", "invite"), "ordre", 2))));
-        String alice = e.get("signataires").get(0).get("id").asText();
-        String bruno = e.get("signataires").get(1).get("id").asText();
+        String alice = e.get("signataires").get(0).get("id").asString();
+        String bruno = e.get("signataires").get(1).get("id").asString();
         JsonNode depot = corps(app(HttpMethod.POST, "/api/v1/envelopes/" + id + "/documents", null));
-        mvc.perform(MockMvcRequestBuilders.put(URI.create(depot.get("url").asText()).getPath()).contentType("application/pdf").content(pdf));
-        app(HttpMethod.POST, "/api/v1/envelopes/" + id + "/documents/" + depot.get("id").asText() + "/confirmation", null);
+        mvc.perform(MockMvcRequestBuilders.put(URI.create(depot.get("url").asString()).getPath()).contentType("application/pdf").content(pdf));
+        app(HttpMethod.POST, "/api/v1/envelopes/" + id + "/documents/" + depot.get("id").asString() + "/confirmation", null);
         MockHttpServletResponse champs = app(HttpMethod.PUT, "/api/v1/envelopes/" + id + "/fields", List.of(
                 Map.of("signataire", alice, "type", code("type-champ", "signature"), "libelle", "Signature d'Alice", "page", 2,
                         "x", 0.1, "y", 0.8, "largeur", 0.3, "hauteur", 0.08, "obligatoire", true),
@@ -139,7 +139,7 @@ class SignatureApiTest {
         MockHttpServletResponse r = mvc.perform(MockMvcRequestBuilders.post("/api/v1/signataire/ouverture").contentType(MediaType.APPLICATION_JSON)
                 .content(json.writeValueAsString(Map.of("jeton", lien)))).andReturn().getResponse();
         assertEquals(200, r.getStatus(), r.getContentAsString());
-        return corps(r).get("jetonSession").asText() + "|" + corps(r).get("versionConsentement").asText() + "|" + lien;
+        return corps(r).get("jetonSession").asString() + "|" + corps(r).get("versionConsentement").asString() + "|" + lien;
     }
 
     private static String png() throws Exception {
@@ -158,18 +158,18 @@ class SignatureApiTest {
                 "le document, empreinte revérifiée");
         JsonNode champs = corps(signataire(HttpMethod.GET, "/api/v1/signataire/champs", alice[0], null));
         assertEquals(2, champs.size(), "seulement les champs d'Alice");
-        String champTexte = champs.findValuesAsText("libelle").indexOf("Titre du poste") == 0 ? champs.get(0).get("id").asText() : champs.get(1).get("id").asText();
-        String champSignature = champs.get(0).get("id").asText().equals(champTexte) ? champs.get(1).get("id").asText() : champs.get(0).get("id").asText();
+        String champTexte = champs.findValuesAsString("libelle").indexOf("Titre du poste") == 0 ? champs.get(0).get("id").asString() : champs.get(1).get("id").asString();
+        String champSignature = champs.get(0).get("id").asString().equals(champTexte) ? champs.get(1).get("id").asString() : champs.get(0).get("id").asString();
 
         MockHttpServletResponse sansConsentement = signataire(HttpMethod.POST, "/api/v1/signataire/signature", alice[0], Map.of("image", png()));
         assertEquals(403, sansConsentement.getStatus());
-        assertTrue(corps(sansConsentement).get("type").asText().endsWith("/consentement-requis"));
+        assertTrue(corps(sansConsentement).get("type").asString().endsWith("/consentement-requis"));
         signataire(HttpMethod.POST, "/api/v1/signataire/consentement", alice[0], Map.of("version", alice[1]));
 
         MockHttpServletResponse incomplet = signataire(HttpMethod.POST, "/api/v1/signataire/signature", alice[0],
                 Map.of("image", png(), "valeurs", Map.of(champSignature, "ok")));
         assertEquals(422, incomplet.getStatus());
-        assertTrue(corps(incomplet).get("detail").asText().contains("Titre du poste"), "le message dit quoi corriger");
+        assertTrue(corps(incomplet).get("detail").asString().contains("Titre du poste"), "le message dit quoi corriger");
 
         Map<String, String> valeurs = new HashMap<>(Map.of(champSignature, "signée", champTexte, "Infirmière"));
         assertEquals(204, signataire(HttpMethod.POST, "/api/v1/signataire/signature", alice[0], Map.of("image", png(), "valeurs", valeurs)).getStatus());
@@ -181,13 +181,13 @@ class SignatureApiTest {
         signataire(HttpMethod.POST, "/api/v1/signataire/consentement", bruno[0], Map.of("version", bruno[1]));
         JsonNode champsBruno = corps(signataire(HttpMethod.GET, "/api/v1/signataire/champs", bruno[0], null));
         assertEquals(2, champsBruno.size(), "sa date et la zone de signature posée à l'envoi, faute d'en avoir une");
-        String champDate = champsBruno.get(0).get("type").asText().equals("date") ? champsBruno.get(0).get("id").asText() : champsBruno.get(1).get("id").asText();
+        String champDate = champsBruno.get(0).get("type").asString().equals("date") ? champsBruno.get(0).get("id").asString() : champsBruno.get(1).get("id").asString();
         assertEquals(204, signataire(HttpMethod.POST, "/api/v1/signataire/signature", bruno[0],
                 Map.of("nomSaisi", "Bruno Roy", "valeurs", Map.of(champDate, "2026-11-23"))).getStatus(), "alternative au clavier : nom tapé");
 
         JsonNode enveloppe = corps(app(HttpMethod.GET, "/api/v1/envelopes/" + e.get("id"), null));
-        assertEquals(List.of("signe", "signe"), List.of(enveloppe.get("signataires").get(0).get("statut").asText(), enveloppe.get("signataires").get(1).get("statut").asText()));
-        assertTrue(enveloppe.get("evenements").findValuesAsText("type").contains("signatures-recueillies"));
+        assertEquals(List.of("signe", "signe"), List.of(enveloppe.get("signataires").get(0).get("statut").asString(), enveloppe.get("signataires").get(1).get("statut").asString()));
+        assertTrue(enveloppe.get("evenements").findValuesAsString("type").contains("signatures-recueillies"));
         JdbcTemplate proprio = new JdbcTemplate(proprietaire);
         assertEquals(List.of("dessin", "saisie"), proprio.queryForList("SELECT mode FROM signature_signataire WHERE enveloppe_id = ?::uuid ORDER BY signe_le",
                 String.class, e.get("id")));
@@ -203,28 +203,28 @@ class SignatureApiTest {
     @Test
     void sans_zone_placee_la_signature_dessinee_apparait_en_bas_de_la_derniere_page() throws Exception {
         String id = corps(app(HttpMethod.POST, "/api/v1/envelopes", Map.of("externalReference", "SANS-ZONE-" + UUID.randomUUID(),
-                "mode", code("mode-enveloppe", "document"), "expiresAt", Instant.now().plusSeconds(86400).toString()))).get("id").asText();
+                "mode", code("mode-enveloppe", "document"), "expiresAt", Instant.now().plusSeconds(86400).toString()))).get("id").asString();
         app(HttpMethod.PUT, "/api/v1/envelopes/" + id + "/signers", List.of(Map.of("nom", "Carole Lévesque", "courriel", "carole-s@exemple.ca",
                 "langue", code("langue", "fr"), "type", code("type-signataire", "invite"), "ordre", 1)));
         JsonNode depot = corps(app(HttpMethod.POST, "/api/v1/envelopes/" + id + "/documents", null));
-        mvc.perform(MockMvcRequestBuilders.put(URI.create(depot.get("url").asText()).getPath()).contentType("application/pdf").content(pdf));
-        app(HttpMethod.POST, "/api/v1/envelopes/" + id + "/documents/" + depot.get("id").asText() + "/confirmation", null);
-        String carole0 = corps(app(HttpMethod.GET, "/api/v1/envelopes/" + id, null)).get("signataires").get(0).get("id").asText();
+        mvc.perform(MockMvcRequestBuilders.put(URI.create(depot.get("url").asString()).getPath()).contentType("application/pdf").content(pdf));
+        app(HttpMethod.POST, "/api/v1/envelopes/" + id + "/documents/" + depot.get("id").asString() + "/confirmation", null);
+        String carole0 = corps(app(HttpMethod.GET, "/api/v1/envelopes/" + id, null)).get("signataires").get(0).get("id").asString();
         assertEquals(200, app(HttpMethod.PUT, "/api/v1/envelopes/" + id + "/fields", List.of(Map.of("signataire", carole0, "type",
                 code("type-champ", "initiales"), "libelle", "Initiales", "page", 1, "x", 0.8, "y", 0.9, "largeur", 0.1, "hauteur", 0.05,
                 "obligatoire", true))).getStatus());
         // Le champ d'initiales ne tient pas lieu de signature : la zone de signature est tout de même posée.
         assertEquals(200, app(HttpMethod.POST, "/api/v1/envelopes/" + id + "/send", null).getStatus());
-        assertTrue(corps(app(HttpMethod.GET, "/api/v1/envelopes/" + id, null)).get("evenements").findValuesAsText("type")
+        assertTrue(corps(app(HttpMethod.GET, "/api/v1/envelopes/" + id, null)).get("evenements").findValuesAsString("type")
                 .contains("zones-signature-par-defaut"), "zone posée et consignée");
 
         String[] carole = session(id, 0).split("\\|");
         JsonNode champs = corps(signataire(HttpMethod.GET, "/api/v1/signataire/champs", carole[0], null));
         assertEquals(2, champs.size());
-        JsonNode zone = champs.get("signature".equals(champs.get(0).get("type").asText()) ? 0 : 1);
-        assertEquals("signature", zone.get("type").asText());
+        JsonNode zone = champs.get("signature".equals(champs.get(0).get("type").asString()) ? 0 : 1);
+        assertEquals("signature", zone.get("type").asString());
         assertEquals(2, zone.get("page").asInt(), "dernière page du document");
-        assertTrue(zone.get("libelle").asText().endsWith("— Carole Lévesque"), zone.get("libelle").asText());
+        assertTrue(zone.get("libelle").asString().endsWith("— Carole Lévesque"), zone.get("libelle").asString());
         signataire(HttpMethod.POST, "/api/v1/signataire/consentement", carole[0], Map.of("version", carole[1]));
         assertEquals(204, signataire(HttpMethod.POST, "/api/v1/signataire/signature", carole[0], Map.of("image", png())).getStatus());
 
@@ -254,14 +254,14 @@ class SignatureApiTest {
         assertEquals(404, app(HttpMethod.GET, "/api/v1/envelopes/" + UUID.randomUUID() + "/fields", null).getStatus());
         String[] alice = session(e.get("id"), 0).split("\\|");
         JsonNode champs = corps(signataire(HttpMethod.GET, "/api/v1/signataire/champs", alice[0], null));
-        assertEquals(1, champs.findValuesAsText("type").stream().filter("signature"::equals).count(), "la zone d'Alice, sans doublon");
+        assertEquals(1, champs.findValuesAsString("type").stream().filter("signature"::equals).count(), "la zone d'Alice, sans doublon");
     }
 
     /** VS-070 : document final composé, scellé, immuable ; complétée ensuite ; une reprise ne scelle pas deux fois. */
     private void finaliser(String id, JdbcTemplate proprio) throws Exception {
         assertEquals("version-introuvable", type(app(HttpMethod.GET, "/api/v1/envelopes/" + id + "/documents/final", null)), "rien avant la finalisation");
         assertTrue(finalisation.executer() >= 1);
-        assertEquals("terminee", corps(app(HttpMethod.GET, "/api/v1/envelopes/" + id, null)).get("statut").asText());
+        assertEquals("terminee", corps(app(HttpMethod.GET, "/api/v1/envelopes/" + id, null)).get("statut").asString());
         byte[] finale = app(HttpMethod.GET, "/api/v1/envelopes/" + id + "/documents/final", null).getContentAsByteArray();
         try (org.apache.pdfbox.pdmodel.PDDocument doc = org.apache.pdfbox.pdmodel.PDDocument.load(finale)) {
             assertEquals(1, doc.getSignatureDictionaries().size(), "un seul scellement");
@@ -365,8 +365,8 @@ class SignatureApiTest {
                 "LISEZMOI.txt", "manifeste.json", "manifeste.p7s")), fichiers.keySet().toString());
         assertArrayEquals(finale, fichiers.get("documents/final.pdf"));
         JsonNode manifeste = json.readTree(fichiers.get("manifeste.json"));
-        manifeste.fields().forEachRemaining(f -> assertEquals(ca.vinaitsolution.vinasign.enveloppe.domain.ChaineScellee.sha256(fichiers.get(f.getKey())),
-                f.getValue().asText(), f.getKey()));
+        manifeste.properties().forEach(f -> assertEquals(ca.vinaitsolution.vinasign.enveloppe.domain.ChaineScellee.sha256(fichiers.get(f.getKey())),
+                f.getValue().asString(), f.getKey()));
         org.bouncycastle.cms.CMSSignedData cms = new org.bouncycastle.cms.CMSSignedData(
                 new org.bouncycastle.cms.CMSProcessableByteArray(fichiers.get("manifeste.json")), fichiers.get("manifeste.p7s"));
         org.bouncycastle.cms.SignerInformation signataire = cms.getSignerInfos().getSigners().iterator().next();
@@ -381,11 +381,11 @@ class SignatureApiTest {
         JsonNode journal = json.readTree(fichiers.get("journal.json"));
         java.util.List<ca.vinaitsolution.vinasign.enveloppe.domain.ChaineScellee.Maillon> maillons = new java.util.ArrayList<>();
         journal.get("maillons").forEach(m -> maillons.add(new ca.vinaitsolution.vinasign.enveloppe.domain.ChaineScellee.Maillon(m.get("sequence").asLong(),
-                m.get("type").asText(), m.get("acteur").asText(), m.get("microsecondes").asLong(), m.get("donnees").asText(),
-                m.get("empreintePrecedente").asText(), m.get("empreinte").asText())));
+                m.get("type").asString(), m.get("acteur").asString(), m.get("microsecondes").asLong(), m.get("donnees").asString(),
+                m.get("empreintePrecedente").asString(), m.get("empreinte").asString())));
         assertTrue(ca.vinaitsolution.vinasign.enveloppe.domain.ChaineScellee.verifier(UUID.fromString(id), maillons).integre(),
                 "le journal exporté se revérifie hors de la plateforme");
-        assertTrue(corps(app(HttpMethod.GET, "/api/v1/envelopes/" + id, null)).get("evenements").findValuesAsText("type")
+        assertTrue(corps(app(HttpMethod.GET, "/api/v1/envelopes/" + id, null)).get("evenements").findValuesAsString("type")
                 .containsAll(List.of("certificat-produit", "preuve-exportee")), "accès consignés");
     }
 
@@ -395,7 +395,7 @@ class SignatureApiTest {
         String[] alice = session(e.get("id"), 0).split("\\|");
         assertEquals(204, signataire(HttpMethod.POST, "/api/v1/signataire/refus", alice[0], Map.of("motif", code("motif-refus", "contenu-incorrect")))
                 .getStatus(), "aucun consentement requis pour refuser");
-        assertEquals("refusee", corps(app(HttpMethod.GET, "/api/v1/envelopes/" + e.get("id"), null)).get("statut").asText());
+        assertEquals("refusee", corps(app(HttpMethod.GET, "/api/v1/envelopes/" + e.get("id"), null)).get("statut").asString());
         assertEquals(1, new org.springframework.jdbc.core.JdbcTemplate(proprietaire).queryForObject("SELECT count(*) FROM evenement_sortant s "
                 + "JOIN evenement_enveloppe ev ON ev.id = s.evenement_id WHERE ev.enveloppe_id = ?::uuid AND s.nom = 'signer.declined'", Integer.class, e.get("id")),
                 "webhook signer.declined");
@@ -423,12 +423,12 @@ class SignatureApiTest {
     @Test
     void les_champs_visent_un_signataire_une_page_et_un_type_existants() throws Exception {
         String id = corps(app(HttpMethod.POST, "/api/v1/envelopes", Map.of("externalReference", "CH-" + UUID.randomUUID(),
-                "mode", code("mode-enveloppe", "document"), "expiresAt", Instant.now().plusSeconds(86400).toString()))).get("id").asText();
+                "mode", code("mode-enveloppe", "document"), "expiresAt", Instant.now().plusSeconds(86400).toString()))).get("id").asString();
         String alice = corps(app(HttpMethod.PUT, "/api/v1/envelopes/" + id + "/signers", List.of(Map.of("nom", "Alice", "courriel", "a@exemple.ca",
-                "langue", code("langue", "fr"), "type", code("type-signataire", "invite"), "ordre", 1)))).get("signataires").get(0).get("id").asText();
+                "langue", code("langue", "fr"), "type", code("type-signataire", "invite"), "ordre", 1)))).get("signataires").get(0).get("id").asString();
         JsonNode depot = corps(app(HttpMethod.POST, "/api/v1/envelopes/" + id + "/documents", null));
-        mvc.perform(MockMvcRequestBuilders.put(URI.create(depot.get("url").asText()).getPath()).contentType("application/pdf").content(pdf));
-        app(HttpMethod.POST, "/api/v1/envelopes/" + id + "/documents/" + depot.get("id").asText() + "/confirmation", null);
+        mvc.perform(MockMvcRequestBuilders.put(URI.create(depot.get("url").asString()).getPath()).contentType("application/pdf").content(pdf));
+        app(HttpMethod.POST, "/api/v1/envelopes/" + id + "/documents/" + depot.get("id").asString() + "/confirmation", null);
         Map<String, Object> base = Map.of("signataire", alice, "type", code("type-champ", "texte"), "libelle", "Nom", "page", 1,
                 "x", 0.1, "y", 0.1, "largeur", 0.2, "hauteur", 0.05, "obligatoire", false);
         assertEquals("page-inexistante", type(app(HttpMethod.PUT, "/api/v1/envelopes/" + id + "/fields", List.of(avec(base, "page", 3)))));
@@ -441,28 +441,28 @@ class SignatureApiTest {
     @Test
     void les_champs_se_placent_par_ancres_textuelles_du_document() throws Exception {
         String id = corps(app(HttpMethod.POST, "/api/v1/envelopes", Map.of("externalReference", "ANC-" + UUID.randomUUID(),
-                "mode", code("mode-enveloppe", "document"), "expiresAt", Instant.now().plusSeconds(86400).toString()))).get("id").asText();
+                "mode", code("mode-enveloppe", "document"), "expiresAt", Instant.now().plusSeconds(86400).toString()))).get("id").asString();
         String alice = corps(app(HttpMethod.PUT, "/api/v1/envelopes/" + id + "/signers", List.of(
                 Map.of("nom", "Alice", "courriel", "a@exemple.ca", "langue", code("langue", "fr"), "type", code("type-signataire", "invite"), "ordre", 1),
                 Map.of("nom", "Bruno", "courriel", "b@exemple.ca", "langue", code("langue", "fr"), "type", code("type-signataire", "invite"), "ordre", 2))))
-                .get("signataires").get(0).get("id").asText();
+                .get("signataires").get(0).get("id").asString();
         Map<String, Object> ancre = Map.of("ancre", "{{signature:1}}", "ordre", 1, "type", code("type-champ", "signature"), "libelle", "Signature d'Alice",
                 "largeur", 0.3, "hauteur", 0.06, "obligatoire", true);
         assertEquals("document-absent", type(app(HttpMethod.PUT, "/api/v1/envelopes/" + id + "/fields/anchors", List.of(ancre))));
         JsonNode depot = corps(app(HttpMethod.POST, "/api/v1/envelopes/" + id + "/documents", null));
-        mvc.perform(MockMvcRequestBuilders.put(URI.create(depot.get("url").asText()).getPath()).contentType("application/pdf")
+        mvc.perform(MockMvcRequestBuilders.put(URI.create(depot.get("url").asString()).getPath()).contentType("application/pdf")
                 .content(ca.vinaitsolution.vinasign.enveloppe.infrastructure.Pdfs.avecTextes(new Object[] {"Lu et approuvé {{signature:1}}", 72, 150},
                         new Object[] {"{{signature:1}}", 72, 150})));
-        app(HttpMethod.POST, "/api/v1/envelopes/" + id + "/documents/" + depot.get("id").asText() + "/confirmation", null);
+        app(HttpMethod.POST, "/api/v1/envelopes/" + id + "/documents/" + depot.get("id").asString() + "/confirmation", null);
 
         JsonNode champs = corps(app(HttpMethod.PUT, "/api/v1/envelopes/" + id + "/fields/anchors", List.of(ancre)));
         assertEquals(2, champs.size(), "une occurrence par page");
         assertEquals(List.of(1, 2), List.of(champs.get(0).get("page").asInt(), champs.get(1).get("page").asInt()));
-        assertEquals(alice, champs.get(0).get("signataire").asText());
+        assertEquals(alice, champs.get(0).get("signataire").asString());
         assertTrue(champs.get(1).get("y").asDouble() > 0.7 && champs.get(1).get("x").asDouble() < 0.15);
         assertEquals("ancre-absente", type(app(HttpMethod.PUT, "/api/v1/envelopes/" + id + "/fields/anchors", List.of(avec(ancre, "ancre", "{{date:2}}")))));
         assertTrue(corps(app(HttpMethod.PUT, "/api/v1/envelopes/" + id + "/fields/anchors", List.of(avec(ancre, "ancre", "{{date:2}}")))).get("detail")
-                .asText().contains("{{date:2}}"), "le message nomme l'ancre");
+                .asString().contains("{{date:2}}"), "le message nomme l'ancre");
         assertEquals("ordre-ancre", type(app(HttpMethod.PUT, "/api/v1/envelopes/" + id + "/fields/anchors", List.of(avec(ancre, "ordre", 3)))));
         assertEquals(400, app(HttpMethod.PUT, "/api/v1/envelopes/" + id + "/fields/anchors", List.of(avec(ancre, "ancre", "{{a b}}"))).getStatus(),
                 "une ancre ne contient pas de blanc");
@@ -475,6 +475,6 @@ class SignatureApiTest {
     }
 
     private String type(MockHttpServletResponse r) throws Exception {
-        return corps(r).path("type").asText().replaceAll(".*/", "");
+        return corps(r).path("type").asString().replaceAll(".*/", "");
     }
 }

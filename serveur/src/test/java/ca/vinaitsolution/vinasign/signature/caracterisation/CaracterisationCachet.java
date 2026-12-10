@@ -2,7 +2,7 @@ package ca.vinaitsolution.vinasign.signature.caracterisation;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-import com.fasterxml.jackson.databind.JsonNode;
+import tools.jackson.databind.JsonNode;
 import java.nio.charset.StandardCharsets;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
@@ -40,7 +40,7 @@ public abstract class CaracterisationCachet {
     void le_pdf_scelle_est_juge_valide_par_pyhanko_au_niveau_pades_b_lta() throws Exception {
         assertEquals("PAdES-B-LTA", cachet.niveauPades());
         JsonNode verdict = BacsASable.pyhanko(cachet.scellerPdf(BacsASable.pdfA(HTML), "Caractérisation VS-030"), "pades-lta");
-        assertTrue(verdict.get("valide").asBoolean(), verdict.get("rapport").asText());
+        assertTrue(verdict.get("valide").asBoolean(), verdict.get("rapport").asString());
     }
 
     @Test
@@ -56,7 +56,7 @@ public abstract class CaracterisationCachet {
         byte[] contenu = "Note clinique — empreinte à sceller".getBytes(StandardCharsets.UTF_8);
         byte[] signature = cachet.signerDetache(contenu);
         JsonNode verdict = BacsASable.opensslCms(signature, contenu);
-        assertTrue(verdict.get("valide").asBoolean(), verdict.get("rapport").asText());
+        assertTrue(verdict.get("valide").asBoolean(), verdict.get("rapport").asString());
         assertFalse(BacsASable.opensslCms(signature, "Note clinique — altérée".getBytes(StandardCharsets.UTF_8)).get("valide").asBoolean());
     }
 

@@ -8,7 +8,7 @@ import ca.vinaitsolution.vinasign.support.ApplicationsDeTest;
 import ca.vinaitsolution.vinasign.support.ApplicationsDeTest.Application;
 import ca.vinaitsolution.vinasign.support.PostgresDeTest;
 import ca.vinaitsolution.vinasign.support.ReferentielsSql;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -24,8 +24,8 @@ import org.bouncycastle.cms.SignerInformation;
 import org.bouncycastle.cms.jcajce.JcaSimpleSignerInfoVerifierBuilder;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.autoconfigure.liquibase.LiquibaseDataSource;
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.springframework.boot.liquibase.autoconfigure.LiquibaseDataSource;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
@@ -72,7 +72,7 @@ class EmpreinteApiTest {
         assertEquals(200, r.getStatus(), r.getContentAsString());
         var corps = json.readTree(r.getContentAsString());
         assertFalse(corps.get("horodatee").asBoolean(), "aucune autorité configurée ici");
-        CMSSignedData cms = new CMSSignedData(new CMSProcessableByteArray(document), Base64.getDecoder().decode(corps.get("cms").asText()));
+        CMSSignedData cms = new CMSSignedData(new CMSProcessableByteArray(document), Base64.getDecoder().decode(corps.get("cms").asString()));
         SignerInformation si = cms.getSignerInfos().getSigners().iterator().next();
         assertTrue(si.verify(new JcaSimpleSignerInfoVerifierBuilder().build((X509CertificateHolder) cms.getCertificates().getMatches(si.getSID())
                 .iterator().next())));

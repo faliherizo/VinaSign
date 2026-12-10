@@ -6,7 +6,7 @@ import ca.vinaitsolution.vinasign.confiance.AutoriteEnregistrementDEssai;
 import ca.vinaitsolution.vinasign.confiance.application.SignerAvecCertificatIndividuel;
 import ca.vinaitsolution.vinasign.confiance.domain.AttestationIdentite;
 import ca.vinaitsolution.vinasign.signature.cle.JetonSoftHsm;
-import com.fasterxml.jackson.databind.JsonNode;
+import tools.jackson.databind.JsonNode;
 import io.cucumber.java.After;
 import io.cucumber.java.fr.Alors;
 import io.cucumber.java.fr.Etantdonné;
@@ -112,7 +112,7 @@ public class EtapesCertificatIndividuel {
         List<JsonNode> recues = EtapesCachetOrganisation.Autorite.CONNECTEUR.individuelles;
         JsonNode demande = recues.get(recues.size() - 1);
         assertThat(recues).hasSize(recuesAvant + 1);
-        assertThat(demande.path("attestation").path("reference").asText()).isEqualTo(attestation.reference());
+        assertThat(demande.path("attestation").path("reference").asString()).isEqualTo(attestation.reference());
         assertThat(AutoriteEnregistrementDEssai.signee(demande)).isTrue();
     }
 

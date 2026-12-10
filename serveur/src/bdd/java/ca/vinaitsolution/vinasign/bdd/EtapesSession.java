@@ -11,7 +11,7 @@ import ca.vinaitsolution.vinasign.session.application.RelancerSignataires;
 import ca.vinaitsolution.vinasign.support.ApplicationsDeTest;
 import ca.vinaitsolution.vinasign.support.ApplicationsDeTest.Application;
 import ca.vinaitsolution.vinasign.support.InvitationsCapturees;
-import com.fasterxml.jackson.databind.JsonNode;
+import tools.jackson.databind.JsonNode;
 import com.nimbusds.jose.JWSAlgorithm;
 import com.nimbusds.jose.JWSHeader;
 import com.nimbusds.jose.crypto.RSASSASigner;
@@ -37,7 +37,7 @@ import java.util.function.Predicate;
 import javax.sql.DataSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.boot.autoconfigure.liquibase.LiquibaseDataSource;
+import org.springframework.boot.liquibase.autoconfigure.LiquibaseDataSource;
 import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.mock.web.MockHttpServletResponse;
@@ -59,7 +59,7 @@ public class EtapesSession {
     Api api;
 
     @Autowired
-    com.fasterxml.jackson.databind.ObjectMapper json;
+    tools.jackson.databind.ObjectMapper json;
 
     @Autowired
     org.springframework.test.web.servlet.MockMvc mvc;
@@ -133,7 +133,7 @@ public class EtapesSession {
     }
 
     String jetonSession(String nom) {
-        return vues.get(nom).get("jetonSession").asText();
+        return vues.get(nom).get("jetonSession").asString();
     }
 
     UUID organisation(String nom) {
@@ -151,16 +151,16 @@ public class EtapesSession {
 
     /** Le code exige d'exister au référentiel : aucune valeur n'est supposée sans que l'API la publie. */
     String code(String referentiel, String code) throws Exception {
-        assertThat(valeurs(referentiel)).as(referentiel + " publie " + code).anyMatch(v -> v.get("code").asText().equals(code));
+        assertThat(valeurs(referentiel)).as(referentiel + " publie " + code).anyMatch(v -> v.get("code").asString().equals(code));
         return code;
     }
 
     String codeOu(String referentiel, Predicate<JsonNode> critere) throws Exception {
-        return valeurs(referentiel).stream().filter(critere).findFirst().orElseThrow().get("code").asText();
+        return valeurs(referentiel).stream().filter(critere).findFirst().orElseThrow().get("code").asString();
     }
 
     List<String> portees() throws Exception {
-        return valeurs("portee-api").stream().map(v -> v.get("code").asText()).toList();
+        return valeurs("portee-api").stream().map(v -> v.get("code").asString()).toList();
     }
 
     JwtRequestPostProcessor jetonApplication(Application a, List<String> portees) {
@@ -202,12 +202,12 @@ public class EtapesSession {
         MockHttpServletResponse creee = appel(post("/api/v1/envelopes"), Map.of("externalReference", reference,
                 "mode", code("mode-enveloppe", "empreinte"), "expiresAt", Instant.now().plusSeconds(86400).toString()));
         assertThat(creee.getStatus()).as(creee.getContentAsString()).isEqualTo(201);
-        enveloppe = api.corps().get("id").asText();
+        enveloppe = api.corps().get("id").asString();
         MockHttpServletResponse definis = appel(put("/api/v1/envelopes/" + enveloppe + "/signers"), liste);
         assertThat(definis.getStatus()).as(definis.getContentAsString()).isEqualTo(200);
         signataires.clear();
         for (JsonNode s : api.corps().get("signataires")) {
-            signataires.put(s.get("nom").asText(), s.get("id").asText());
+            signataires.put(s.get("nom").asString(), s.get("id").asString());
         }
         MockHttpServletResponse envoyee = appel(post("/api/v1/envelopes/" + enveloppe + "/send"), null);
         assertThat(envoyee.getStatus()).as(envoyee.getContentAsString()).isEqualTo(200);
@@ -344,23 +344,23 @@ public class EtapesSession {
     @Alors("la session de {string} lui permet d'agir sans consentement encore donné")
     public void peutAgir(String nom) {
         JsonNode v = vues.get(nom);
-        assertThat(v.get("nom").asText()).isEqualTo(nom);
+        assertThat(v.get("nom").asString()).isEqualTo(nom);
         assertThat(v.get("peutAgir").asBoolean()).isTrue();
         assertThat(v.get("aConsenti").asBoolean()).isFalse();
-        assertThat(v.get("texteConsentement").asText()).isNotBlank();
+        assertThat(v.get("texteConsentement").asString()).isNotBlank();
     }
 
     @Alors("le type de problème rendu est {string}")
     public void typeProbleme(String type) throws Exception {
         assertThat(api.reponse().getContentType()).contains("problem+json");
-        assertThat(api.corps().get("type").asText()).endsWith("/" + type);
+        assertThat(api.corps().get("type").asString()).endsWith("/" + type);
     }
 
     // ---- Consentement ----
 
     @Quand("{string} consent à la version de consentement affichée")
     public void consentAffichee(String nom) throws Exception {
-        depuisSession(nom, post("/api/v1/signataire/consentement"), Map.of("version", vues.get(nom).get("versionConsentement").asText()));
+        depuisSession(nom, post("/api/v1/signataire/consentement"), Map.of("version", vues.get(nom).get("versionConsentement").asString()));
     }
 
     @Quand("{string} consent à la version de consentement {string}")
@@ -386,7 +386,7 @@ public class EtapesSession {
 
     @Alors("l'empreinte consignée est celle du texte de consentement affiché à {string}")
     public void empreinteTexte(String nom) throws Exception {
-        assertThat(api.corps().get("empreinteTexte").asText()).isEqualTo(sha256(vues.get(nom).get("texteConsentement").asText()));
+        assertThat(api.corps().get("empreinteTexte").asString()).isEqualTo(sha256(vues.get(nom).get("texteConsentement").asString()));
     }
 
     @Alors("la session rouverte de {string} retient son consentement")
@@ -411,7 +411,7 @@ public class EtapesSession {
 
     @Quand("{string} refuse de signer depuis sa session")
     public void refuse(String nom) throws Exception {
-        depuisSession(nom, post("/api/v1/signataire/refus"), Map.of("motif", valeurs("motif-refus").get(0).get("code").asText()));
+        depuisSession(nom, post("/api/v1/signataire/refus"), Map.of("motif", valeurs("motif-refus").get(0).get("code").asString()));
     }
 
     @Quand("l'application d'envoi annule l'enveloppe")
@@ -546,7 +546,7 @@ public class EtapesSession {
         MockHttpServletResponse r = api.executer(post("/api/v1/envelopes/" + enveloppe + "/sessions").with(qui)
                 .contentType(MediaType.APPLICATION_JSON).content(json.writeValueAsString(corps)));
         if (r.getStatus() == 201) {
-            lienIntegre = api.corps().get("url").asText().replaceAll(".*/integre/", "");
+            lienIntegre = api.corps().get("url").asString().replaceAll(".*/integre/", "");
         }
         return r;
     }
@@ -587,7 +587,7 @@ public class EtapesSession {
 
     @Alors("la session intégrée expire au terme de la durée configurée")
     public void expireDuree() throws Exception {
-        Instant expire = Instant.parse(api.corps().get("expireLe").asText());
+        Instant expire = Instant.parse(api.corps().get("expireLe").asString());
         assertThat(expire).isAfter(demandeIntegree).isBeforeOrEqualTo(Instant.now().plus(dureeIntegree));
     }
 
@@ -602,7 +602,7 @@ public class EtapesSession {
     @Alors("la session de {string} ne permet que l'action {string}")
     public void seuleAction(String nom, String action) {
         List<String> actions = new ArrayList<>();
-        vues.get(nom).get("actions").forEach(a -> actions.add(a.asText()));
+        vues.get(nom).get("actions").forEach(a -> actions.add(a.asString()));
         assertThat(actions).containsExactly(action);
     }
 

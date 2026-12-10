@@ -83,7 +83,7 @@ public class IntegrationConfiguration {
     ca.vinaitsolution.vinasign.integration.infrastructure.mcp.ServeurMcp serveurMcp(ca.vinaitsolution.vinasign.commun.application.port.LectureEnveloppes enveloppes,
             ConsulterReferentiel referentiels, ca.vinaitsolution.vinasign.commun.application.port.JournalAudit audit,
             ca.vinaitsolution.vinasign.commun.application.port.ActeurCourant acteur, GenerateurIdentifiant identifiants, Clock horloge,
-            com.fasterxml.jackson.databind.ObjectMapper json, @Value("${vinasign.langue-principale:fr}") String langue) {
+            tools.jackson.databind.ObjectMapper json, @Value("${vinasign.langue-principale:fr}") String langue) {
         return new ca.vinaitsolution.vinasign.integration.infrastructure.mcp.ServeurMcp(java.util.List.of(
                 ca.vinaitsolution.vinasign.integration.infrastructure.mcp.OutilsVinaSign.lireEnveloppe(enveloppes),
                 ca.vinaitsolution.vinasign.integration.infrastructure.mcp.OutilsVinaSign.lireReferentiel(referentiels, new CodeLangue(langue))),

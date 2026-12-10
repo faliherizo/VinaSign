@@ -8,9 +8,9 @@ import ca.vinaitsolution.vinasign.acces.infrastructure.securite.JetonsProprietes
 import ca.vinaitsolution.vinasign.support.ApplicationsDeTest;
 import ca.vinaitsolution.vinasign.support.PostgresDeTest;
 import ca.vinaitsolution.vinasign.support.ReferentielsSql;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.node.ObjectNode;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.node.ObjectNode;
 import com.nimbusds.jose.jwk.JWKSet;
 import com.nimbusds.jose.jwk.RSAKey;
 import com.nimbusds.jwt.SignedJWT;
@@ -20,8 +20,8 @@ import java.util.UUID;
 import javax.sql.DataSource;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.autoconfigure.liquibase.LiquibaseDataSource;
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.springframework.boot.liquibase.autoconfigure.LiquibaseDataSource;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
@@ -47,7 +47,7 @@ class ApplicationApiTest {
     /** Un environnement et une portée découverts par l'API des référentiels, jamais cités. */
     private String premierCode(String referentiel) throws Exception {
         MockHttpServletResponse r = mvc.perform(MockMvcRequestBuilders.get("/api/v1/referentiels/" + referentiel)).andReturn().getResponse();
-        return json.readTree(r.getContentAsString()).get("valeurs").get(0).get("code").asText();
+        return json.readTree(r.getContentAsString()).get("valeurs").get(0).get("code").asString();
     }
 
     private static JwtRequestPostProcessor administrateurDe(UUID organisation) {
@@ -78,7 +78,7 @@ class ApplicationApiTest {
     }
 
     private String type(MockHttpServletResponse r) throws Exception {
-        return json.readTree(r.getContentAsString()).get("type").asText();
+        return json.readTree(r.getContentAsString()).get("type").asString();
     }
 
     @Test
@@ -89,9 +89,9 @@ class ApplicationApiTest {
         MockHttpServletResponse r = enregistrer(demande, administrateurDe(org));
         assertEquals(201, r.getStatus(), r.getContentAsString());
         JsonNode vue = json.readTree(r.getContentAsString());
-        String clientId = vue.get("clientId").asText();
+        String clientId = vue.get("clientId").asString();
         assertFalse(r.getContentAsString().contains("\"n\""), "la vue ne renvoie aucune clé");
-        assertEquals(List.of("https://rh.exemple.ca"), List.of(vue.get("origines").get(0).asText()));
+        assertEquals(List.of("https://rh.exemple.ca"), List.of(vue.get("origines").get(0).asString()));
 
         Instant t = Instant.now();
         MockHttpServletResponse jeton = mvc.perform(MockMvcRequestBuilders.post("/oauth2/token").contentType(MediaType.APPLICATION_FORM_URLENCODED)
@@ -100,9 +100,9 @@ class ApplicationApiTest {
                 .param("client_assertion", assertion(cle, clientId, clientId, proprietes.emetteur(), UUID.randomUUID().toString(), t,
                         t.plusSeconds(60)))).andReturn().getResponse();
         assertEquals(200, jeton.getStatus(), jeton.getContentAsString());
-        var revendications = SignedJWT.parse(json.readTree(jeton.getContentAsString()).get("access_token").asText()).getJWTClaimsSet();
+        var revendications = SignedJWT.parse(json.readTree(jeton.getContentAsString()).get("access_token").asString()).getJWTClaimsSet();
         assertEquals(org.toString(), revendications.getStringClaim("org"));
-        assertEquals(demande.get("environnement").asText(), revendications.getStringClaim("env"));
+        assertEquals(demande.get("environnement").asString(), revendications.getStringClaim("env"));
 
         assertEquals(1, new JdbcTemplate(proprietaire).queryForObject(
                 "SELECT count(*) FROM journal_audit WHERE tenant_id = ? AND action = 'application-enregistree' AND cible = ?",
@@ -166,7 +166,7 @@ class ApplicationApiTest {
     private String enregistrerPour(UUID org, RSAKey cle) throws Exception {
         MockHttpServletResponse r = enregistrer(corps(cle), administrateurDe(org));
         assertEquals(201, r.getStatus(), r.getContentAsString());
-        return json.readTree(r.getContentAsString()).get("clientId").asText();
+        return json.readTree(r.getContentAsString()).get("clientId").asString();
     }
 
     private MockHttpServletResponse demanderJeton(String clientId, RSAKey cle) throws Exception {
@@ -194,13 +194,13 @@ class ApplicationApiTest {
         UUID org = organisation();
         RSAKey cle = ApplicationsDeTest.nouvelleCle();
         String clientId = enregistrerPour(org, cle);
-        String jeton = json.readTree(demanderJeton(clientId, cle).getContentAsString()).get("access_token").asText();
+        String jeton = json.readTree(demanderJeton(clientId, cle).getContentAsString()).get("access_token").asString();
         assertEquals(200, api(jeton).getStatus());
 
         MockHttpServletResponse r = mvc.perform(MockMvcRequestBuilders.post("/api/v1/applications/" + clientId + "/revocation")
                 .with(administrateurDe(org))).andReturn().getResponse();
         assertEquals(200, r.getStatus(), r.getContentAsString());
-        assertEquals("revoquee", json.readTree(r.getContentAsString()).get("statut").asText());
+        assertEquals("revoquee", json.readTree(r.getContentAsString()).get("statut").asString());
 
         MockHttpServletResponse refus = api(jeton);
         assertEquals(403, refus.getStatus(), "jeton encore valide, mais application révoquée : refusé dès la requête suivante");

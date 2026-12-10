@@ -76,7 +76,7 @@ public class EtapesCommunDebit {
         derniere = appeler(session.application());
         assertThat(derniere.getStatus()).isEqualTo(429);
         assertThat(Integer.parseInt(derniere.getHeader("Retry-After"))).isEqualTo(60 / debit);
-        assertThat(api.corps().get("type").asText()).endsWith("/trop-de-requetes");
+        assertThat(api.corps().get("type").asString()).endsWith("/trop-de-requetes");
     }
 
     @Alors("les requêtes acceptées et limitées de l'application d'envoi sont comptées")

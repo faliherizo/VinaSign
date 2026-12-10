@@ -14,8 +14,8 @@ import ca.vinaitsolution.vinasign.confiance.domain.SujetCachet;
 import ca.vinaitsolution.vinasign.signature.cle.JetonSoftHsm;
 import ca.vinaitsolution.vinasign.support.PostgresDeTest;
 import ca.vinaitsolution.vinasign.support.ReferentielsSql;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 import io.micrometer.core.instrument.MeterRegistry;
 import java.io.FileInputStream;
 import java.net.URI;
@@ -41,8 +41,8 @@ import javax.sql.DataSource;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.autoconfigure.liquibase.LiquibaseDataSource;
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.springframework.boot.liquibase.autoconfigure.LiquibaseDataSource;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
@@ -128,7 +128,7 @@ class CachetsOrganisationIntegreTest {
         assertTrue(m.find());
         JsonNode confirmee = json.readTree(mvc.perform(MockMvcRequestBuilders.post("/api/v1/signup/confirmation").contentType(MediaType.APPLICATION_JSON)
                 .content(json.writeValueAsString(Map.of("jeton", m.group(1))))).andReturn().getResponse().getContentAsString(StandardCharsets.UTF_8));
-        return UUID.fromString(confirmee.get("id").asText());
+        return UUID.fromString(confirmee.get("id").asString());
     }
 
     private X509Certificate installe(String etiquette) throws Exception {
@@ -152,9 +152,9 @@ class CachetsOrganisationIntegreTest {
         List<UUID> deposees = autorite.pour(sujet);
         assertEquals(1, deposees.size());
         JsonNode depot = autorite.demandes.get(deposees.getFirst()).depot();
-        assertEquals("signatures", depot.get("autorite").asText());
-        assertEquals("cachet-organisation", depot.get("profil").asText());
-        assertEquals(DemanderCachetOrganisation.DEMANDEUR_AUTOMATIQUE, depot.get("demandeur").asText());
+        assertEquals("signatures", depot.get("autorite").asString());
+        assertEquals("cachet-organisation", depot.get("profil").asString());
+        assertEquals(DemanderCachetOrganisation.DEMANDEUR_AUTOMATIQUE, depot.get("demandeur").asString());
         assertTrue(AutoriteEnregistrementDEssai.signee(depot), "preuve de possession : la demande est signée par la clé du module");
         assertEquals("depose", etat(cachet));
         assertEquals(deposees.getFirst(), ligne(org).get("demande"));
@@ -190,7 +190,7 @@ class CachetsOrganisationIntegreTest {
         suivi.executer();
         String sujet = SujetCachet.de("Refusée", new IdentifiantOrganisation(org));
         UUID depot = autorite.pour(sujet).getFirst();
-        String operateur = autorite.demandes.get(depot).depot().get("demandeur").asText();
+        String operateur = autorite.demandes.get(depot).depot().get("demandeur").asString();
         assertTrue(operateur.matches("acteur-[0-9a-f]{40}"), operateur);
         assertFalse(operateur.contains("exemple"), "aucun courriel transmis");
         double avant = alertes("refus");

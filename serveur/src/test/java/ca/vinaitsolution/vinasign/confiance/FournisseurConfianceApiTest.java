@@ -14,8 +14,8 @@ import ca.vinaitsolution.vinasign.support.ApplicationsDeTest;
 import ca.vinaitsolution.vinasign.support.ApplicationsDeTest.Application;
 import ca.vinaitsolution.vinasign.support.PostgresDeTest;
 import ca.vinaitsolution.vinasign.support.ReferentielsSql;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 import com.sun.net.httpserver.HttpServer;
 import java.net.InetSocketAddress;
 import java.nio.charset.StandardCharsets;
@@ -29,8 +29,8 @@ import java.util.concurrent.atomic.AtomicInteger;
 import javax.sql.DataSource;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.autoconfigure.liquibase.LiquibaseDataSource;
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.springframework.boot.liquibase.autoconfigure.LiquibaseDataSource;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
@@ -102,7 +102,7 @@ class FournisseurConfianceApiTest {
 
     private JsonNode pour(UUID organisation, String juridiction) throws Exception {
         for (JsonNode vue : corps(consulter(organisation))) {
-            if (vue.get("juridiction").asText().equals(juridiction)) {
+            if (vue.get("juridiction").asString().equals(juridiction)) {
                 return vue;
             }
         }
@@ -113,7 +113,7 @@ class FournisseurConfianceApiTest {
     private List<String> codes(String type) throws Exception {
         List<String> codes = new ArrayList<>();
         corps(mvc.perform(MockMvcRequestBuilders.get("/api/v1/referentiels/" + type)).andReturn().getResponse()).get("valeurs")
-                .forEach(v -> codes.add(v.get("code").asText()));
+                .forEach(v -> codes.add(v.get("code").asString()));
         return codes;
     }
 
@@ -134,7 +134,7 @@ class FournisseurConfianceApiTest {
 
     private void refuse(MockHttpServletResponse r, int statut, String type) throws Exception {
         assertEquals(statut, r.getStatus(), r.getContentAsString());
-        assertTrue(corps(r).get("type").asText().endsWith(type), r.getContentAsString());
+        assertTrue(corps(r).get("type").asString().endsWith(type), r.getContentAsString());
     }
 
     @Test
@@ -144,8 +144,8 @@ class FournisseurConfianceApiTest {
         assertEquals(200, r.getStatus(), r.getContentAsString());
         List<String> juridictions = new ArrayList<>();
         corps(r).forEach(vue -> {
-            juridictions.add(vue.get("juridiction").asText());
-            assertEquals("vinasign-trust", vue.get("fournisseur").asText());
+            juridictions.add(vue.get("juridiction").asString());
+            assertEquals("vinasign-trust", vue.get("fournisseur").asString());
             assertFalse(vue.get("choisi").asBoolean());
         });
         assertEquals(codes("juridiction"), juridictions);
@@ -161,7 +161,7 @@ class FournisseurConfianceApiTest {
         MockHttpServletResponse choix = choisir(a.organisation(), juridiction, tiers);
         assertEquals(200, choix.getStatus(), choix.getContentAsString());
         assertTrue(pour(a.organisation(), juridiction).get("choisi").asBoolean());
-        assertEquals(tiers, pour(a.organisation(), juridiction).get("fournisseur").asText());
+        assertEquals(tiers, pour(a.organisation(), juridiction).get("fournisseur").asString());
         assertEquals(1, new JdbcTemplate(proprietaire).queryForObject("SELECT count(*) FROM journal_audit WHERE tenant_id = ? "
                 + "AND action = 'fournisseur-confiance-choisi' AND cible = ?", Integer.class, a.organisation(), juridiction + ":" + tiers));
 
@@ -184,7 +184,7 @@ class FournisseurConfianceApiTest {
         assertEquals(200, choisir(organisation, juridiction, tiers).getStatus());
         referentiels.retirerValeur("fournisseur-confiance", tiers);
         JsonNode vue = pour(organisation, juridiction);
-        assertEquals("vinasign-trust", vue.get("fournisseur").asText());
+        assertEquals("vinasign-trust", vue.get("fournisseur").asString());
         assertFalse(vue.get("choisi").asBoolean());
     }
 

@@ -12,7 +12,7 @@ import ca.vinaitsolution.vinasign.facturation.application.port.PrestatairePaieme
 import ca.vinaitsolution.vinasign.facturation.infrastructure.stripe.PaiementAucun;
 import ca.vinaitsolution.vinasign.facturation.infrastructure.stripe.StripePaiement;
 import ca.vinaitsolution.vinasign.referentiel.application.ExigerValeurReferentiel;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import java.time.Clock;
 import java.util.Map;
 import org.springframework.boot.context.properties.ConfigurationProperties;

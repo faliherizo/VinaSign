@@ -15,8 +15,8 @@ import ca.vinaitsolution.vinasign.signature.infrastructure.cle.ClePkcs12;
 import ca.vinaitsolution.vinasign.signature.infrastructure.pades.CachetPades;
 import ca.vinaitsolution.vinasign.signature.infrastructure.verification.VerificateurPadesTest;
 import ca.vinaitsolution.vinasign.support.PostgresDeTest;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.security.KeyPair;
@@ -32,8 +32,8 @@ import java.util.Map;
 import javax.sql.DataSource;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.autoconfigure.liquibase.LiquibaseDataSource;
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.springframework.boot.liquibase.autoconfigure.LiquibaseDataSource;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
@@ -74,8 +74,8 @@ class ListeDeConfianceApiTest {
         List<String> codes = new ArrayList<>();
         corps(mvc.perform(MockMvcRequestBuilders.get("/api/v1/referentiels/motif-liste-confiance")).andReturn().getResponse())
                 .get("valeurs").forEach(v -> {
-                    if (operation.equals(v.path("attributs").path("operation").asText())) {
-                        codes.add(v.get("code").asText());
+                    if (operation.equals(v.path("attributs").path("operation").asString())) {
+                        codes.add(v.get("code").asString());
                     }
                 });
         return codes;
@@ -121,17 +121,17 @@ class ListeDeConfianceApiTest {
         MockHttpServletResponse ajout = ajouter(pem(ac), motifs("ajout").get(0));
         assertThat(ajout.getStatus()).as(ajout.getContentAsString()).isEqualTo(201);
         assertThat(corps(ajout).get("version").asLong()).isEqualTo(avant + 1);
-        assertThat(corps(ajout).get("acteur").asText()).isEqualTo("exploitation");
+        assertThat(corps(ajout).get("acteur").asString()).isEqualTo("exploitation");
         JsonNode apresAjout = liste();
-        assertThat(apresAjout.get("ancres").findValuesAsText("empreinte")).contains(empreinte(ac));
+        assertThat(apresAjout.get("ancres").findValuesAsString("empreinte")).contains(empreinte(ac));
         assertThat(verifier(scelle).get("surListeDeConfiance").asBoolean()).as("remonte à l'ancre ajoutée").isTrue();
 
         MockHttpServletResponse retrait = retirer(empreinte(ac), motifs("retrait").get(0));
         assertThat(retrait.getStatus()).as(retrait.getContentAsString()).isEqualTo(200);
         JsonNode apresRetrait = liste();
         assertThat(apresRetrait.get("version").asLong()).isEqualTo(avant + 2);
-        assertThat(apresRetrait.get("ancres").findValuesAsText("empreinte")).doesNotContain(empreinte(ac));
-        assertThat(apresRetrait.get("historique").findValuesAsText("operation")).contains("ajout", "retrait");
+        assertThat(apresRetrait.get("ancres").findValuesAsString("empreinte")).doesNotContain(empreinte(ac));
+        assertThat(apresRetrait.get("historique").findValuesAsString("operation")).contains("ajout", "retrait");
         JsonNode verification = verifier(scelle);
         assertThat(verification.get("integre").asBoolean()).isTrue();
         assertThat(verification.get("surListeDeConfiance").asBoolean()).as("ancre retirée : plus rattaché").isFalse();
@@ -144,7 +144,7 @@ class ListeDeConfianceApiTest {
         String ajout = motifs("ajout").get(0);
         assertThat(ajouter(pem(ac), ajout).getStatus()).isEqualTo(201);
         assertThat(ajouter(pem(ac), ajout).getStatus()).as("déjà présente").isEqualTo(409);
-        assertThat(corps(ajouter(pem(Certificats.pour(Certificats.paire("RSA").getPublic())), ajout)).get("type").asText())
+        assertThat(corps(ajouter(pem(Certificats.pour(Certificats.paire("RSA").getPublic())), ajout)).get("type").asString())
                 .as("certificat de cachet, pas d'AC").endsWith("certificat-non-ancre");
         assertThat(ajouter("pas un certificat", ajout).getStatus()).isEqualTo(422);
         assertThat(ajouter(pem(Certificats.autorite(Certificats.paire("RSA"))), motifs("retrait").get(0)).getStatus()).as("motif de retrait").isEqualTo(422);

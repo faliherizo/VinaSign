@@ -8,8 +8,8 @@ import ca.vinaitsolution.vinasign.support.ApplicationsDeTest.Application;
 import ca.vinaitsolution.vinasign.support.InvitationsCapturees;
 import ca.vinaitsolution.vinasign.support.PostgresDeTest;
 import ca.vinaitsolution.vinasign.support.ReferentielsSql;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 import com.nimbusds.jose.JWSAlgorithm;
 import com.nimbusds.jose.JWSHeader;
 import com.nimbusds.jose.crypto.RSASSASigner;
@@ -29,8 +29,8 @@ import javax.sql.DataSource;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.autoconfigure.liquibase.LiquibaseDataSource;
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.springframework.boot.liquibase.autoconfigure.LiquibaseDataSource;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
@@ -79,7 +79,7 @@ class AttestationApiTest {
 
     private String valeur(String referentiel, String code) throws Exception {
         for (JsonNode v : corps(mvc.perform(MockMvcRequestBuilders.get("/api/v1/referentiels/" + referentiel)).andReturn().getResponse()).get("valeurs")) {
-            if (v.get("code").asText().equals(code)) return code;
+            if (v.get("code").asString().equals(code)) return code;
         }
         throw new IllegalStateException(referentiel + "/" + code);
     }
@@ -89,11 +89,11 @@ class AttestationApiTest {
         String id = corps(mvc.perform(MockMvcRequestBuilders.post("/api/v1/envelopes").with(jeton()).header("Idempotency-Key", UUID.randomUUID().toString())
                 .contentType(MediaType.APPLICATION_JSON).content(json.writeValueAsString(Map.of("externalReference", "A-" + UUID.randomUUID(),
                         "mode", valeur("mode-enveloppe", "empreinte"), "expiresAt", Instant.now().plusSeconds(86400).toString()))))
-                .andReturn().getResponse()).get("id").asText();
+                .andReturn().getResponse()).get("id").asString();
         String signataire = corps(mvc.perform(MockMvcRequestBuilders.put("/api/v1/envelopes/" + id + "/signers").with(jeton())
                 .contentType(MediaType.APPLICATION_JSON).content(json.writeValueAsString(List.of(Map.of("nom", "Dre Roy", "langue", valeur("langue", "fr"),
                         "type", valeur("type-signataire", "utilisateur-application"), "ordre", 1, "sujetExterne", sujet)))))
-                .andReturn().getResponse()).get("signataires").get(0).get("id").asText();
+                .andReturn().getResponse()).get("signataires").get(0).get("id").asString();
         assertEquals(200, mvc.perform(MockMvcRequestBuilders.post("/api/v1/envelopes/" + id + "/send").with(jeton())).andReturn().getResponse().getStatus());
         return new String[] {id, signataire};
     }
@@ -120,7 +120,7 @@ class AttestationApiTest {
 
     private void refusee(MockHttpServletResponse r, String motif) throws Exception {
         assertEquals(403, r.getStatus(), motif + " : " + r.getContentAsString());
-        assertTrue(corps(r).get("type").asText().endsWith("attestation-refusee"), motif);
+        assertTrue(corps(r).get("type").asString().endsWith("attestation-refusee"), motif);
     }
 
     @Test
@@ -130,7 +130,7 @@ class AttestationApiTest {
         String forte = attestation(app.cle(), b -> { });
         MockHttpServletResponse r = demander(e, forte, renforce);
         assertEquals(201, r.getStatus(), r.getContentAsString());
-        String jeton = corps(r).get("url").asText().replaceAll(".*/integre/", "");
+        String jeton = corps(r).get("url").asString().replaceAll(".*/integre/", "");
         JdbcTemplate base = new JdbcTemplate(proprietaire);
         assertEquals(List.of(Map.of("sujet", sujet, "niveau", renforce, "methodes", "{pwd,otp}")), base.queryForList(
                 "SELECT a.sujet, a.niveau, a.methodes::text AS methodes FROM attestation_lien a JOIN lien_signature l ON l.id = a.lien_id WHERE l.enveloppe_id = ?::uuid", e[0]));

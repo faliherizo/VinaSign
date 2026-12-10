@@ -8,8 +8,8 @@ import ca.vinaitsolution.vinasign.support.ApplicationsDeTest.Application;
 import ca.vinaitsolution.vinasign.support.InvitationsCapturees;
 import ca.vinaitsolution.vinasign.support.PostgresDeTest;
 import ca.vinaitsolution.vinasign.support.ReferentielsSql;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 import java.nio.charset.StandardCharsets;
 import java.time.Instant;
 import java.util.Base64;
@@ -19,7 +19,7 @@ import java.util.Map;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
@@ -76,7 +76,7 @@ class MarqueApiTest {
 
     private void refusee(MockHttpServletResponse r, int statut, String type) throws Exception {
         assertEquals(statut, r.getStatus(), r.getContentAsString());
-        assertTrue(corps(r).get("type").asText().endsWith(type), r.getContentAsString());
+        assertTrue(corps(r).get("type").asString().endsWith(type), r.getContentAsString());
     }
 
     @Test
@@ -89,9 +89,9 @@ class MarqueApiTest {
         assertEquals(200, definir(app, marque("#0B5394", logo, sd)).getStatus());
         assertEquals(200, definir(app, marque("#0b5394", logo, sd)).getStatus(), "redéfinir remplace");
         JsonNode lue = corps(appel(app, MockMvcRequestBuilders.get("/api/v1/branding"), null));
-        assertEquals("#0b5394", lue.get("couleurPrimaire").asText());
-        assertEquals(logo, lue.get("logo").asText());
-        assertEquals(sd, lue.get("sousDomaine").asText());
+        assertEquals("#0b5394", lue.get("couleurPrimaire").asString());
+        assertEquals(logo, lue.get("logo").asString());
+        assertEquals(sd, lue.get("sousDomaine").asString());
         assertEquals(404, appel(autre, MockMvcRequestBuilders.get("/api/v1/branding"), null).getStatus(), "isolée par organisation");
         refusee(definir(autre, marque("#000000", null, sd)), 409, "sous-domaine-pris");
         assertEquals(200, definir(autre, marque("#000000", " ", null)).getStatus(), "logo vide : aucun");
@@ -117,14 +117,14 @@ class MarqueApiTest {
         Application app = applications.enregistrer(PORTEES.toArray(String[]::new));
         assertEquals(200, definir(app, marque("#0b5394", Base64.getEncoder().encodeToString(PNG), null)).getStatus());
         String id = corps(appel(app, MockMvcRequestBuilders.post("/api/v1/envelopes"), Map.of("externalReference", "M-" + UUID.randomUUID(),
-                "mode", "empreinte", "expiresAt", Instant.now().plusSeconds(86400).toString()))).get("id").asText();
+                "mode", "empreinte", "expiresAt", Instant.now().plusSeconds(86400).toString()))).get("id").asString();
         appel(app, MockMvcRequestBuilders.put("/api/v1/envelopes/" + id + "/signers"), List.of(Map.of("nom", "A", "courriel", "a@exemple.ca",
                 "langue", "fr", "type", "invite", "ordre", 1)));
         assertEquals(200, appel(app, MockMvcRequestBuilders.post("/api/v1/envelopes/" + id + "/send"), null).getStatus());
         JsonNode session = corps(mvc.perform(MockMvcRequestBuilders.post("/api/v1/signataire/ouverture").contentType(MediaType.APPLICATION_JSON)
                 .content(json.writeValueAsString(Map.of("jeton", invitations.pour(id).get(0).get("jeton"))))).andReturn().getResponse());
-        assertEquals("Clinique Nord", session.at("/marque/nomAffiche").asText());
-        assertEquals("#0b5394", session.at("/marque/couleurPrimaire").asText());
-        assertEquals("data:image/png;base64," + Base64.getEncoder().encodeToString(PNG), session.at("/marque/logo").asText());
+        assertEquals("Clinique Nord", session.at("/marque/nomAffiche").asString());
+        assertEquals("#0b5394", session.at("/marque/couleurPrimaire").asString());
+        assertEquals("data:image/png;base64," + Base64.getEncoder().encodeToString(PNG), session.at("/marque/logo").asString());
     }
 }

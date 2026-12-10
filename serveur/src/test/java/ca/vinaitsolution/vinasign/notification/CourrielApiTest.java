@@ -10,8 +10,8 @@ import ca.vinaitsolution.vinasign.support.CourrielDeTest;
 import ca.vinaitsolution.vinasign.support.InvitationsCapturees;
 import ca.vinaitsolution.vinasign.support.PostgresDeTest;
 import ca.vinaitsolution.vinasign.support.ReferentielsSql;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 import java.time.Instant;
 import java.util.List;
 import java.util.Map;
@@ -20,8 +20,8 @@ import javax.sql.DataSource;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.autoconfigure.liquibase.LiquibaseDataSource;
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.springframework.boot.liquibase.autoconfigure.LiquibaseDataSource;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.system.CapturedOutput;
 import org.springframework.boot.test.system.OutputCaptureExtension;
@@ -52,7 +52,7 @@ class CourrielApiTest {
     private String code(String referentiel, String code) throws Exception {
         for (JsonNode v : json.readTree(mvc.perform(MockMvcRequestBuilders.get("/api/v1/referentiels/" + referentiel)).andReturn().getResponse()
                 .getContentAsString()).get("valeurs")) {
-            if (v.get("code").asText().equals(code)) return code;
+            if (v.get("code").asString().equals(code)) return code;
         }
         throw new IllegalStateException(referentiel + " sans " + code);
     }
@@ -91,7 +91,7 @@ class CourrielApiTest {
         String id = json.readTree(mvc.perform(MockMvcRequestBuilders.post("/api/v1/envelopes").with(jeton).header("Idempotency-Key", reference)
                 .contentType(MediaType.APPLICATION_JSON).content(json.writeValueAsString(Map.of("externalReference", reference,
                         "mode", code("mode-enveloppe", "empreinte"), "expiresAt", Instant.now().plusSeconds(86400).toString()))))
-                .andReturn().getResponse().getContentAsString()).get("id").asText();
+                .andReturn().getResponse().getContentAsString()).get("id").asString();
         String fr = "fr-" + UUID.randomUUID() + "@exemple.ca";
         String en = "en-" + UUID.randomUUID() + "@exemple.ca";
         mvc.perform(MockMvcRequestBuilders.put("/api/v1/envelopes/" + id + "/signers").with(jeton).contentType(MediaType.APPLICATION_JSON)
@@ -104,13 +104,13 @@ class CourrielApiTest {
         // l'expédition les prend par lots. On expédie jusqu'à ce que les deux soient partis.
         expedierJusquA(fr, en);
         JsonNode recuFr = recu(fr);
-        assertEquals("Document à signer : " + reference, recuFr.get("Subject").asText());
-        JsonNode complet = CourrielDeTest.message(recuFr.get("ID").asText());
-        String jetonFr = invitations.pour(id).stream().filter(a -> !a.get("jeton").isBlank()).map(a -> a.get("jeton")).filter(t -> complet.get("Text").asText().contains(t))
+        assertEquals("Document à signer : " + reference, recuFr.get("Subject").asString());
+        JsonNode complet = CourrielDeTest.message(recuFr.get("ID").asString());
+        String jetonFr = invitations.pour(id).stream().filter(a -> !a.get("jeton").isBlank()).map(a -> a.get("jeton")).filter(t -> complet.get("Text").asString().contains(t))
                 .findFirst().orElseThrow(() -> new AssertionError("le lien personnel figure dans le courriel"));
-        assertTrue(complet.get("Text").asText().contains("/s/" + jetonFr));
+        assertTrue(complet.get("Text").asString().contains("/s/" + jetonFr));
         assertEquals(0, complet.get("Attachments").size(), "aucun document joint");
-        assertEquals("Document to sign: " + reference, recu(en).get("Subject").asText());
+        assertEquals("Document to sign: " + reference, recu(en).get("Subject").asString());
 
         assertEquals(0, new JdbcTemplate(proprietaire).queryForObject(
                 "SELECT count(*) FROM courriel_sortant WHERE destinataire IN (?, ?) AND (corps IS NOT NULL OR envoye_le IS NULL)", Integer.class, fr, en),
@@ -128,7 +128,7 @@ class CourrielApiTest {
         String id = json.readTree(mvc.perform(MockMvcRequestBuilders.post("/api/v1/envelopes").with(jeton).header("Idempotency-Key", reference)
                 .contentType(MediaType.APPLICATION_JSON).content(json.writeValueAsString(Map.of("externalReference", reference,
                         "mode", code("mode-enveloppe", "empreinte"), "expiresAt", Instant.now().plusSeconds(86400).toString()))))
-                .andReturn().getResponse().getContentAsString()).get("id").asText();
+                .andReturn().getResponse().getContentAsString()).get("id").asString();
         String destinataire = "annule-" + UUID.randomUUID() + "@exemple.ca";
         mvc.perform(MockMvcRequestBuilders.put("/api/v1/envelopes/" + id + "/signers").with(jeton).contentType(MediaType.APPLICATION_JSON)
                 .content(json.writeValueAsString(List.of(Map.of("nom", "Dana", "courriel", destinataire, "langue", code("langue", "fr"),

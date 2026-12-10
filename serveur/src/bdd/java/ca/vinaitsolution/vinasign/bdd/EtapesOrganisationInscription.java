@@ -6,7 +6,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 
 import ca.vinaitsolution.vinasign.support.DnsDeTest;
-import com.fasterxml.jackson.databind.JsonNode;
+import tools.jackson.databind.JsonNode;
 import io.cucumber.java.fr.Alors;
 import io.cucumber.java.fr.Etantdonné;
 import io.cucumber.java.fr.Quand;
@@ -59,7 +59,7 @@ public class EtapesOrganisationInscription {
     Api api;
 
     @Autowired
-    com.fasterxml.jackson.databind.ObjectMapper json;
+    tools.jackson.databind.ObjectMapper json;
 
     @Autowired
     org.springframework.test.web.servlet.MockMvc mvc;
@@ -148,7 +148,7 @@ public class EtapesOrganisationInscription {
     public void consulte(String nom) throws Exception {
         poster("/api/v1/signup/consultation", Map.of("jeton", jeton(nom)));
         if (api.reponse().getStatus() == 200) {
-            demandes.put(nom, api.corps().get("id").asText());
+            demandes.put(nom, api.corps().get("id").asString());
         }
     }
 
@@ -162,20 +162,20 @@ public class EtapesOrganisationInscription {
         poster("/api/v1/signup/confirmation", Map.of("jeton", jeton(nom)));
         if (api.reponse().getStatus() == 200) {
             confirmee = api.corps();
-            demandes.put(nom, confirmee.get("id").asText());
+            demandes.put(nom, confirmee.get("id").asString());
         }
     }
 
     @Alors("la demande d'inscription est à l'étape {string}")
     public void etape(String etape) throws Exception {
         assertThat(api.reponse().getStatus()).as(api.reponse().getContentAsString()).isEqualTo(200);
-        assertThat(api.corps().get("etape").asText()).isEqualTo(etape);
+        assertThat(api.corps().get("etape").asString()).isEqualTo(etape);
     }
 
     @Alors("l'enregistrement DNS à publier est propre au domaine demandé")
     public void enregistrementDns() {
-        assertThat(confirmee.get("enregistrementDns").asText()).isEqualTo("_vinasign-verification." + domaine);
-        assertThat(confirmee.get("valeurDns").asText()).isNotBlank();
+        assertThat(confirmee.get("enregistrementDns").asString()).isEqualTo("_vinasign-verification." + domaine);
+        assertThat(confirmee.get("valeurDns").asString()).isNotBlank();
     }
 
     @Quand("{string} demande la vérification de son domaine")
@@ -185,7 +185,7 @@ public class EtapesOrganisationInscription {
 
     @Etantdonné("l'enregistrement DNS demandé est publié")
     public void publie() {
-        Dns.SERVEUR.publier(confirmee.get("enregistrementDns").asText(), confirmee.get("valeurDns").asText());
+        Dns.SERVEUR.publier(confirmee.get("enregistrementDns").asString(), confirmee.get("valeurDns").asString());
     }
 
     @Alors("aucune organisation n'existe encore pour la demande de {string}")

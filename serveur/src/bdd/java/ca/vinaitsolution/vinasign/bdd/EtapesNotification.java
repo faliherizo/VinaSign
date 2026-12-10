@@ -7,7 +7,7 @@ import ca.vinaitsolution.vinasign.enveloppe.application.FinaliserEnveloppes;
 import ca.vinaitsolution.vinasign.notification.application.ExpedierCourriels;
 import ca.vinaitsolution.vinasign.notification.application.ExpedierSms;
 import ca.vinaitsolution.vinasign.support.CourrielDeTest;
-import com.fasterxml.jackson.databind.JsonNode;
+import tools.jackson.databind.JsonNode;
 import io.cucumber.java.fr.Alors;
 import io.cucumber.java.fr.Etantdonné;
 import io.cucumber.java.fr.Quand;
@@ -44,8 +44,8 @@ public class EtapesNotification {
     String modele(String code, String langue, Map<String, String> variables) throws Exception {
         api.executer(get("/api/v1/referentiels/modele-courriel").param("langue", langue));
         for (JsonNode v : api.corps().get("valeurs")) {
-            if (v.get("code").asText().equals(code)) {
-                String texte = v.get("libelle").asText();
+            if (v.get("code").asString().equals(code)) {
+                String texte = v.get("libelle").asString();
                 for (Map.Entry<String, String> e : variables.entrySet()) {
                     texte = texte.replace("{" + e.getKey() + "}", e.getValue());
                 }
@@ -94,13 +94,13 @@ public class EtapesNotification {
     public void recoitModele(String nom, String modele, String langue) throws Exception {
         JsonNode recus = recus(session.courriel(nom));
         assertThat(recus).hasSize(1);
-        assertThat(recus.get(0).get("Subject").asText()).isEqualTo(modele(modele + "-sujet", langue, Map.of("reference", session.reference())));
+        assertThat(recus.get(0).get("Subject").asString()).isEqualTo(modele(modele + "-sujet", langue, Map.of("reference", session.reference())));
     }
 
     @Alors("le courriel reçu par {string} porte son lien personnel et aucune pièce jointe")
     public void lienPersonnel(String nom) throws Exception {
-        JsonNode message = CourrielDeTest.message(recus(session.courriel(nom)).get(0).get("ID").asText());
-        assertThat(message.get("Text").asText()).contains("/s/" + session.lien(nom));
+        JsonNode message = CourrielDeTest.message(recus(session.courriel(nom)).get(0).get("ID").asString());
+        assertThat(message.get("Text").asString()).contains("/s/" + session.lien(nom));
         assertThat(message.get("Attachments")).isEmpty();
     }
 
@@ -166,7 +166,7 @@ public class EtapesNotification {
             recus = recus(session.courriel(nom));
         }
         List<String> sujets = new java.util.ArrayList<>();
-        recus.forEach(m -> sujets.add(m.get("Subject").asText()));
+        recus.forEach(m -> sujets.add(m.get("Subject").asString()));
         assertThat(sujets).containsExactlyInAnyOrder(modele("invitation-sujet", langue, Map.of("reference", session.reference())),
                 modele(modele + "-sujet", langue, Map.of("reference", session.reference())));
     }

@@ -8,7 +8,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
-import org.testcontainers.containers.PostgreSQLContainer;
+import org.testcontainers.postgresql.PostgreSQLContainer;
 
 /**
  * Service complet sur une base réelle (PostgreSQL, schéma propre) et ses deux connecteurs. La base et les certificats
@@ -17,7 +17,7 @@ import org.testcontainers.containers.PostgreSQLContainer;
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 public abstract class ServiceEssai {
 
-    protected static final PostgreSQLContainer<?> BASE = new PostgreSQLContainer<>("postgres:17")
+    protected static final PostgreSQLContainer BASE = new PostgreSQLContainer("postgres:17")
             .withInitScript("provisionnement-essai.sql");
 
     public static final CertificatsDEssai CERTIFICATS;

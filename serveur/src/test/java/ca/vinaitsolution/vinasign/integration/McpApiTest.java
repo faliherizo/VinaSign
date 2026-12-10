@@ -7,8 +7,8 @@ import ca.vinaitsolution.vinasign.support.ApplicationsDeTest;
 import ca.vinaitsolution.vinasign.support.ApplicationsDeTest.Application;
 import ca.vinaitsolution.vinasign.support.PostgresDeTest;
 import ca.vinaitsolution.vinasign.support.ReferentielsSql;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 import java.nio.charset.StandardCharsets;
 import java.time.Instant;
 import java.util.List;
@@ -17,7 +17,7 @@ import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
@@ -67,7 +67,7 @@ class McpApiTest {
         String id = json.readTree(mvc.perform(MockMvcRequestBuilders.post("/api/v1/envelopes").with(jeton(app, PORTEES))
                 .header("Idempotency-Key", UUID.randomUUID().toString()).contentType(MediaType.APPLICATION_JSON)
                 .content(json.writeValueAsString(Map.of("externalReference", "MCP-" + UUID.randomUUID(), "mode", "empreinte",
-                        "expiresAt", Instant.now().plusSeconds(86400).toString())))).andReturn().getResponse().getContentAsString()).get("id").asText();
+                        "expiresAt", Instant.now().plusSeconds(86400).toString())))).andReturn().getResponse().getContentAsString()).get("id").asString();
         mvc.perform(MockMvcRequestBuilders.put("/api/v1/envelopes/" + id + "/signers").with(jeton(app, PORTEES)).contentType(MediaType.APPLICATION_JSON)
                 .content(json.writeValueAsString(List.of(Map.of("nom", "Alice Tremblay", "courriel", "alice-mcp@exemple.ca", "langue", "fr",
                         "type", "invite", "ordre", 1)))));
@@ -77,18 +77,18 @@ class McpApiTest {
     @Test
     void l_assistant_decouvre_des_outils_en_lecture_seule_et_lit_une_enveloppe_sans_renseignement_personnel() throws Exception {
         JsonNode init = appel(app, "initialize", Map.of("protocolVersion", "2025-06-18"));
-        assertEquals("2025-06-18", init.at("/result/protocolVersion").asText());
+        assertEquals("2025-06-18", init.at("/result/protocolVersion").asString());
         assertEquals(ca.vinaitsolution.vinasign.integration.infrastructure.mcp.ServeurMcp.VERSIONS.get(0),
-                appel(app, "initialize", Map.of("protocolVersion", "1999-01-01")).at("/result/protocolVersion").asText(), "version inconnue : la plus récente");
+                appel(app, "initialize", Map.of("protocolVersion", "1999-01-01")).at("/result/protocolVersion").asString(), "version inconnue : la plus récente");
         assertEquals(0, appel(app, "ping", Map.of()).at("/result").size());
         JsonNode outils = appel(app, "tools/list", Map.of()).at("/result/tools");
-        assertEquals(List.of("lire_enveloppe", "lire_referentiel"), List.of(outils.get(0).get("name").asText(), outils.get(1).get("name").asText()));
+        assertEquals(List.of("lire_enveloppe", "lire_referentiel"), List.of(outils.get(0).get("name").asString(), outils.get(1).get("name").asString()));
         outils.forEach(o -> assertTrue(o.at("/annotations/readOnlyHint").asBoolean()));
 
         String id = enveloppe();
         JsonNode lu = appel(app, "tools/call", Map.of("name", "lire_enveloppe", "arguments", Map.of("enveloppeId", id)));
         assertFalse(lu.at("/result/isError").asBoolean(), lu.toString());
-        assertEquals("brouillon", lu.at("/result/structuredContent/statut").asText());
+        assertEquals("brouillon", lu.at("/result/structuredContent/statut").asString());
         assertEquals(1, lu.at("/result/structuredContent/signataires/0/ordre").asInt());
         assertFalse(lu.toString().contains("Alice") || lu.toString().contains("alice-mcp@"), "aucun renseignement personnel");
 

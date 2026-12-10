@@ -4,7 +4,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 import ca.vinaitsolution.vinasign.signature.infrastructure.cle.ClePkcs12;
 import ca.vinaitsolution.vinasign.signature.infrastructure.pades.CachetPades;
-import com.fasterxml.jackson.databind.JsonNode;
+import tools.jackson.databind.JsonNode;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.time.Clock;
@@ -28,7 +28,7 @@ class EmpreinteOpensslTest {
         byte[] document = "Note clinique du SAD".getBytes(StandardCharsets.UTF_8);
         byte[] cms = cachet.signerEmpreinte(MessageDigest.getInstance("SHA-256").digest(document));
         JsonNode verdict = BacsASable.opensslCms(cms, document);
-        assertTrue(verdict.get("valide").asBoolean(), verdict.get("rapport").asText());
+        assertTrue(verdict.get("valide").asBoolean(), verdict.get("rapport").asString());
         assertFalse(BacsASable.opensslCms(cms, "autre".getBytes(StandardCharsets.UTF_8)).get("valide").asBoolean());
     }
 }

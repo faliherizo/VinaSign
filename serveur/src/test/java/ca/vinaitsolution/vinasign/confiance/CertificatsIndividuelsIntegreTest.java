@@ -7,7 +7,7 @@ import ca.vinaitsolution.vinasign.confiance.application.SignerAvecCertificatIndi
 import ca.vinaitsolution.vinasign.confiance.domain.AttestationIdentite;
 import ca.vinaitsolution.vinasign.confiance.infrastructure.CertificatsIndividuelsConfiguration;
 import ca.vinaitsolution.vinasign.signature.cle.JetonSoftHsm;
-import com.fasterxml.jackson.databind.JsonNode;
+import tools.jackson.databind.JsonNode;
 import java.io.ByteArrayInputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -22,9 +22,9 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.autoconfigure.AutoConfigurations;
-import org.springframework.boot.autoconfigure.http.client.HttpClientAutoConfiguration;
+import org.springframework.boot.http.client.autoconfigure.HttpClientAutoConfiguration;
 import org.springframework.boot.autoconfigure.ssl.SslAutoConfiguration;
-import org.springframework.boot.autoconfigure.web.client.RestClientAutoConfiguration;
+import org.springframework.boot.restclient.autoconfigure.RestClientAutoConfiguration;
 import org.springframework.boot.test.context.runner.ApplicationContextRunner;
 import org.springframework.web.client.HttpClientErrorException;
 
@@ -90,12 +90,12 @@ class CertificatsIndividuelsIntegreTest {
 
             JsonNode demande = autorite.individuelles.get(avant);
             assertTrue(AutoriteEnregistrementDEssai.signee(demande), "preuve de possession");
-            assertEquals("signatures", demande.get("autorite").asText());
-            assertEquals("certificat-individuel", demande.get("profil").asText());
-            assertEquals("plateforme", demande.get("demandeur").asText());
-            assertEquals("verif-42", demande.path("attestation").get("reference").asText());
-            assertEquals("substantiel", demande.path("attestation").get("assurance").asText());
-            assertEquals(ATTESTATION.verifieeLe(), Instant.parse(demande.path("attestation").get("verifieeLe").asText()));
+            assertEquals("signatures", demande.get("autorite").asString());
+            assertEquals("certificat-individuel", demande.get("profil").asString());
+            assertEquals("plateforme", demande.get("demandeur").asString());
+            assertEquals("verif-42", demande.path("attestation").get("reference").asString());
+            assertEquals("substantiel", demande.path("attestation").get("assurance").asString());
+            assertEquals(ATTESTATION.verifieeLe(), Instant.parse(demande.path("attestation").get("verifieeLe").asString()));
         });
     }
 
@@ -104,7 +104,7 @@ class CertificatsIndividuelsIntegreTest {
         contexte("true").run(ctx -> {
             SignerAvecCertificatIndividuel signer = ctx.getBean(SignerAvecCertificatIndividuel.class);
             autorite.refusIndividuel = 422;
-            assertThrows(HttpClientErrorException.UnprocessableEntity.class,
+            assertThrows(HttpClientErrorException.UnprocessableContent.class,
                     () -> signer.executer("CN=Personne", ATTESTATION, s -> fail("aucune signature sans certificat")));
             autorite.refusIndividuel = 0;
             autorite.autreCleIndividuelle = true;

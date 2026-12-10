@@ -54,7 +54,7 @@ public class EtapesSessionVerificationIdentite {
     Api api;
 
     @Autowired
-    com.fasterxml.jackson.databind.ObjectMapper json;
+    tools.jackson.databind.ObjectMapper json;
 
     @Autowired
     org.springframework.test.web.servlet.MockMvc mvc;
@@ -74,7 +74,7 @@ public class EtapesSessionVerificationIdentite {
 
     @Etantdonné("une enveloppe envoyée par l'application d'envoi à {string} au niveau exigeant une vérification d'identité")
     public void envoyee(String nom) throws Exception {
-        String niveau = session.codeOu("niveau-authentification", v -> "verification-identite".equals(v.path("attributs").path("methode").asText()));
+        String niveau = session.codeOu("niveau-authentification", v -> "verification-identite".equals(v.path("attributs").path("methode").asString()));
         Map<String, Object> s = session.signataire(nom, 1);
         s.put("niveau", niveau);
         session.envoyer(List.of(s));
@@ -84,15 +84,15 @@ public class EtapesSessionVerificationIdentite {
     public void demarre(String nom) throws Exception {
         MockHttpServletResponse r = session.depuisSession(nom, post("/api/v1/signataire/verification-identite"), null);
         assertThat(r.getStatus()).as(r.getContentAsString()).isEqualTo(200);
-        verification = api.corps().get("verification").asText();
-        adresse = api.corps().get("url").asText();
+        verification = api.corps().get("verification").asString();
+        adresse = api.corps().get("url").asString();
         assertThat(adresse).startsWith(ADRESSE + "?");
         reference = URLDecoder.decode(URI.create(adresse).getRawQuery().replaceAll(".*ref=([^&]*).*", "$1"), StandardCharsets.UTF_8);
     }
 
     @Alors("{string} est envoyée chez le fournisseur dans sa langue")
     public void dansSaLangue(String nom) {
-        assertThat(adresse).endsWith("&lang=" + session.vue(nom).get("langue").asText());
+        assertThat(adresse).endsWith("&lang=" + session.vue(nom).get("langue").asString());
     }
 
     private static String signature(byte[] corps, String secret) throws Exception {
@@ -131,7 +131,7 @@ public class EtapesSessionVerificationIdentite {
     public void etat(String nom, String etat) throws Exception {
         MockHttpServletResponse r = session.depuisSession(nom, get("/api/v1/signataire/verification-identite/" + verification), null);
         assertThat(r.getStatus()).isEqualTo(200);
-        assertThat(api.corps().get("etat").asText()).isEqualTo(etat);
+        assertThat(api.corps().get("etat").asString()).isEqualTo(etat);
     }
 
     @Quand("{string} consulte la vérification d'une autre session")

@@ -1,7 +1,7 @@
 package ca.vinaitsolution.vinasign.enveloppe.infrastructure.preuve;
 
 import ca.vinaitsolution.vinasign.enveloppe.application.port.EmballagePreuve;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.UncheckedIOException;
@@ -23,7 +23,7 @@ class EmballageZip implements EmballagePreuve {
 
     @Override
     public byte[] json(Object valeur) {
-        return ca.vinaitsolution.vinasign.commun.infrastructure.Json.ecrire(json.copy().enable(com.fasterxml.jackson.databind.SerializationFeature.INDENT_OUTPUT),
+        return ca.vinaitsolution.vinasign.commun.infrastructure.Json.ecrire(json.rebuild().enable(tools.jackson.databind.SerializationFeature.INDENT_OUTPUT).build(),
                 valeur, "Contenu du dossier de preuve").getBytes(java.nio.charset.StandardCharsets.UTF_8);
     }
 

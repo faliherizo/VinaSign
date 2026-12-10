@@ -9,7 +9,7 @@ import ca.vinaitsolution.vinasign.enveloppe.infrastructure.Pdfs;
 import ca.vinaitsolution.vinasign.signature.cle.Certificats;
 import ca.vinaitsolution.vinasign.signature.infrastructure.cle.ClePkcs12;
 import ca.vinaitsolution.vinasign.signature.infrastructure.pades.CachetPades;
-import com.fasterxml.jackson.databind.JsonNode;
+import tools.jackson.databind.JsonNode;
 import io.cucumber.java.fr.Alors;
 import io.cucumber.java.fr.Etantdonné;
 import io.cucumber.java.fr.Quand;
@@ -58,8 +58,8 @@ public class EtapesListeDeConfiance {
         List<String> codes = new ArrayList<>();
         api.executer(get("/api/v1/referentiels/motif-liste-confiance"));
         api.corps().get("valeurs").forEach(v -> {
-            if (operation.equals(v.path("attributs").path("operation").asText())) {
-                codes.add(v.get("code").asText());
+            if (operation.equals(v.path("attributs").path("operation").asString())) {
+                codes.add(v.get("code").asString());
             }
         });
         return codes;
@@ -104,14 +104,14 @@ public class EtapesListeDeConfiance {
         api.executer(get(LISTE).with(PLATEFORME));
         List<JsonNode> miens = new ArrayList<>();
         api.corps().get("historique").forEach(m -> {
-            if (empreinte.equals(m.get("empreinte").asText())) {
+            if (empreinte.equals(m.get("empreinte").asString())) {
                 miens.add(m);
             }
         });
-        assertThat(miens).extracting(m -> m.get("operation").asText()).containsExactly("ajout", "retrait");
-        assertThat(miens).allSatisfy(m -> assertThat(m.get("acteur").asText()).isEqualTo(SUJET_PLATEFORME));
+        assertThat(miens).extracting(m -> m.get("operation").asString()).containsExactly("ajout", "retrait");
+        assertThat(miens).allSatisfy(m -> assertThat(m.get("acteur").asString()).isEqualTo(SUJET_PLATEFORME));
         assertThat(miens.get(1).get("version").asLong()).isGreaterThan(miens.get(0).get("version").asLong());
-        assertThat(api.corps().get("ancres").findValuesAsText("empreinte")).doesNotContain(empreinte);
+        assertThat(api.corps().get("ancres").findValuesAsString("empreinte")).doesNotContain(empreinte);
     }
 
     @Quand("un tiers sans compte vérifie ce PDF scellé")

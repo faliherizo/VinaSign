@@ -5,8 +5,8 @@ import static org.springframework.security.test.web.servlet.request.SecurityMock
 
 import ca.vinaitsolution.vinasign.support.PostgresDeTest;
 import ca.vinaitsolution.vinasign.support.ReferentielsSql;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
@@ -15,8 +15,8 @@ import javax.sql.DataSource;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.autoconfigure.liquibase.LiquibaseDataSource;
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.springframework.boot.liquibase.autoconfigure.LiquibaseDataSource;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
@@ -56,7 +56,7 @@ class EtatApiTest {
     private List<String> codes(String referentiel) throws Exception {
         List<String> codes = new ArrayList<>();
         corps(mvc.perform(MockMvcRequestBuilders.get("/api/v1/referentiels/" + referentiel)).andReturn().getResponse()).get("valeurs")
-                .forEach(v -> codes.add(v.get("code").asText()));
+                .forEach(v -> codes.add(v.get("code").asString()));
         return codes;
     }
 
@@ -81,7 +81,7 @@ class EtatApiTest {
         String grave = impacts.get(impacts.size() - 1);
         String touche = composants.get(0);
         JsonNode avant = etat();
-        assertEquals(normal, avant.get("impact").asText());
+        assertEquals(normal, avant.get("impact").asString());
         assertEquals(composants.size(), avant.get("composants").size());
         assertTrue(codes("objectif-service").size() >= 1, "objectifs de service publiés par référentiel");
 
@@ -89,12 +89,12 @@ class EtatApiTest {
                 "impact", grave, "composants", List.of(touche), "communication", Map.of("phase", phases.get(0), "message", Map.of("fr", "Nous enquêtons."))),
                 PLATEFORME);
         assertEquals(201, ouvert.getStatus(), ouvert.getContentAsString());
-        String id = corps(ouvert).get("id").asText();
+        String id = corps(ouvert).get("id").asString();
         JsonNode pendant = etat();
-        assertEquals(grave, pendant.get("impact").asText());
-        assertEquals(grave, pendant.at("/composants/" + touche).asText());
-        assertEquals(normal, pendant.at("/composants/" + composants.get(composants.size() - 1)).asText(), "autre composant épargné");
-        assertEquals("Slowness", pendant.at("/incidents/0/titre/en").asText());
+        assertEquals(grave, pendant.get("impact").asString());
+        assertEquals(grave, pendant.at("/composants/" + touche).asString());
+        assertEquals(normal, pendant.at("/composants/" + composants.get(composants.size() - 1)).asString(), "autre composant épargné");
+        assertEquals("Slowness", pendant.at("/incidents/0/titre/en").asString());
 
         String cloture = phases.get(phases.size() - 1);
         assertEquals(200, poster("/api/v1/platform/incidents/" + id + "/updates", Map.of("phase", phases.get(1), "message", Map.of("fr", "Cause trouvée.")),
@@ -103,7 +103,7 @@ class EtatApiTest {
                 "message", Map.of("fr", "Résolu.")), PLATEFORME);
         assertFalse(corps(resolu).get("fin").isNull(), resolu.getContentAsString());
         JsonNode apres = etat();
-        assertEquals(normal, apres.get("impact").asText());
+        assertEquals(normal, apres.get("impact").asString());
         assertEquals(3, apres.at("/incidents/0/misesAJour").size(), "historique conservé");
         assertEquals(409, poster("/api/v1/platform/incidents/" + id + "/updates", Map.of("phase", phases.get(0), "message", Map.of("fr", "x")),
                 PLATEFORME).getStatus(), "incident résolu : figé");

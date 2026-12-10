@@ -6,8 +6,8 @@ import static org.springframework.security.test.web.servlet.request.SecurityMock
 import ca.vinaitsolution.vinasign.support.DnsDeTest;
 import ca.vinaitsolution.vinasign.support.PostgresDeTest;
 import ca.vinaitsolution.vinasign.support.ReferentielsSql;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 import java.nio.charset.StandardCharsets;
 import java.util.Map;
 import java.util.UUID;
@@ -17,8 +17,8 @@ import javax.sql.DataSource;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.autoconfigure.liquibase.LiquibaseDataSource;
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.springframework.boot.liquibase.autoconfigure.LiquibaseDataSource;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
@@ -86,11 +86,11 @@ class InscriptionApiTest {
             assertEquals(202, poster("/api/v1/signup", demande).getStatus(), "même réponse pour une demande déjà en attente");
             assertEquals(1, courriels(courriel), "aucun courriel multiplié");
             String jeton = jetonRecu(courriel);
-            assertEquals("courriel-a-confirmer", corps(poster("/api/v1/signup/consultation", Map.of("jeton", jeton))).get("etape").asText());
+            assertEquals("courriel-a-confirmer", corps(poster("/api/v1/signup/consultation", Map.of("jeton", jeton))).get("etape").asString());
 
             JsonNode confirmee = corps(poster("/api/v1/signup/confirmation", Map.of("jeton", jeton)));
-            assertEquals("acceptee", confirmee.get("etape").asText());
-            String org = confirmee.get("id").asText();
+            assertEquals("acceptee", confirmee.get("etape").asString());
+            String org = confirmee.get("id").asString();
             JdbcTemplate base = new JdbcTemplate(proprietaire);
             assertEquals("Clinique Nord", base.queryForObject("SELECT nom FROM organisation WHERE id = ?::uuid", String.class, org));
             assertEquals("{administrateur-organisation}", base.queryForObject(
@@ -146,30 +146,30 @@ class InscriptionApiTest {
             assertEquals(202, poster("/api/v1/signup", Map.of("organisation", "Nord", "courriel", courriel, "domaine", domaine, "langue", "fr")).getStatus());
             String jeton = jetonRecu(courriel);
             JsonNode aProuver = corps(poster("/api/v1/signup/confirmation", Map.of("jeton", jeton)));
-            assertEquals("domaine-a-prouver", aProuver.get("etape").asText());
-            assertEquals("_vinasign-verification." + domaine, aProuver.get("enregistrementDns").asText());
+            assertEquals("domaine-a-prouver", aProuver.get("etape").asString());
+            assertEquals("_vinasign-verification." + domaine, aProuver.get("enregistrementDns").asString());
             MockHttpServletResponse absent = poster("/api/v1/signup/domain-verification", Map.of("jeton", jeton));
             assertEquals(409, absent.getStatus());
-            assertTrue(corps(absent).get("type").asText().endsWith("domaine-non-prouve"));
-            DNS.publier(aProuver.get("enregistrementDns").asText(), aProuver.get("valeurDns").asText());
-            assertEquals("a-valider", corps(poster("/api/v1/signup/domain-verification", Map.of("jeton", jeton))).get("etape").asText());
+            assertTrue(corps(absent).get("type").asString().endsWith("domaine-non-prouve"));
+            DNS.publier(aProuver.get("enregistrementDns").asString(), aProuver.get("valeurDns").asString());
+            assertEquals("a-valider", corps(poster("/api/v1/signup/domain-verification", Map.of("jeton", jeton))).get("etape").asString());
 
-            String id = aProuver.get("id").asText();
+            String id = aProuver.get("id").asString();
             assertEquals(0, new JdbcTemplate(proprietaire).queryForObject("SELECT count(*) FROM organisation WHERE id = ?::uuid", Integer.class, id),
                     "rien n'est créé avant la validation");
             JsonNode liste = corps(mvc.perform(MockMvcRequestBuilders.get("/api/v1/platform/signups").with(PLATEFORME)).andReturn().getResponse());
             assertTrue(liste.toString().contains(id));
             assertEquals(403, mvc.perform(MockMvcRequestBuilders.get("/api/v1/platform/signups").with(jwt())).andReturn().getResponse().getStatus());
             assertEquals("acceptee", corps(mvc.perform(MockMvcRequestBuilders.post("/api/v1/platform/signups/" + id + "/approval").with(PLATEFORME))
-                    .andReturn().getResponse()).get("etape").asText());
+                    .andReturn().getResponse()).get("etape").asString());
             assertEquals(1, new JdbcTemplate(proprietaire).queryForObject("SELECT count(*) FROM organisation WHERE id = ?::uuid", Integer.class, id));
 
             String autre = "rh2@" + domaine;
             poster("/api/v1/signup", Map.of("organisation", "Nord bis", "courriel", autre, "domaine", domaine, "langue", "en"));
-            String idAutre = corps(poster("/api/v1/signup/consultation", Map.of("jeton", jetonRecu(autre)))).get("id").asText();
+            String idAutre = corps(poster("/api/v1/signup/consultation", Map.of("jeton", jetonRecu(autre)))).get("id").asString();
             JsonNode refusee = corps(mvc.perform(MockMvcRequestBuilders.post("/api/v1/platform/signups/" + idAutre + "/rejection").with(PLATEFORME)
                     .contentType(MediaType.APPLICATION_JSON).content("{\"motif\":\"Doublon\"}")).andReturn().getResponse());
-            assertEquals("refusee", refusee.get("etape").asText());
+            assertEquals("refusee", refusee.get("etape").asString());
             assertEquals(404, mvc.perform(MockMvcRequestBuilders.post("/api/v1/platform/signups/" + UUID.randomUUID() + "/approval").with(PLATEFORME))
                     .andReturn().getResponse().getStatus());
         }

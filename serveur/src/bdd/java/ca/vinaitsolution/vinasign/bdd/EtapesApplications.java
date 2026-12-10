@@ -9,8 +9,8 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 
 import ca.vinaitsolution.vinasign.acces.infrastructure.securite.JetonsProprietes;
 import ca.vinaitsolution.vinasign.support.ApplicationsDeTest;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.node.ObjectNode;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.node.ObjectNode;
 import com.nimbusds.jose.jwk.JWK;
 import com.nimbusds.jose.jwk.JWKSet;
 import com.nimbusds.jose.jwk.RSAKey;
@@ -27,7 +27,7 @@ import java.util.Map;
 import java.util.UUID;
 import javax.sql.DataSource;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.autoconfigure.liquibase.LiquibaseDataSource;
+import org.springframework.boot.liquibase.autoconfigure.LiquibaseDataSource;
 import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.mock.web.MockHttpServletResponse;
@@ -74,7 +74,7 @@ public class EtapesApplications {
 
     private String premierCode(String referentiel) throws Exception {
         return api.json().readTree(api.executer(get("/api/v1/referentiels/" + referentiel)).getContentAsString())
-                .get("valeurs").get(0).get("code").asText();
+                .get("valeurs").get(0).get("code").asString();
     }
 
     private MockHttpServletResponse enregistrer(JwtRequestPostProcessor qui, RSAKey cle) throws Exception {
@@ -107,7 +107,7 @@ public class EtapesApplications {
     public void enregistrerApplication(String organisation, String cle) throws Exception {
         MockHttpServletResponse r = enregistrer(administrateurDe(organisations.get(organisation)), cle(cle));
         if (r.getStatus() == 201) {
-            application = api.corps().get("clientId").asText();
+            application = api.corps().get("clientId").asString();
             applicationDeCle.put(cle, application);
             organisationDeApplication.put(application, organisation);
         }
@@ -135,7 +135,7 @@ public class EtapesApplications {
     public void obtientJeton(String cle) throws Exception {
         MockHttpServletResponse r = demanderJeton(application, cle(cle));
         assertThat(r.getStatus()).as(r.getContentAsString()).isEqualTo(200);
-        jeton = api.corps().get("access_token").asText();
+        jeton = api.corps().get("access_token").asString();
     }
 
     @Alors("l'application n'obtient pas de jeton avec la clé {string}")
@@ -190,7 +190,7 @@ public class EtapesApplications {
                 .map(Map.Entry::getKey).findFirst().orElseThrow();
         publier(organisation, clientId, cle);
         application = clientId;
-        assertThat(api.corps().get("type").asText()).endsWith("/application-introuvable");
+        assertThat(api.corps().get("type").asString()).endsWith("/application-introuvable");
     }
 
     @Quand("l'administrateur de {string} révoque l'application")
@@ -203,6 +203,6 @@ public class EtapesApplications {
         MockHttpServletResponse r = api.executer(get("/api/v1/jeton").header("Authorization", "Bearer " + jeton));
         assertThat(r.getStatus()).isEqualTo(403);
         JsonNode corps = api.corps();
-        assertThat(corps.get("type").asText()).endsWith("/application-revoquee");
+        assertThat(corps.get("type").asString()).endsWith("/application-revoquee");
     }
 }

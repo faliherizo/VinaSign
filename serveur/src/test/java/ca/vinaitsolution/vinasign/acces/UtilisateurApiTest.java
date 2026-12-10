@@ -8,16 +8,16 @@ import ca.vinaitsolution.vinasign.support.FournisseurIdentiteDeTest;
 import ca.vinaitsolution.vinasign.support.FournisseurIdentiteDeTest.Personne;
 import ca.vinaitsolution.vinasign.support.PostgresDeTest;
 import ca.vinaitsolution.vinasign.support.ReferentielsSql;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 import java.util.List;
 import java.util.UUID;
 import javax.sql.DataSource;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.autoconfigure.liquibase.LiquibaseDataSource;
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.springframework.boot.liquibase.autoconfigure.LiquibaseDataSource;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.HttpMethod;
@@ -52,7 +52,7 @@ class UtilisateurApiTest {
                 UUID.randomUUID(), plateforme.courriel());
         MockHttpServletResponse r = appel(HttpMethod.POST, "/api/v1/organisations", plateforme, "{\"nom\":\"Clinique\"}");
         assertEquals(201, r.getStatus(), r.getContentAsString());
-        organisation = UUID.fromString(corps(r).get("id").asText());
+        organisation = UUID.fromString(corps(r).get("id").asString());
     }
 
     private static String courriel(String prefixe) {
@@ -81,7 +81,7 @@ class UtilisateurApiTest {
         MockHttpServletResponse r = appel(HttpMethod.POST, "/api/v1/utilisateurs", admin,
                 "{\"courriel\":\"" + invite.courriel() + "\",\"roles\":[\"" + liste + "\"]}");
         assertEquals(201, r.getStatus(), r.getContentAsString());
-        return UUID.fromString(corps(r).get("id").asText());
+        return UUID.fromString(corps(r).get("id").asString());
     }
 
     @Test
@@ -89,15 +89,15 @@ class UtilisateurApiTest {
         Personne admin = administrateur();
         MockHttpServletResponse moi = appel(HttpMethod.GET, "/api/v1/moi", admin, null);
         assertEquals(200, moi.getStatus(), moi.getContentAsString());
-        assertEquals(organisation.toString(), corps(moi).get("organisation").asText());
-        assertEquals(List.of("administrateur-organisation"), List.of(corps(moi).get("roles").get(0).asText()));
-        assertTrue(corps(moi).get("acteur").asText().startsWith("utilisateur:"), "l'acteur est opaque, jamais le courriel");
+        assertEquals(organisation.toString(), corps(moi).get("organisation").asString());
+        assertEquals(List.of("administrateur-organisation"), List.of(corps(moi).get("roles").get(0).asString()));
+        assertTrue(corps(moi).get("acteur").asString().startsWith("utilisateur:"), "l'acteur est opaque, jamais le courriel");
 
         Personne preparateur = Personne.sansMfa(courriel("prep"));
         inviter(admin, preparateur, "preparateur");
         JsonNode liste = corps(appel(HttpMethod.GET, "/api/v1/utilisateurs", admin, null));
         assertEquals(2, liste.size(), "l'administrateur et le préparateur, rien d'une autre organisation");
-        assertEquals(List.of("preparateur"), List.of(corps(appel(HttpMethod.GET, "/api/v1/moi", preparateur, null)).get("roles").get(0).asText()),
+        assertEquals(List.of("preparateur"), List.of(corps(appel(HttpMethod.GET, "/api/v1/moi", preparateur, null)).get("roles").get(0).asString()),
                 "un rôle sans exigence de MFA est accordé sans MFA");
     }
 
@@ -144,9 +144,9 @@ class UtilisateurApiTest {
         MockHttpServletResponse plateformeRefusee = appel(HttpMethod.PUT, "/api/v1/utilisateurs/" + id + "/roles", admin,
                 "{\"roles\":[\"administrateur-plateforme\"]}");
         assertEquals(422, plateformeRefusee.getStatus());
-        assertTrue(corps(plateformeRefusee).get("type").asText().endsWith("/role-non-attribuable"));
+        assertTrue(corps(plateformeRefusee).get("type").asString().endsWith("/role-non-attribuable"));
         assertEquals(200, appel(HttpMethod.PUT, "/api/v1/utilisateurs/" + id + "/roles", admin, "{\"roles\":[\"preparateur\"]}").getStatus());
-        assertEquals("preparateur", corps(appel(HttpMethod.GET, "/api/v1/moi", auditeur, null)).get("roles").get(0).asText());
+        assertEquals("preparateur", corps(appel(HttpMethod.GET, "/api/v1/moi", auditeur, null)).get("roles").get(0).asString());
 
         assertEquals(200, appel(HttpMethod.POST, "/api/v1/utilisateurs/" + id + "/desactivation", admin, null).getStatus());
         assertEquals(401, appel(HttpMethod.GET, "/api/v1/moi", auditeur, null).getStatus(), "désactivé : refusé à la requête suivante");
@@ -181,6 +181,6 @@ class UtilisateurApiTest {
         appel(HttpMethod.POST, "/api/v1/organisations/" + organisation + "/suspension", plateforme, null);
         MockHttpServletResponse r = appel(HttpMethod.GET, "/api/v1/utilisateurs", admin, null);
         assertEquals(403, r.getStatus());
-        assertTrue(corps(r).get("type").asText().endsWith("/organisation-suspendue"));
+        assertTrue(corps(r).get("type").asString().endsWith("/organisation-suspendue"));
     }
 }

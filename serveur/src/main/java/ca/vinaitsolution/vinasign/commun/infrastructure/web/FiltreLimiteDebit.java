@@ -3,7 +3,7 @@ package ca.vinaitsolution.vinasign.commun.infrastructure.web;
 import ca.vinaitsolution.vinasign.commun.application.LimiterDebit;
 import ca.vinaitsolution.vinasign.commun.application.port.ContexteAccesCourant;
 import ca.vinaitsolution.vinasign.commun.domain.ContexteAcces;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import io.micrometer.core.instrument.MeterRegistry;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;

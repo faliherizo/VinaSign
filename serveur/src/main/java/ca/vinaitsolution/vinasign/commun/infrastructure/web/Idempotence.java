@@ -4,8 +4,8 @@ import ca.vinaitsolution.vinasign.commun.application.port.ContexteAccesCourant;
 import ca.vinaitsolution.vinasign.commun.application.port.RequetesIdempotentes;
 import ca.vinaitsolution.vinasign.commun.domain.ErreurMetier.Nature;
 import ca.vinaitsolution.vinasign.commun.domain.RequeteIdempotenteRefusee;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.SerializationFeature;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.SerializationFeature;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
@@ -38,8 +38,8 @@ public class Idempotence {
         this.requetes = requetes;
         this.acces = acces;
         this.json = json;
-        this.canonique = json.copy().configure(SerializationFeature.ORDER_MAP_ENTRIES_BY_KEYS, true)
-                .configure(com.fasterxml.jackson.databind.MapperFeature.SORT_PROPERTIES_ALPHABETICALLY, true);
+        this.canonique = json.rebuild().enable(SerializationFeature.ORDER_MAP_ENTRIES_BY_KEYS)
+                .enable(tools.jackson.databind.MapperFeature.SORT_PROPERTIES_ALPHABETICALLY).build();
         this.horloge = horloge;
     }
 

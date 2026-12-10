@@ -9,9 +9,9 @@ import ca.vinaitsolution.vinasign.commun.domain.Condensats;
 import ca.vinaitsolution.vinasign.enveloppe.application.ExpirerEnveloppes;
 import ca.vinaitsolution.vinasign.enveloppe.infrastructure.Bureautique;
 import ca.vinaitsolution.vinasign.enveloppe.infrastructure.Pdfs;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.node.ArrayNode;
-import com.fasterxml.jackson.databind.node.ObjectNode;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.node.ArrayNode;
+import tools.jackson.databind.node.ObjectNode;
 import io.cucumber.datatable.DataTable;
 import io.cucumber.java.fr.Alors;
 import io.cucumber.java.fr.Etantdonné;
@@ -41,7 +41,7 @@ public class EtapesEnveloppeDocument {
 
     /** Accès direct : Api est un mandataire de portée scénario, ses champs ne se lisent pas à travers lui. */
     @Autowired
-    com.fasterxml.jackson.databind.ObjectMapper json;
+    tools.jackson.databind.ObjectMapper json;
 
     @Autowired
     ExpirerEnveloppes expiration;
@@ -67,9 +67,9 @@ public class EtapesEnveloppeDocument {
         MockHttpServletResponse r = enveloppes.appel(acteur, post("/api/v1/envelopes/" + enveloppes.enveloppe() + "/documents"), null);
         if (r.getStatus() == 201) {
             JsonNode d = enveloppes.corps(r);
-            depot = d.get("id").asText();
-            urlDepot = URI.create(d.get("url").asText()).getPath();
-            expirationDepot = Instant.parse(d.get("expireLe").asText());
+            depot = d.get("id").asString();
+            urlDepot = URI.create(d.get("url").asString()).getPath();
+            expirationDepot = Instant.parse(d.get("expireLe").asString());
         }
     }
 
@@ -151,15 +151,15 @@ public class EtapesEnveloppeDocument {
     @Alors("la version originale du document porte l'empreinte SHA-256 du fichier déposé et {int} pages")
     public void versionOriginale(int pages) throws Exception {
         JsonNode version = enveloppes.corps(api.reponse()).get("documents").get(0);
-        assertThat(version.get("nature").asText()).isEqualTo("original");
-        assertThat(version.get("sha256").asText()).isEqualTo(Condensats.sha256Hex(fichier));
+        assertThat(version.get("nature").asString()).isEqualTo("original");
+        assertThat(version.get("sha256").asString()).isEqualTo(Condensats.sha256Hex(fichier));
         assertThat(version.get("pages").asInt()).isEqualTo(pages);
     }
 
     @Alors("la version originale du document compte {int} page(s)")
     public void pagesConverties(int pages) throws Exception {
         JsonNode version = enveloppes.corps(api.reponse()).get("documents").get(0);
-        assertThat(version.get("nature").asText()).isEqualTo("original");
+        assertThat(version.get("nature").asString()).isEqualTo("original");
         assertThat(version.get("pages").asInt()).isEqualTo(pages);
     }
 
@@ -236,7 +236,7 @@ public class EtapesEnveloppeDocument {
         assertThat(api.reponse().getStatus()).as(api.reponse().getContentAsString()).isEqualTo(200);
         JsonNode champs = enveloppes.corps(api.reponse());
         assertThat(champs.size()).isEqualTo(total);
-        assertThat(champs.findValuesAsText("signataire").stream().filter(enveloppes.signataires.get(signataire)::equals).count()).isEqualTo(pour);
+        assertThat(champs.findValuesAsString("signataire").stream().filter(enveloppes.signataires.get(signataire)::equals).count()).isEqualTo(pour);
     }
 
     @Alors("chaque signataire de l'enveloppe a exactement une zone de signature")
@@ -246,7 +246,7 @@ public class EtapesEnveloppeDocument {
         for (String id : enveloppes.signataires.values()) {
             long zones = 0;
             for (JsonNode c : champs) {
-                if (c.get("signataire").asText().equals(id) && c.get("type").asText().equals(signature)) {
+                if (c.get("signataire").asString().equals(id) && c.get("type").asString().equals(signature)) {
                     zones++;
                 }
             }
@@ -270,14 +270,14 @@ public class EtapesEnveloppeDocument {
         List<Integer> pages = new ArrayList<>();
         champs.forEach(c -> {
             pages.add(c.get("page").asInt());
-            assertThat(c.get("signataire").asText()).isEqualTo(enveloppes.signataires.get(signataire));
+            assertThat(c.get("signataire").asString()).isEqualTo(enveloppes.signataires.get(signataire));
         });
         assertThat(pages).containsExactly(1, 2);
     }
 
     @Alors("le refus de l'API des enveloppes nomme {string}")
     public void messageNomme(String attendu) throws Exception {
-        assertThat(enveloppes.corps(api.reponse()).get("detail").asText()).contains(attendu);
+        assertThat(enveloppes.corps(api.reponse()).get("detail").asString()).contains(attendu);
     }
 
     // ---------------------------------------------------------------- téléchargement (TelechargerDocument)

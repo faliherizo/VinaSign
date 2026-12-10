@@ -2,12 +2,12 @@ package ca.vinaitsolution.vinasign.support;
 
 import ca.vinaitsolution.vinasign.referentiel.domain.TypeReferentiel;
 import ca.vinaitsolution.vinasign.referentiel.domain.ValeurReferentiel;
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.ObjectMapper;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import javax.sql.DataSource;
-import org.springframework.boot.autoconfigure.liquibase.LiquibaseDataSource;
+import org.springframework.boot.liquibase.autoconfigure.LiquibaseDataSource;
 import org.springframework.boot.test.context.TestComponent;
 import org.springframework.jdbc.core.namedparam.MapSqlParameterSource;
 import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
@@ -66,7 +66,7 @@ public class ReferentielsSql {
     private String ecrire(Map<String, String> carte) {
         try {
             return json.writeValueAsString(carte);
-        } catch (JsonProcessingException e) {
+        } catch (JacksonException e) {
             throw new IllegalStateException(e);
         }
     }

@@ -8,7 +8,7 @@ import ca.vinaitsolution.vinasign.support.ApplicationsDeTest.Application;
 import ca.vinaitsolution.vinasign.support.InvitationsCapturees;
 import ca.vinaitsolution.vinasign.support.PostgresDeTest;
 import ca.vinaitsolution.vinasign.support.ReferentielsSql;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import java.time.Instant;
 import java.util.List;
 import java.util.Map;
@@ -16,8 +16,8 @@ import java.util.UUID;
 import javax.sql.DataSource;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.autoconfigure.liquibase.LiquibaseDataSource;
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.springframework.boot.liquibase.autoconfigure.LiquibaseDataSource;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
@@ -62,7 +62,7 @@ class PreparationPortailApiTest {
         MockHttpServletResponse creee = appel(MockMvcRequestBuilders.post("/api/v1/envelopes"), preparateur, Map.of("externalReference", "P-" + UUID.randomUUID(),
                 "mode", "empreinte", "expiresAt", Instant.now().plusSeconds(86400).toString()));
         assertEquals(201, creee.getStatus(), creee.getContentAsString());
-        String id = json.readTree(creee.getContentAsString()).get("id").asText();
+        String id = json.readTree(creee.getContentAsString()).get("id").asString();
         assertEquals(200, appel(MockMvcRequestBuilders.put("/api/v1/envelopes/" + id + "/signers"), preparateur, List.of(Map.of("nom", "Zoé",
                 "courriel", "zoe@exemple.ca", "langue", "fr", "type", "invite", "ordre", 1))).getStatus());
         assertEquals(200, appel(MockMvcRequestBuilders.post("/api/v1/envelopes/" + id + "/send"), preparateur, null).getStatus());
@@ -103,7 +103,7 @@ class PreparationPortailApiTest {
     void l_auditeur_lit_les_enveloppes_du_portail_sans_les_modifier() throws Exception {
         UUID org = applications.enregistrer("enveloppes-lire").organisation();
         String id = json.readTree(appel(MockMvcRequestBuilders.post("/api/v1/envelopes"), utilisateur(org, "preparateur"), Map.of("externalReference",
-                "A-" + UUID.randomUUID(), "mode", "empreinte", "expiresAt", Instant.now().plusSeconds(86400).toString())).getContentAsString()).get("id").asText();
+                "A-" + UUID.randomUUID(), "mode", "empreinte", "expiresAt", Instant.now().plusSeconds(86400).toString())).getContentAsString()).get("id").asString();
         JwtRequestPostProcessor auditeur = utilisateur(org, "auditeur");
         assertEquals(200, appel(MockMvcRequestBuilders.get("/api/v1/envelopes/" + id), auditeur, null).getStatus());
         assertEquals(200, appel(MockMvcRequestBuilders.get("/api/v1/envelopes/" + id + "/preuve/integrite"), auditeur, null).getStatus());

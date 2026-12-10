@@ -5,7 +5,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 
 import ca.vinaitsolution.vinasign.support.InvitationsCapturees;
-import com.fasterxml.jackson.databind.JsonNode;
+import tools.jackson.databind.JsonNode;
 import io.cucumber.java.fr.Alors;
 import io.cucumber.java.fr.Etantdonné;
 import io.cucumber.java.fr.Quand;
@@ -44,7 +44,7 @@ public class EtapesEnveloppeSignataire {
 
     /** Accès direct : Api est un mandataire de portée scénario, ses champs ne se lisent pas à travers lui. */
     @Autowired
-    com.fasterxml.jackson.databind.ObjectMapper json;
+    tools.jackson.databind.ObjectMapper json;
 
     @Autowired
     InvitationsCapturees invitations;
@@ -125,8 +125,8 @@ public class EtapesEnveloppeSignataire {
         MockHttpServletResponse r = ouvrir(lien);
         assertThat(r.getStatus()).as(r.getContentAsString()).isEqualTo(200);
         JsonNode corps = enveloppes.corps(r);
-        sessions.put(nom, corps.get("jetonSession").asText());
-        consentements.put(nom, corps.get("versionConsentement").asText());
+        sessions.put(nom, corps.get("jetonSession").asString());
+        consentements.put(nom, corps.get("versionConsentement").asString());
     }
 
     @Quand("{string} consent à signer électroniquement")
@@ -155,8 +155,8 @@ public class EtapesEnveloppeSignataire {
     @Alors("{string} ne voit que ses champs, dont {string}")
     public void sesChamps(String nom, String libelle) throws Exception {
         JsonNode champs = champs(nom);
-        assertThat(champs.findValuesAsText("signataire")).containsOnly(enveloppes.signataires.get(nom));
-        assertThat(champs.findValuesAsText("libelle")).contains(libelle);
+        assertThat(champs.findValuesAsString("signataire")).containsOnly(enveloppes.signataires.get(nom));
+        assertThat(champs.findValuesAsString("libelle")).contains(libelle);
     }
 
     @Alors("{string} se voit poser une zone de signature à son nom sur la dernière page")
@@ -164,13 +164,13 @@ public class EtapesEnveloppeSignataire {
         String signature = enveloppes.codeExistant("type-champ", "signature");
         JsonNode zone = null;
         for (JsonNode c : champs(nom)) {
-            if (c.get("type").asText().equals(signature)) {
+            if (c.get("type").asString().equals(signature)) {
                 zone = c;
             }
         }
         assertThat(zone).as("zone de signature posée à l'envoi").isNotNull();
         assertThat(zone.get("page").asInt()).isEqualTo(2);
-        assertThat(zone.get("libelle").asText()).endsWith(nom);
+        assertThat(zone.get("libelle").asString()).endsWith(nom);
     }
 
     // ---------------------------------------------------------------- signature
@@ -178,16 +178,16 @@ public class EtapesEnveloppeSignataire {
     /** Valeur de chaque champ à saisir, selon son mode de saisie lu au référentiel ; les zones de signature se remplissent en signant. */
     private Map<String, String> valeurs(String nom, String libelleOmis) throws Exception {
         Map<String, String> saisie = new HashMap<>();
-        enveloppes.valeurs("type-champ").forEach(v -> saisie.put(v.get("code").asText(), v.path("attributs").path("saisie").asText()));
+        enveloppes.valeurs("type-champ").forEach(v -> saisie.put(v.get("code").asString(), v.path("attributs").path("saisie").asString()));
         Map<String, String> valeurs = new HashMap<>();
         for (JsonNode c : champs(nom)) {
-            if (c.get("libelle").asText().equals(libelleOmis)) {
+            if (c.get("libelle").asString().equals(libelleOmis)) {
                 continue;
             }
-            switch (saisie.getOrDefault(c.get("type").asText(), "")) {
-                case "date" -> valeurs.put(c.get("id").asText(), LocalDate.now().toString());
-                case "case" -> valeurs.put(c.get("id").asText(), "true");
-                case "texte" -> valeurs.put(c.get("id").asText(), TEXTE_SAISI);
+            switch (saisie.getOrDefault(c.get("type").asString(), "")) {
+                case "date" -> valeurs.put(c.get("id").asString(), LocalDate.now().toString());
+                case "case" -> valeurs.put(c.get("id").asString(), "true");
+                case "texte" -> valeurs.put(c.get("id").asString(), TEXTE_SAISI);
                 default -> { }
             }
         }
@@ -242,7 +242,7 @@ public class EtapesEnveloppeSignataire {
     @Quand("{string} refuse de signer, pour un motif du référentiel")
     public void refuser(String nom) throws Exception {
         signataire(post("/api/v1/signataire/refus"), nom, Map.of("motif", enveloppes.code("motif-refus",
-                v -> !"true".equals(v.path("attributs").path("precisionRequise").asText()))));
+                v -> !"true".equals(v.path("attributs").path("precisionRequise").asString()))));
     }
 
     @Quand("on demande le document à signer sans session de signataire")
@@ -270,7 +270,7 @@ public class EtapesEnveloppeSignataire {
     @Alors("tous les signataires de l'enveloppe ont signé")
     public void tousSigne() throws Exception {
         JsonNode s = enveloppes.consulter().get("signataires");
-        assertThat(s.findValuesAsText("statut")).hasSize(enveloppes.signataires.size()).containsOnly("signe");
+        assertThat(s.findValuesAsString("statut")).hasSize(enveloppes.signataires.size()).containsOnly("signe");
     }
 
     @Alors("les signatures de l'enveloppe sont consignées dans l'ordre comme {string}")

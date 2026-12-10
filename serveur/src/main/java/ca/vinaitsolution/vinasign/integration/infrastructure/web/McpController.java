@@ -4,9 +4,9 @@ import ca.vinaitsolution.vinasign.integration.infrastructure.mcp.ServeurMcp;
 
 import ca.vinaitsolution.vinasign.commun.application.port.ContexteAccesCourant;
 import ca.vinaitsolution.vinasign.commun.domain.ContexteAcces;
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 import java.util.Map;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
@@ -51,7 +51,7 @@ public class McpController {
         JsonNode message;
         try {
             message = json.readTree(corps == null ? "" : corps);
-        } catch (JsonProcessingException illisible) {
+        } catch (JacksonException illisible) {
             return ResponseEntity.badRequest().body(ServeurMcp.erreur(null, -32700, "Corps JSON illisible."));
         }
         if (message != null && message.isArray()) {

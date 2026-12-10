@@ -20,8 +20,8 @@ import org.bouncycastle.asn1.x509.Extension;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 
-import com.fasterxml.jackson.core.type.TypeReference;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.core.type.TypeReference;
+import tools.jackson.databind.ObjectMapper;
 
 import ca.vinaitsolution.vinasign.servicesconfiance.ServiceEssai;
 import ca.vinaitsolution.vinasign.servicesconfiance.autorite.application.EmettreCertificat;

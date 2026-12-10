@@ -10,8 +10,8 @@ import ca.vinaitsolution.vinasign.support.ApplicationsDeTest;
 import ca.vinaitsolution.vinasign.support.ApplicationsDeTest.Application;
 import ca.vinaitsolution.vinasign.support.PostgresDeTest;
 import ca.vinaitsolution.vinasign.support.ReferentielsSql;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 import com.sun.net.httpserver.HttpExchange;
 import com.sun.net.httpserver.HttpServer;
 import java.math.BigInteger;
@@ -58,8 +58,8 @@ import org.bouncycastle.tsp.TimeStampTokenGenerator;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.autoconfigure.liquibase.LiquibaseDataSource;
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.springframework.boot.liquibase.autoconfigure.LiquibaseDataSource;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
@@ -170,7 +170,7 @@ class HorodatageApiTest {
     }
 
     private String type(MockHttpServletResponse r) throws Exception {
-        String t = corps(r).path("type").asText();
+        String t = corps(r).path("type").asString();
         return t.substring(t.lastIndexOf('/') + 1);
     }
 
@@ -191,14 +191,14 @@ class HorodatageApiTest {
         MockHttpServletResponse r = horodater(jeton(app, "horodatage"), sha256);
         assertEquals(200, r.getStatus(), r.getContentAsString());
         JsonNode rendu = corps(r);
-        TimeStampToken jeton = new TimeStampToken(new CMSSignedData(Base64.getDecoder().decode(rendu.get("jeton").asText())));
+        TimeStampToken jeton = new TimeStampToken(new CMSSignedData(Base64.getDecoder().decode(rendu.get("jeton").asString())));
         assertEquals(sha256, HexFormat.of().formatHex(jeton.getTimeStampInfo().getMessageImprintDigest()));
         assertEquals(TSPAlgorithms.SHA256, jeton.getTimeStampInfo().getMessageImprintAlgOID());
-        assertEquals(jeton.getTimeStampInfo().getSerialNumber().toString(16), rendu.get("numeroSerie").asText());
-        assertEquals(jeton.getTimeStampInfo().getGenTime().toInstant().toString(), java.time.Instant.parse(rendu.get("horodatage").asText()).toString());
+        assertEquals(jeton.getTimeStampInfo().getSerialNumber().toString(16), rendu.get("numeroSerie").asString());
+        assertEquals(jeton.getTimeStampInfo().getGenTime().toInstant().toString(), java.time.Instant.parse(rendu.get("horodatage").asString()).toString());
 
         JsonNode u = corps(usage(jeton(app, "horodatage"), null));
-        assertEquals(moisCourant(), u.get("mois").asText());
+        assertEquals(moisCourant(), u.get("mois").asString());
         assertEquals(1, u.get("horodatages").asLong());
         assertTrue(u.get("quota").asLong() > 0, "le plan par défaut porte un quota");
         assertEquals(1, corps(usage(administrateur(app.organisation()), moisCourant())).get("horodatages").asLong(),

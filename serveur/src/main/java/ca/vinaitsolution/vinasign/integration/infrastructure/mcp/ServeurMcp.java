@@ -6,9 +6,9 @@ import ca.vinaitsolution.vinasign.commun.application.port.JournalAudit;
 import ca.vinaitsolution.vinasign.commun.domain.EvenementAudit;
 import ca.vinaitsolution.vinasign.commun.domain.IdentifiantOrganisation;
 import ca.vinaitsolution.vinasign.commun.infrastructure.Json;
-import com.fasterxml.jackson.core.type.TypeReference;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.core.type.TypeReference;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 import java.time.Clock;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -50,7 +50,7 @@ public class ServeurMcp {
 
     /** Réponse JSON-RPC au message ; vide pour une notification, qui n'appelle pas de réponse. */
     public Optional<Map<String, Object>> traiter(IdentifiantOrganisation organisation, String application, JsonNode message) {
-        if (message == null || !message.isObject() || !"2.0".equals(message.path("jsonrpc").asText())) {
+        if (message == null || !message.isObject() || !"2.0".equals(message.path("jsonrpc").asString())) {
             return Optional.of(erreur(null, REQUETE_INVALIDE, "Message JSON-RPC 2.0 attendu."));
         }
         JsonNode id = message.get("id");
@@ -58,17 +58,17 @@ public class ServeurMcp {
             return Optional.empty();
         }
         JsonNode params = message.path("params");
-        return Optional.of(switch (message.path("method").asText("")) {
+        return Optional.of(switch (message.path("method").asString("")) {
             case "initialize" -> succes(id, initialiser(params));
             case "ping" -> succes(id, Map.of());
             case "tools/list" -> succes(id, Map.of("tools", outils.values().stream().map(ServeurMcp::description).toList()));
             case "tools/call" -> appeler(organisation, application, id, params);
-            default -> erreur(id, METHODE_INCONNUE, "Méthode inconnue : " + message.path("method").asText(""));
+            default -> erreur(id, METHODE_INCONNUE, "Méthode inconnue : " + message.path("method").asString(""));
         });
     }
 
     private static Map<String, Object> initialiser(JsonNode params) {
-        String demandee = params.path("protocolVersion").asText("");
+        String demandee = params.path("protocolVersion").asString("");
         return Map.of("protocolVersion", VERSIONS.contains(demandee) ? demandee : VERSIONS.get(0),
                 "capabilities", Map.of("tools", Map.of("listChanged", false)),
                 "serverInfo", Map.of("name", "vinasign", "title", "VinaSign — signature électronique", "version", "1.0.0"),
@@ -81,9 +81,9 @@ public class ServeurMcp {
     }
 
     private Map<String, Object> appeler(IdentifiantOrganisation organisation, String application, JsonNode id, JsonNode params) {
-        OutilMcp outil = outils.get(params.path("name").asText(""));
+        OutilMcp outil = outils.get(params.path("name").asString(""));
         if (outil == null) {
-            return erreur(id, PARAMETRES_INVALIDES, "Outil inconnu : " + params.path("name").asText(""));
+            return erreur(id, PARAMETRES_INVALIDES, "Outil inconnu : " + params.path("name").asString(""));
         }
         JsonNode brut = params.path("arguments");
         if (!brut.isMissingNode() && !brut.isNull() && !brut.isObject()) {

@@ -9,8 +9,8 @@ import ca.vinaitsolution.vinasign.support.ApplicationsDeTest;
 import ca.vinaitsolution.vinasign.support.ApplicationsDeTest.Application;
 import ca.vinaitsolution.vinasign.support.PostgresDeTest;
 import ca.vinaitsolution.vinasign.support.ReferentielsSql;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 import java.time.Instant;
 import java.util.List;
 import java.util.Map;
@@ -18,8 +18,8 @@ import java.util.UUID;
 import javax.sql.DataSource;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.autoconfigure.liquibase.LiquibaseDataSource;
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.springframework.boot.liquibase.autoconfigure.LiquibaseDataSource;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
@@ -61,7 +61,7 @@ class OrganisationApiTest {
     private UUID creer(String nom) throws Exception {
         MockHttpServletResponse r = post("/api/v1/organisations", "{\"nom\":\"" + nom + "\"}", administrateur());
         assertEquals(201, r.getStatus(), r.getContentAsString());
-        UUID id = UUID.fromString(corps(r).get("id").asText());
+        UUID id = UUID.fromString(corps(r).get("id").asString());
         assertEquals("/api/v1/organisations/" + id, r.getHeader("Location"));
         return id;
     }
@@ -86,17 +86,17 @@ class OrganisationApiTest {
         Application app = applications.enregistrer(organisation, "enveloppes-lire");
         MockHttpServletResponse emis = demanderJeton(app);
         assertEquals(200, emis.getStatus(), emis.getContentAsString());
-        String jeton = corps(emis).get("access_token").asText();
+        String jeton = corps(emis).get("access_token").asString();
         assertEquals(200, api(jeton).getStatus());
 
         MockHttpServletResponse suspension = post("/api/v1/organisations/" + organisation + "/suspension", null, administrateur());
         assertEquals(200, suspension.getStatus());
-        assertEquals("suspendue", corps(suspension).get("statut").asText());
+        assertEquals("suspendue", corps(suspension).get("statut").asString());
 
         MockHttpServletResponse refus = api(jeton);
         assertEquals(403, refus.getStatus(), "un jeton encore valide ne sert plus");
         assertEquals(MediaType.APPLICATION_PROBLEM_JSON_VALUE, refus.getContentType());
-        assertTrue(corps(refus).get("type").asText().endsWith("/organisation-suspendue"));
+        assertTrue(corps(refus).get("type").asString().endsWith("/organisation-suspendue"));
         assertEquals(401, demanderJeton(app).getStatus(), "aucun nouveau jeton pour une organisation suspendue");
 
         assertEquals(200, post("/api/v1/organisations/" + organisation + "/reactivation", null, administrateur()).getStatus());
@@ -125,8 +125,8 @@ class OrganisationApiTest {
         MockHttpServletResponse r = mvc.perform(MockMvcRequestBuilders.get("/api/v1/organisations/" + organisation)
                 .with(administrateur())).andReturn().getResponse();
         assertEquals(200, r.getStatus());
-        assertEquals("Consultée", corps(r).get("nom").asText());
-        assertEquals("active", corps(r).get("statut").asText());
+        assertEquals("Consultée", corps(r).get("nom").asString());
+        assertEquals("active", corps(r).get("statut").asString());
         assertNotNull(corps(r).get("creeLe"));
     }
 
@@ -144,12 +144,12 @@ class OrganisationApiTest {
     void les_erreurs_sont_typees() throws Exception {
         MockHttpServletResponse inconnue = post("/api/v1/organisations/" + UUID.randomUUID() + "/suspension", null, administrateur());
         assertEquals(404, inconnue.getStatus());
-        assertTrue(corps(inconnue).get("type").asText().endsWith("/organisation-introuvable"));
+        assertTrue(corps(inconnue).get("type").asString().endsWith("/organisation-introuvable"));
 
         UUID organisation = creer("Déjà active");
         MockHttpServletResponse conflit = post("/api/v1/organisations/" + organisation + "/reactivation", null, administrateur());
         assertEquals(409, conflit.getStatus());
-        assertTrue(corps(conflit).get("type").asText().endsWith("/transition-organisation-interdite"));
+        assertTrue(corps(conflit).get("type").asString().endsWith("/transition-organisation-interdite"));
 
         assertEquals(400, post("/api/v1/organisations", "{\"nom\":\"\"}", administrateur()).getStatus());
         assertEquals(400, post("/api/v1/organisations", "{\"nom\":\"" + "x".repeat(201) + "\"}", administrateur()).getStatus());

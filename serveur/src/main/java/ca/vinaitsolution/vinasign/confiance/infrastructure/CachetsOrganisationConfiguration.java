@@ -25,7 +25,7 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.boot.http.client.ClientHttpRequestFactoryBuilder;
-import org.springframework.boot.http.client.ClientHttpRequestFactorySettings;
+import org.springframework.boot.http.client.HttpClientSettings;
 import org.springframework.boot.ssl.SslBundles;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -82,7 +82,7 @@ public class CachetsOrganisationConfiguration {
     /** Connecteur interne de l'autorité d'enregistrement, en mTLS : dépôt et suivi par la tâche, décisions des opérateurs. */
     @Bean
     AutoriteEnregistrementHttp autoriteEnregistrement(CachetsProprietes p, RestClient.Builder client, SslBundles paquets) {
-        var settings = ClientHttpRequestFactorySettings.defaults().withSslBundle(paquets.getBundle(p.paquetSsl()));
+        var settings = HttpClientSettings.defaults().withSslBundle(paquets.getBundle(p.paquetSsl()));
         return new AutoriteEnregistrementHttp(client.baseUrl(p.url()).requestFactory(ClientHttpRequestFactoryBuilder.detect().build(settings))
                 .build(), new AutoriteEnregistrementHttp.Profil(p.autorite(), p.profil()));
     }

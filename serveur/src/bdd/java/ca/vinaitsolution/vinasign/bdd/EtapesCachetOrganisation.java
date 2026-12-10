@@ -152,8 +152,8 @@ public class EtapesCachetOrganisation {
     @Alors("l'autorité d'enregistrement a reçu la demande du cachet de {string}, signée par sa clé, au nom de ce validateur")
     public void recue(String nom) throws Exception {
         var depot = Autorite.CONNECTEUR.demandes.get(enAttente(nom)).depot();
-        assertThat(depot.get("demandeur").asText()).isEqualTo(organisation.administrateurPlateforme());
-        assertThat(depot.get("profil").asText()).isEqualTo("cachet-organisation");
+        assertThat(depot.get("demandeur").asString()).isEqualTo(organisation.administrateurPlateforme());
+        assertThat(depot.get("profil").asString()).isEqualTo("cachet-organisation");
         assertThat(AutoriteEnregistrementDEssai.signee(depot)).as("preuve de possession").isTrue();
     }
 
@@ -215,8 +215,8 @@ public class EtapesCachetOrganisation {
     public void voitEnAttente(String nom) throws Exception {
         api.executer(get(DEMANDES).with(OPERATEUR));
         assertThat(api.reponse().getStatus()).isEqualTo(200);
-        assertThat(api.corps().findValuesAsText("sujet")).contains(sujet(nom));
-        assertThat(api.corps().findValuesAsText("id")).contains(dernierCachet(nom).get("id").toString());
+        assertThat(api.corps().findValuesAsString("sujet")).contains(sujet(nom));
+        assertThat(api.corps().findValuesAsString("id")).contains(dernierCachet(nom).get("id").toString());
     }
 
     @Quand("l'administrateur qui a validé {string} approuve lui-même ce cachet comme opérateur")
@@ -238,8 +238,8 @@ public class EtapesCachetOrganisation {
     @Quand("un opérateur d'enregistrement refuse depuis le portail le cachet de {string} pour le premier motif proposé")
     public void refusePremierMotif(String nom) throws Exception {
         api.executer(get(DEMANDES + "/refusal-reasons").with(OPERATEUR));
-        assertThat(api.corps().get(0).path("libelles").path("fr").asText()).as("libellé dans chaque langue").isNotBlank();
-        refuseDepuisPortail(nom, api.corps().get(0).get("code").asText());
+        assertThat(api.corps().get(0).path("libelles").path("fr").asString()).as("libellé dans chaque langue").isNotBlank();
+        refuseDepuisPortail(nom, api.corps().get(0).get("code").asString());
     }
 
     @Alors("un PDF finalisé pour l'organisation de {string} est scellé par son propre cachet")

@@ -6,7 +6,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 
 import ca.vinaitsolution.vinasign.facturation.StripeDeTest;
-import com.fasterxml.jackson.databind.JsonNode;
+import tools.jackson.databind.JsonNode;
 import io.cucumber.java.fr.Alors;
 import io.cucumber.java.fr.Etantdonné;
 import io.cucumber.java.fr.Quand;
@@ -61,7 +61,7 @@ public class EtapesFacturation {
     Api api;
 
     @Autowired
-    com.fasterxml.jackson.databind.ObjectMapper json;
+    tools.jackson.databind.ObjectMapper json;
 
     @Autowired
     org.springframework.test.web.servlet.MockMvc mvc;
@@ -120,7 +120,7 @@ public class EtapesFacturation {
     @Alors("il est envoyé sur la page de paiement hébergée du prestataire")
     public void pagePaiement() throws Exception {
         assertThat(api.reponse().getStatus()).isEqualTo(200);
-        assertThat(api.corps().get("url").asText()).endsWith("/v1/checkout/sessions");
+        assertThat(api.corps().get("url").asString()).endsWith("/v1/checkout/sessions");
     }
 
     @Quand("son administrateur demande à gérer son abonnement chez le prestataire")
@@ -131,7 +131,7 @@ public class EtapesFacturation {
     @Alors("il est envoyé sur le portail de gestion hébergé du prestataire")
     public void portail() throws Exception {
         assertThat(api.reponse().getStatus()).isEqualTo(200);
-        assertThat(api.corps().get("url").asText()).endsWith("/v1/billing_portal/sessions");
+        assertThat(api.corps().get("url").asString()).endsWith("/v1/billing_portal/sessions");
     }
 
     @Quand("le prestataire confirme le paiement du plan {string}")
@@ -150,7 +150,7 @@ public class EtapesFacturation {
     @Alors("l'organisation est au plan {string} et son abonnement est {string}")
     public void auPlan(String plan, String etat) throws Exception {
         assertThat(plan()).isEqualTo(session.code("plan", plan));
-        assertThat(situation().get("etat").asText()).isEqualTo(session.code("etat-abonnement", etat));
+        assertThat(situation().get("etat").asString()).isEqualTo(session.code("etat-abonnement", etat));
     }
 
     @Quand("le prestataire signale une facture payée")
@@ -180,7 +180,7 @@ public class EtapesFacturation {
     @Alors("l'organisation revient à son plan d'origine et son abonnement est {string}")
     public void planOrigine(String etat) throws Exception {
         assertThat(plan()).isEqualTo(planInitial);
-        assertThat(situation().get("etat").asText()).isEqualTo(session.code("etat-abonnement", etat));
+        assertThat(situation().get("etat").asString()).isEqualTo(session.code("etat-abonnement", etat));
     }
 
     @Quand("un événement de paiement arrive avec une signature invalide")
@@ -202,7 +202,7 @@ public class EtapesFacturation {
     @Alors("chaque état de la machine d'abonnement a son libellé au référentiel")
     public void libelles() throws Exception {
         java.util.Set<String> codes = new java.util.HashSet<>();
-        session.valeurs("etat-abonnement").forEach(v -> codes.add(v.get("code").asText()));
+        session.valeurs("etat-abonnement").forEach(v -> codes.add(v.get("code").asString()));
         for (ca.vinaitsolution.vinasign.facturation.domain.EtatAbonnement e : ca.vinaitsolution.vinasign.facturation.domain.EtatAbonnement.values()) {
             assertThat(codes).contains(e.code());
         }

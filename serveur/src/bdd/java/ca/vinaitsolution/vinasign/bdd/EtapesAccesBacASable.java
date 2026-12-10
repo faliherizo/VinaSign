@@ -47,7 +47,7 @@ public class EtapesAccesBacASable {
 
     private String environnement(boolean reinitialisable) throws Exception {
         return session.codeOu("environnement-application",
-                v -> String.valueOf(reinitialisable).equals(v.path("attributs").path("reinitialisable").asText("false")));
+                v -> String.valueOf(reinitialisable).equals(v.path("attributs").path("reinitialisable").asString("false")));
     }
 
     private void placer(boolean reinitialisable) throws Exception {
@@ -71,14 +71,14 @@ public class EtapesAccesBacASable {
         MockHttpServletResponse r = session.appel(post("/api/v1/envelopes"), Map.of("externalReference", "BAS-" + UUID.randomUUID(),
                 "mode", session.code("mode-enveloppe", "empreinte"), "expiresAt", Instant.now().plusSeconds(86400).toString()));
         assertThat(r.getStatus()).as(r.getContentAsString()).isEqualTo(201);
-        enveloppe = api.corps().get("id").asText();
+        enveloppe = api.corps().get("id").asString();
     }
 
     @Quand("l'application d'envoi réinitialise son bac à sable")
     public void reinitialiser() throws Exception {
         MockHttpServletResponse r = session.appel(post("/api/v1/sandbox/reset"), null);
         if (r.getStatus() == 200) {
-            nouvelle = UUID.fromString(api.corps().get("organisation").asText());
+            nouvelle = UUID.fromString(api.corps().get("organisation").asString());
         }
     }
 

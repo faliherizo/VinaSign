@@ -9,7 +9,7 @@ import ca.vinaitsolution.vinasign.commun.domain.Libelles;
 import ca.vinaitsolution.vinasign.referentiel.domain.CodeReferentiel;
 import ca.vinaitsolution.vinasign.referentiel.domain.ValeurReferentiel;
 import ca.vinaitsolution.vinasign.support.ReferentielsSql;
-import com.fasterxml.jackson.databind.JsonNode;
+import tools.jackson.databind.JsonNode;
 import io.cucumber.java.fr.Alors;
 import io.cucumber.java.fr.Etantdonné;
 import io.cucumber.java.fr.Quand;
@@ -19,7 +19,7 @@ import java.util.Map;
 import java.util.UUID;
 import javax.sql.DataSource;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.autoconfigure.liquibase.LiquibaseDataSource;
+import org.springframework.boot.liquibase.autoconfigure.LiquibaseDataSource;
 import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
@@ -35,7 +35,7 @@ public class EtapesFournisseurConfiance {
     Api api;
 
     @Autowired
-    com.fasterxml.jackson.databind.ObjectMapper json;
+    tools.jackson.databind.ObjectMapper json;
 
     @Autowired
     EtapesSignature signature;
@@ -57,7 +57,7 @@ public class EtapesFournisseurConfiance {
     private List<String> juridictionsActives() throws Exception {
         List<String> codes = new ArrayList<>();
         api.json().readTree(api.mvc().perform(get("/api/v1/referentiels/juridiction")).andReturn().getResponse().getContentAsString())
-                .get("valeurs").forEach(v -> codes.add(v.get("code").asText()));
+                .get("valeurs").forEach(v -> codes.add(v.get("code").asString()));
         return codes;
     }
 
@@ -71,8 +71,8 @@ public class EtapesFournisseurConfiance {
         JsonNode vues = api.corps();
         List<String> juridictions = new ArrayList<>();
         vues.forEach(v -> {
-            juridictions.add(v.get("juridiction").asText());
-            assertThat(v.get("fournisseur").asText()).isEqualTo(code);
+            juridictions.add(v.get("juridiction").asString());
+            assertThat(v.get("fournisseur").asString()).isEqualTo(code);
             assertThat(v.get("choisi").asBoolean()).isFalse();
         });
         assertThat(juridictions).isEqualTo(juridictionsActives());
@@ -97,12 +97,12 @@ public class EtapesFournisseurConfiance {
         consulter(nom);
         JsonNode vue = null;
         for (JsonNode v : api.corps()) {
-            if (v.get("juridiction").asText().equals(juridiction)) {
+            if (v.get("juridiction").asString().equals(juridiction)) {
                 vue = v;
             }
         }
         assertThat(vue).isNotNull();
-        assertThat(vue.get("fournisseur").asText()).isEqualTo(fournisseur);
+        assertThat(vue.get("fournisseur").asString()).isEqualTo(fournisseur);
         assertThat(vue.get("choisi").asBoolean()).isTrue();
     }
 

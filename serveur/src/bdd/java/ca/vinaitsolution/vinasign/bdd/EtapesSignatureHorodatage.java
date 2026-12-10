@@ -49,7 +49,7 @@ import org.bouncycastle.tsp.TSPAlgorithms;
 import org.bouncycastle.tsp.TimeStampToken;
 import org.bouncycastle.tsp.TimeStampTokenGenerator;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.autoconfigure.liquibase.LiquibaseDataSource;
+import org.springframework.boot.liquibase.autoconfigure.LiquibaseDataSource;
 import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Primary;
@@ -107,7 +107,7 @@ public class EtapesSignatureHorodatage {
     Api api;
 
     @Autowired
-    com.fasterxml.jackson.databind.ObjectMapper json;
+    tools.jackson.databind.ObjectMapper json;
 
     @Autowired
     ApplicationsDeTest applications;
@@ -181,14 +181,14 @@ public class EtapesSignatureHorodatage {
 
     @Alors("le jeton RFC 3161 rendu atteste l'empreinte SHA-256 du document")
     public void jetonAtteste() throws Exception {
-        TimeStampToken jeton = new TimeStampToken(new CMSSignedData(Base64.getDecoder().decode(api.corps().get("jeton").asText())));
+        TimeStampToken jeton = new TimeStampToken(new CMSSignedData(Base64.getDecoder().decode(api.corps().get("jeton").asString())));
         assertThat(HexFormat.of().formatHex(jeton.getTimeStampInfo().getMessageImprintDigest())).isEqualTo(empreinte);
-        assertThat(api.corps().get("numeroSerie").asText()).isEqualTo(jeton.getTimeStampInfo().getSerialNumber().toString(16));
+        assertThat(api.corps().get("numeroSerie").asString()).isEqualTo(jeton.getTimeStampInfo().getSerialNumber().toString(16));
     }
 
     @Alors("le problème rendu est de type {string}")
     public void typeProbleme(String type) throws Exception {
-        assertThat(api.corps().get("type").asText()).endsWith("/" + type);
+        assertThat(api.corps().get("type").asString()).endsWith("/" + type);
     }
 
     @Alors("l'usage du mois de {string} compte {int} horodatage")

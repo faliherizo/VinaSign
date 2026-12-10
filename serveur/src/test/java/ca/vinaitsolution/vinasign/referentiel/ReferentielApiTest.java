@@ -7,11 +7,11 @@ import static org.junit.jupiter.api.Assertions.*;
 
 import ca.vinaitsolution.vinasign.support.PostgresDeTest;
 import ca.vinaitsolution.vinasign.support.ReferentielsSql;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.mock.web.MockHttpServletResponse;
@@ -49,12 +49,12 @@ class ReferentielApiTest {
         JsonNode liste = corps(get("/api/v1/referentiels"));
         assertTrue(liste.size() > 0, "les valeurs initiales sont chargées par Liquibase");
         for (JsonNode resume : liste) {
-            MockHttpServletResponse r = get("/api/v1/referentiels/" + resume.get("code").asText());
+            MockHttpServletResponse r = get("/api/v1/referentiels/" + resume.get("code").asString());
             assertEquals(200, r.getStatus());
             JsonNode detail = corps(r);
             assertEquals(resume.get("nombreValeurs").asInt(), detail.get("valeurs").size());
-            assertTrue(detail.get("valeurs").size() > 0, resume.get("code").asText() + " sans valeur active");
-            detail.get("valeurs").forEach(v -> assertFalse(v.get("libelle").asText().isBlank()));
+            assertTrue(detail.get("valeurs").size() > 0, resume.get("code").asString() + " sans valeur active");
+            detail.get("valeurs").forEach(v -> assertFalse(v.get("libelle").asString().isBlank()));
         }
     }
 
@@ -65,7 +65,7 @@ class ReferentielApiTest {
         assertEquals(1, corps(get("/api/v1/referentiels/" + code)).get("valeurs").size());
         sql.ajouterValeur(code, valeur("ajoutee", 0, true));
         JsonNode apres = corps(get("/api/v1/referentiels/" + code)).get("valeurs");
-        assertEquals("ajoutee", apres.get(0).get("code").asText(), "l'ordre en base pilote l'ordre affiché");
+        assertEquals("ajoutee", apres.get(0).get("code").asString(), "l'ordre en base pilote l'ordre affiché");
         sql.retirerValeur(code, "ajoutee");
         assertEquals(1, corps(get("/api/v1/referentiels/" + code)).get("valeurs").size());
     }
@@ -75,19 +75,19 @@ class ReferentielApiTest {
         String code = codeUnique("langues");
         sql.enregistrer(type(code, valeur("v", 1, true)));
         String url = "/api/v1/referentiels/" + code;
-        assertEquals("Kind " + code, corps(get(url + "?langue=en", "Accept-Language", "fr")).get("libelle").asText());
-        assertEquals("Kind " + code, corps(get(url, "Accept-Language", "en-CA")).get("libelle").asText());
-        assertEquals("Kind " + code, corps(get(url, "Accept-Language", "en-US,en;q=0.9,fr-CA;q=0.8,fr;q=0.7")).get("libelle").asText(),
+        assertEquals("Kind " + code, corps(get(url + "?langue=en", "Accept-Language", "fr")).get("libelle").asString());
+        assertEquals("Kind " + code, corps(get(url, "Accept-Language", "en-CA")).get("libelle").asString());
+        assertEquals("Kind " + code, corps(get(url, "Accept-Language", "en-US,en;q=0.9,fr-CA;q=0.8,fr;q=0.7")).get("libelle").asString(),
                 "liste pondérée d'un vrai navigateur : la langue de plus fort poids");
-        assertEquals("Type " + code, corps(get(url, "Accept-Language", "fr-CA,fr;q=0.9,en-US;q=0.8,en;q=0.7")).get("libelle").asText());
-        assertEquals("Type " + code, corps(get(url, "Accept-Language", "*")).get("libelle").asText(), "joker : langue principale");
-        assertEquals("Type " + code, corps(get(url, "Accept-Language", "fr;q=x,,")).get("libelle").asText(),
+        assertEquals("Type " + code, corps(get(url, "Accept-Language", "fr-CA,fr;q=0.9,en-US;q=0.8,en;q=0.7")).get("libelle").asString());
+        assertEquals("Type " + code, corps(get(url, "Accept-Language", "*")).get("libelle").asString(), "joker : langue principale");
+        assertEquals("Type " + code, corps(get(url, "Accept-Language", "fr;q=x,,")).get("libelle").asString(),
                 "en-tête mal formé : langue principale, jamais 400");
-        assertEquals("Type " + code, corps(get(url)).get("libelle").asText());
+        assertEquals("Type " + code, corps(get(url)).get("libelle").asString());
         assertEquals("Type " + code, corps(mvc.perform(MockMvcRequestBuilders.get(url).param("langue", " ")).andReturn().getResponse())
-                .get("libelle").asText(), "paramètre vide : ignoré");
+                .get("libelle").asString(), "paramètre vide : ignoré");
         assertTrue(corps(get("/api/v1/referentiels?langue=en")).findValues("libelle").stream()
-                .anyMatch(n -> n.asText().equals("Kind " + code)), "la liste est libellée dans la langue demandée");
+                .anyMatch(n -> n.asString().equals("Kind " + code)), "la liste est libellée dans la langue demandée");
     }
 
     @Test
@@ -95,10 +95,10 @@ class ReferentielApiTest {
         MockHttpServletResponse inconnu = get("/api/v1/referentiels/" + codeUnique("absent"));
         assertEquals(404, inconnu.getStatus());
         assertTrue(inconnu.getContentType().startsWith("application/problem+json"));
-        assertTrue(corps(inconnu).get("type").asText().endsWith("/referentiel-inconnu"));
+        assertTrue(corps(inconnu).get("type").asString().endsWith("/referentiel-inconnu"));
         MockHttpServletResponse invalide = get("/api/v1/referentiels/MAJUSCULES");
         assertEquals(400, invalide.getStatus());
-        assertTrue(corps(invalide).get("type").asText().endsWith("/requete-invalide"));
+        assertTrue(corps(invalide).get("type").asString().endsWith("/requete-invalide"));
         assertEquals(400, get("/api/v1/referentiels?langue=francais").getStatus());
     }
 

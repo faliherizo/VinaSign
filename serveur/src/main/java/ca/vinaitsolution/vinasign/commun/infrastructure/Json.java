@@ -1,8 +1,8 @@
 package ca.vinaitsolution.vinasign.commun.infrastructure;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.core.type.TypeReference;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.core.JacksonException;
+import tools.jackson.core.type.TypeReference;
+import tools.jackson.databind.ObjectMapper;
 
 /**
  * Lecture et écriture JSON des adaptateurs (journal, idempotence, dossier de preuve) : une erreur Jackson devient une erreur
@@ -16,7 +16,7 @@ public final class Json {
     public static String ecrire(ObjectMapper json, Object valeur, String quoi) {
         try {
             return json.writeValueAsString(valeur);
-        } catch (JsonProcessingException e) {
+        } catch (JacksonException e) {
             throw new IllegalStateException(quoi + " non sérialisable.", e);
         }
     }
@@ -24,7 +24,7 @@ public final class Json {
     public static <T> T lire(ObjectMapper json, String texte, TypeReference<T> type, String quoi) {
         try {
             return json.readValue(texte, type);
-        } catch (JsonProcessingException e) {
+        } catch (JacksonException e) {
             throw new IllegalStateException(quoi + " illisible.", e);
         }
     }

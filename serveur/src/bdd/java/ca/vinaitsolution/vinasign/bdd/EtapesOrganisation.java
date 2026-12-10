@@ -10,7 +10,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import ca.vinaitsolution.vinasign.acces.infrastructure.securite.JetonsProprietes;
 import ca.vinaitsolution.vinasign.support.ApplicationsDeTest;
 import ca.vinaitsolution.vinasign.support.ApplicationsDeTest.Application;
-import com.fasterxml.jackson.databind.JsonNode;
+import tools.jackson.databind.JsonNode;
 import io.cucumber.java.fr.Alors;
 import io.cucumber.java.fr.Etantdonné;
 import io.cucumber.java.fr.Quand;
@@ -37,7 +37,7 @@ public class EtapesOrganisation {
     Api api;
 
     @Autowired
-    com.fasterxml.jackson.databind.ObjectMapper json;
+    tools.jackson.databind.ObjectMapper json;
 
     @Autowired
     org.springframework.test.web.servlet.MockMvc mvc;
@@ -80,7 +80,7 @@ public class EtapesOrganisation {
     public void creer(String nom) throws Exception {
         MockHttpServletResponse r = commePlateforme(post("/api/v1/organisations"), json.writeValueAsString(Map.of("nom", nom)));
         if (r.getStatus() == 201) {
-            UUID id = UUID.fromString(api.corps().get("id").asText());
+            UUID id = UUID.fromString(api.corps().get("id").asString());
             organisations.put(nom, id);
             assertThat(r.getHeader("Location")).isEqualTo("/api/v1/organisations/" + id);
         }
@@ -100,8 +100,8 @@ public class EtapesOrganisation {
     @Alors("l'organisation {string} est active, avec sa date de création")
     public void active(String nom) throws Exception {
         JsonNode o = api.corps();
-        assertThat(o.get("nom").asText()).isEqualTo(nom);
-        assertThat(o.get("statut").asText()).isEqualTo("active");
+        assertThat(o.get("nom").asString()).isEqualTo(nom);
+        assertThat(o.get("statut").asString()).isEqualTo("active");
         assertThat(o.hasNonNull("creeLe")).isTrue();
     }
 
@@ -122,7 +122,7 @@ public class EtapesOrganisation {
 
     @Alors("l'organisation rendue a le statut {string}")
     public void statutOrganisation(String statut) throws Exception {
-        assertThat(api.corps().get("statut").asText()).isEqualTo(statut);
+        assertThat(api.corps().get("statut").asString()).isEqualTo(statut);
     }
 
     @Quand("l'administrateur de la plateforme crée une organisation sans nom")
@@ -181,7 +181,7 @@ public class EtapesOrganisation {
         applicationsDe.put(nom, a);
         MockHttpServletResponse r = demanderJeton(a);
         assertThat(r.getStatus()).as(r.getContentAsString()).isEqualTo(200);
-        jetons.put(nom, api.corps().get("access_token").asText());
+        jetons.put(nom, api.corps().get("access_token").asString());
     }
 
     private MockHttpServletResponse appelAvecJeton(String nom) throws Exception {
@@ -192,7 +192,7 @@ public class EtapesOrganisation {
     public void jetonRefuse(String nom) throws Exception {
         assertThat(appelAvecJeton(nom).getStatus()).isEqualTo(403);
         assertThat(api.reponse().getContentType()).isEqualTo(MediaType.APPLICATION_PROBLEM_JSON_VALUE);
-        assertThat(api.corps().get("type").asText()).endsWith("/organisation-suspendue");
+        assertThat(api.corps().get("type").asString()).endsWith("/organisation-suspendue");
     }
 
     @Alors("l'application de {string} n'obtient aucun nouveau jeton")
@@ -210,21 +210,21 @@ public class EtapesOrganisation {
 
     @Alors("l'organisation créée a le plan par défaut du référentiel")
     public void planParDefaut() throws Exception {
-        String plan = api.corps().get("plan").asText();
-        assertThat(plan).isEqualTo(session.codeOu("plan", v -> "true".equals(v.path("attributs").path("parDefaut").asText())));
+        String plan = api.corps().get("plan").asString();
+        assertThat(plan).isEqualTo(session.codeOu("plan", v -> "true".equals(v.path("attributs").path("parDefaut").asString())));
     }
 
     @Quand("l'administrateur de la plateforme passe l'organisation {string} au dernier plan du référentiel")
     public void dernierPlan(String nom) throws Exception {
         List<JsonNode> plans = session.valeurs("plan");
         commePlateforme(put("/api/v1/organisations/" + organisations.get(nom) + "/plan"),
-                json.writeValueAsString(Map.of("plan", plans.get(plans.size() - 1).get("code").asText())));
+                json.writeValueAsString(Map.of("plan", plans.get(plans.size() - 1).get("code").asString())));
     }
 
     @Alors("l'organisation rendue est au dernier plan du référentiel")
     public void auDernierPlan() throws Exception {
         List<JsonNode> plans = session.valeurs("plan");
-        assertThat(api.corps().get("plan").asText()).isEqualTo(plans.get(plans.size() - 1).get("code").asText());
+        assertThat(api.corps().get("plan").asString()).isEqualTo(plans.get(plans.size() - 1).get("code").asString());
     }
 
     @Quand("l'administrateur de la plateforme passe l'organisation {string} à un plan absent du référentiel")
@@ -285,16 +285,16 @@ public class EtapesOrganisation {
     public void marqueRelue(String couleur) throws Exception {
         lireMarque();
         JsonNode m = api.corps();
-        assertThat(m.get("couleurPrimaire").asText()).isEqualTo(couleur);
-        assertThat(m.get("logo").asText()).isEqualTo(logoPng());
-        assertThat(m.get("sousDomaine").asText()).isEqualTo(sousDomaine);
+        assertThat(m.get("couleurPrimaire").asString()).isEqualTo(couleur);
+        assertThat(m.get("logo").asString()).isEqualTo(logoPng());
+        assertThat(m.get("sousDomaine").asString()).isEqualTo(sousDomaine);
     }
 
     @Alors("la marque relue porte la couleur {string}")
     public void couleurRelue(String couleur) throws Exception {
         lireMarque();
         assertThat(api.reponse().getStatus()).isEqualTo(200);
-        assertThat(api.corps().get("couleurPrimaire").asText()).isEqualTo(couleur);
+        assertThat(api.corps().get("couleurPrimaire").asString()).isEqualTo(couleur);
     }
 
     private Application voisine;
@@ -340,8 +340,8 @@ public class EtapesOrganisation {
     @Alors("la session de {string} présente la marque de l'organisation, logo compris")
     public void marqueAuSignataire(String nom) {
         JsonNode v = session.vue(nom);
-        assertThat(v.at("/marque/nomAffiche").asText()).isEqualTo("Clinique Nord");
-        assertThat(v.at("/marque/couleurPrimaire").asText()).isNotBlank();
-        assertThat(v.at("/marque/logo").asText()).isEqualTo("data:image/png;base64," + logoPng());
+        assertThat(v.at("/marque/nomAffiche").asString()).isEqualTo("Clinique Nord");
+        assertThat(v.at("/marque/couleurPrimaire").asString()).isNotBlank();
+        assertThat(v.at("/marque/logo").asString()).isEqualTo("data:image/png;base64," + logoPng());
     }
 }

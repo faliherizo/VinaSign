@@ -7,8 +7,8 @@ import ca.vinaitsolution.vinasign.signature.infrastructure.cle.ClePkcs12;
 import ca.vinaitsolution.vinasign.signature.infrastructure.pades.CachetPades;
 import ca.vinaitsolution.vinasign.signature.infrastructure.verification.VerificateurPadesTest;
 import ca.vinaitsolution.vinasign.support.PostgresDeTest;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 import java.nio.file.Files;
 import java.security.MessageDigest;
 import java.time.Clock;
@@ -17,7 +17,7 @@ import java.util.HexFormat;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
@@ -46,9 +46,9 @@ class VerificationApiTest {
         assertEquals(200, r.getStatus(), r.getContentAsString());
         JsonNode rapport = json.readTree(r.getContentAsString());
         assertTrue(rapport.get("integre").asBoolean());
-        assertEquals("PAdES-B-B", rapport.get("niveau").asText());
-        assertEquals("indeterminate", rapport.get("signatures").get(0).get("indication").asText(), "VS-192 : AC d'essai hors de la liste");
-        assertEquals("no-certificate-chain-found", rapport.get("signatures").get(0).get("sousIndication").asText());
+        assertEquals("PAdES-B-B", rapport.get("niveau").asString());
+        assertEquals("indeterminate", rapport.get("signatures").get(0).get("indication").asString(), "VS-192 : AC d'essai hors de la liste");
+        assertEquals("no-certificate-chain-found", rapport.get("signatures").get(0).get("sousIndication").asString());
         assertEquals(400, mvc.perform(MockMvcRequestBuilders.post("/api/v1/verifications").contentType("application/pdf").content(new byte[] {1, 2}))
                 .andReturn().getResponse().getStatus());
     }
@@ -82,8 +82,8 @@ class VerificationApiTest {
         JsonNode ref = json.readTree(mvc.perform(MockMvcRequestBuilders.get("/api/v1/referentiels/" + type + "?langue=en")).andReturn().getResponse().getContentAsString());
         java.util.Set<String> codes = new java.util.HashSet<>();
         ref.get("valeurs").forEach(v -> {
-            codes.add(v.get("code").asText());
-            assertFalse(v.get("libelle").asText().isBlank(), v.toString());
+            codes.add(v.get("code").asString());
+            assertFalse(v.get("libelle").asString().isBlank(), v.toString());
         });
         assertEquals(attendus, codes.size(), type);
         return codes;

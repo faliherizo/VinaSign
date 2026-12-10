@@ -65,7 +65,7 @@ class EnregistrementIntegreTest extends ServiceEssai {
     @Test
     void une_demande_approuvee_par_un_second_operateur_recoit_un_cachet_de_l_ac_signatures() throws Exception {
         String id = deposer("op-demandeur");
-        assertThat(ra.lire(EnregistrementDEssai.RACINE + "/demandes/" + id).corps().path("etat").asText()).isEqualTo("en-attente");
+        assertThat(ra.lire(EnregistrementDEssai.RACINE + "/demandes/" + id).corps().path("etat").asString()).isEqualTo("en-attente");
 
         Reponse approbation = ra.approuver(id, "op-approbateur");
         assertThat(approbation.statut()).isEqualTo(200);
@@ -81,11 +81,11 @@ class EnregistrementIntegreTest extends ServiceEssai {
         assertThat(cachet.getSerialNumber().toString(16)).isEqualTo(approbation.texte("numero"));
 
         var vue = ra.lire(EnregistrementDEssai.RACINE + "/demandes/" + id).corps();
-        assertThat(vue.path("etat").asText()).isEqualTo("approuvee");
-        assertThat(vue.path("approbateur").asText()).isEqualTo("op-approbateur");
-        assertThat(java.time.Instant.parse(vue.path("decideeLe").asText())).isAfterOrEqualTo(java.time.Instant.parse(vue.path("deposeeLe").asText()));
-        assertThat(vue.path("demandeur").asText()).isEqualTo("op-demandeur");
-        assertThat(vue.path("certificat").path("numero").asText()).isEqualTo(approbation.texte("numero"));
+        assertThat(vue.path("etat").asString()).isEqualTo("approuvee");
+        assertThat(vue.path("approbateur").asString()).isEqualTo("op-approbateur");
+        assertThat(java.time.Instant.parse(vue.path("decideeLe").asString())).isAfterOrEqualTo(java.time.Instant.parse(vue.path("deposeeLe").asString()));
+        assertThat(vue.path("demandeur").asString()).isEqualTo("op-demandeur");
+        assertThat(vue.path("certificat").path("numero").asString()).isEqualTo(approbation.texte("numero"));
         assertThat(jdbc.queryForObject("select count(*) from certificat_emis where autorite = 'signatures' and numero = ?",
                 Integer.class, approbation.texte("numero"))).as("inscrit au registre : statut OCSP").isEqualTo(1);
         assertThat(operations(id)).containsExactly("demande-certificat-deposee personnel:op-demandeur",
@@ -151,7 +151,7 @@ class EnregistrementIntegreTest extends ServiceEssai {
         Reponse approbation = ra.approuver(id, "op-b");
         assertThat(approbation.statut()).isEqualTo(400);
         assertThat(approbation.texte("erreur")).contains("nom commun");
-        assertThat(ra.lire(EnregistrementDEssai.RACINE + "/demandes/" + id).corps().path("etat").asText()).isEqualTo("en-attente");
+        assertThat(ra.lire(EnregistrementDEssai.RACINE + "/demandes/" + id).corps().path("etat").asString()).isEqualTo("en-attente");
         assertThat(operations(id)).containsExactly("demande-certificat-deposee personnel:op-a");
     }
 
@@ -179,12 +179,12 @@ class EnregistrementIntegreTest extends ServiceEssai {
         assertThat(codes).contains("identite-non-verifiee", "pieces-insuffisantes", "sujet-incorrect", "organisation-inadmissible",
                 "demande-en-double");
         var motifs = ra.lire(EnregistrementDEssai.RACINE + "/motifs-refus").corps();
-        assertThat(motifs.findValuesAsText("code")).isEqualTo(codes);
-        assertThat(motifs.get(0).path("libelles").path("en").asText()).isNotBlank();
+        assertThat(motifs.findValuesAsString("code")).isEqualTo(codes);
+        assertThat(motifs.get(0).path("libelles").path("en").asString()).isNotBlank();
 
         String code = "motif-essai-" + UUID.randomUUID().toString().substring(0, 8);
         jdbc.update("insert into motif_refus_enregistrement (code, libelle_fr, libelle_en, ordre) values (?, 'Essai', 'Test', 999)", code);
-        assertThat(ra.lire(EnregistrementDEssai.RACINE + "/motifs-refus").corps().findValuesAsText("code")).contains(code);
+        assertThat(ra.lire(EnregistrementDEssai.RACINE + "/motifs-refus").corps().findValuesAsString("code")).contains(code);
         String id = deposer("op-a");
         assertThat(ra.refuser(id, "op-b", code).statut()).as("motif ajouté en base : sans redéploiement").isEqualTo(200);
 

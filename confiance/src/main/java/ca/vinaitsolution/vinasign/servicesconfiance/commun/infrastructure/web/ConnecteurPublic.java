@@ -3,7 +3,7 @@ package ca.vinaitsolution.vinasign.servicesconfiance.commun.infrastructure.web;
 import jakarta.servlet.http.HttpServletRequest;
 
 import org.apache.catalina.connector.Connector;
-import org.springframework.boot.web.embedded.tomcat.TomcatServletWebServerFactory;
+import org.springframework.boot.tomcat.servlet.TomcatServletWebServerFactory;
 import org.springframework.boot.web.server.WebServerFactoryCustomizer;
 import org.springframework.stereotype.Component;
 
@@ -27,7 +27,7 @@ public class ConnecteurPublic implements WebServerFactoryCustomizer<TomcatServle
 
     @Override
     public void customize(TomcatServletWebServerFactory fabrique) {
-        fabrique.addAdditionalTomcatConnectors(connecteur);
+        fabrique.addAdditionalConnectors(connecteur);
     }
 
     /** Port effectivement ouvert (utile quand la configuration demande 0). */

@@ -13,10 +13,10 @@ import ca.vinaitsolution.vinasign.support.ApplicationsDeTest.Application;
 import ca.vinaitsolution.vinasign.support.PostgresDeTest;
 import ca.vinaitsolution.vinasign.support.ReferentielsSql;
 import ca.vinaitsolution.vinasign.support.StockageDeTest;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.node.ArrayNode;
-import com.fasterxml.jackson.databind.node.ObjectNode;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.node.ArrayNode;
+import tools.jackson.databind.node.ObjectNode;
 import java.net.URI;
 import java.security.MessageDigest;
 import java.time.Instant;
@@ -28,8 +28,8 @@ import javax.sql.DataSource;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.autoconfigure.liquibase.LiquibaseDataSource;
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.springframework.boot.liquibase.autoconfigure.LiquibaseDataSource;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.HttpMethod;
@@ -69,17 +69,17 @@ class EnveloppeApiTest {
     @BeforeEach
     void preparer() throws Exception {
         app = applications.enregistrer(PORTEES.toArray(String[]::new));
-        document = valeur("mode-enveloppe", v -> v.get("code").asText().equals("document"));
-        empreinte = valeur("mode-enveloppe", v -> !v.get("code").asText().equals("document"));
+        document = valeur("mode-enveloppe", v -> v.get("code").asString().equals("document"));
+        empreinte = valeur("mode-enveloppe", v -> !v.get("code").asString().equals("document"));
         typeParExigence = Map.of(
-                "courriel", valeur("type-signataire", v -> v.path("attributs").path("exigeCourriel").asText().equals("true")),
-                "sujet", valeur("type-signataire", v -> v.path("attributs").path("exigeSujetExterne").asText().equals("true")));
+                "courriel", valeur("type-signataire", v -> v.path("attributs").path("exigeCourriel").asString().equals("true")),
+                "sujet", valeur("type-signataire", v -> v.path("attributs").path("exigeSujetExterne").asString().equals("true")));
     }
 
     /** Premier code d'un référentiel satisfaisant le critère, lu par l'API publique. */
     private String valeur(String referentiel, java.util.function.Predicate<JsonNode> critere) throws Exception {
         for (JsonNode v : corps(mvc.perform(MockMvcRequestBuilders.get("/api/v1/referentiels/" + referentiel)).andReturn().getResponse()).get("valeurs")) {
-            if (critere.test(v)) return v.get("code").asText();
+            if (critere.test(v)) return v.get("code").asString();
         }
         throw new IllegalStateException("Aucune valeur de " + referentiel + " ne convient.");
     }
@@ -115,7 +115,7 @@ class EnveloppeApiTest {
     private String creer(String mode) throws Exception {
         MockHttpServletResponse r = appel(HttpMethod.POST, "/api/v1/envelopes", nouvelle(mode, Instant.now().plusSeconds(86400)), UUID.randomUUID().toString());
         assertEquals(201, r.getStatus(), r.getContentAsString());
-        return corps(r).get("id").asText();
+        return corps(r).get("id").asString();
     }
 
     private ArrayNode signataires(Object... nomsEtOrdres) throws Exception {
@@ -131,14 +131,14 @@ class EnveloppeApiTest {
         MockHttpServletResponse demande = appel(HttpMethod.POST, "/api/v1/envelopes/" + id + "/documents", null, null);
         assertEquals(201, demande.getStatus(), demande.getContentAsString());
         JsonNode depot = corps(demande);
-        assertTrue(Instant.parse(depot.get("expireLe").asText()).isBefore(Instant.now().plusSeconds(301)), "URL de 5 minutes au plus");
-        URI url = URI.create(depot.get("url").asText());
+        assertTrue(Instant.parse(depot.get("expireLe").asString()).isBefore(Instant.now().plusSeconds(301)), "URL de 5 minutes au plus");
+        URI url = URI.create(depot.get("url").asString());
         MockHttpServletResponse recu = mvc.perform(MockMvcRequestBuilders.put(url.getPath()).contentType("application/octet-stream").content(contenu))
                 .andReturn().getResponse();
         assertEquals(204, recu.getStatus(), recu.getContentAsString());
         assertEquals(422, mvc.perform(MockMvcRequestBuilders.put(url.getPath()).contentType("application/octet-stream").content(contenu))
                 .andReturn().getResponse().getStatus(), "une URL ne sert qu'à un objet");
-        return depot.get("id").asText();
+        return depot.get("id").asString();
     }
 
     private List<String> sortants(String id) {
@@ -156,8 +156,8 @@ class EnveloppeApiTest {
         MockHttpServletResponse confirme = appel(HttpMethod.POST, "/api/v1/envelopes/" + id + "/documents/" + depot + "/confirmation", null, null);
         assertEquals(200, confirme.getStatus(), confirme.getContentAsString());
         JsonNode version = corps(confirme).get("documents").get(0);
-        assertEquals("original", version.get("nature").asText());
-        assertEquals(HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(pdf)), version.get("sha256").asText());
+        assertEquals("original", version.get("nature").asString());
+        assertEquals(HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(pdf)), version.get("sha256").asString());
         assertEquals(2, version.get("pages").asInt());
         assertEquals("depot-non-recu", type(appel(HttpMethod.POST, "/api/v1/envelopes/" + id + "/documents/" + depot + "/confirmation", null, null)),
                 "un dépôt confirmé ne se confirme pas deux fois");
@@ -165,12 +165,12 @@ class EnveloppeApiTest {
         MockHttpServletResponse envoi = appel(HttpMethod.POST, "/api/v1/envelopes/" + id + "/send", null, null);
         assertEquals(200, envoi.getStatus(), envoi.getContentAsString());
         JsonNode e = corps(appel(HttpMethod.GET, "/api/v1/envelopes/" + id, null, null));
-        assertEquals("envoyee", e.get("statut").asText());
+        assertEquals("envoyee", e.get("statut").asString());
         assertEquals(List.of(true, false, false), List.of(e.get("signataires").get(0).get("peutAgir").asBoolean(),
                 e.get("signataires").get(1).get("peutAgir").asBoolean(), e.get("signataires").get(2).get("peutAgir").asBoolean()),
                 "ordre 1 d'abord ; les ordres 2 ensuite, en parallèle");
         assertFalse(e.toString().contains("@exemple.ca"), "aucun courriel renvoyé");
-        List<String> types = e.get("evenements").findValuesAsText("type");
+        List<String> types = e.get("evenements").findValuesAsString("type");
         assertEquals(List.of("enveloppe-creee", "signataires-definis", "document-depose", "zones-signature-par-defaut", "enveloppe-envoyee"), types);
         assertEquals(List.of("envelope.sent"), sortants(id), "seul le type marqué webhook entre dans la boîte d'envoi");
         assertEquals(409, appel(HttpMethod.PUT, "/api/v1/envelopes/" + id + "/signers", signataires("Zoé", 1), null).getStatus(),
@@ -199,14 +199,14 @@ class EnveloppeApiTest {
         new JdbcTemplate(proprietaire).update("UPDATE requete_idempotente SET statut = NULL, reponse = NULL WHERE cle = ?", cle);
         MockHttpServletResponse enCours = appel(HttpMethod.POST, "/api/v1/envelopes", demande, cle);
         assertEquals(409, enCours.getStatus());
-        assertTrue(corps(enCours).get("type").asText().endsWith("/requete-en-cours"));
+        assertTrue(corps(enCours).get("type").asString().endsWith("/requete-en-cours"));
         ObjectNode autre = demande.deepCopy().put("externalReference", "AUTRE-" + UUID.randomUUID());
         MockHttpServletResponse refus = appel(HttpMethod.POST, "/api/v1/envelopes", autre, cle);
         assertEquals(422, refus.getStatus());
-        assertTrue(corps(refus).get("type").asText().endsWith("/cle-idempotence-reutilisee"));
+        assertTrue(corps(refus).get("type").asString().endsWith("/cle-idempotence-reutilisee"));
         MockHttpServletResponse doublon = appel(HttpMethod.POST, "/api/v1/envelopes", demande, UUID.randomUUID().toString());
         assertEquals(409, doublon.getStatus(), "même référence externe pour la même application");
-        assertTrue(corps(doublon).get("type").asText().endsWith("/reference-externe-deja-utilisee"));
+        assertTrue(corps(doublon).get("type").asString().endsWith("/reference-externe-deja-utilisee"));
         assertEquals(400, appel(HttpMethod.POST, "/api/v1/envelopes", nouvelle(empreinte, Instant.now().plusSeconds(60)), null).getStatus(),
                 "clé d'idempotence obligatoire");
         Application autreApp = applications.enregistrer(app.organisation(), PORTEES.toArray(String[]::new));
@@ -231,7 +231,7 @@ class EnveloppeApiTest {
                 "aucun document retenu : l'envoi est refusé");
         String mode = creer(empreinte);
         assertEquals("mode-sans-document", type(appel(HttpMethod.POST, "/api/v1/envelopes/" + mode + "/documents", null, null)));
-        String vide = URI.create(corps(appel(HttpMethod.POST, "/api/v1/envelopes/" + creer(document) + "/documents", null, null)).get("url").asText()).getPath();
+        String vide = URI.create(corps(appel(HttpMethod.POST, "/api/v1/envelopes/" + creer(document) + "/documents", null, null)).get("url").asString()).getPath();
         assertEquals("document-taille", type(mvc.perform(MockMvcRequestBuilders.put(vide).contentType("application/pdf").content(new byte[0]))
                 .andReturn().getResponse()), "document vide");
         // Fichier d'essai antivirus normalisé (EICAR), assemblé à l'exécution pour que ce source ne soit pas lui-même signalé.
@@ -261,8 +261,8 @@ class EnveloppeApiTest {
     void annulation_invalide_les_depots_et_publie_l_evenement() throws Exception {
         String id = creer(document);
         MockHttpServletResponse demande = appel(HttpMethod.POST, "/api/v1/envelopes/" + id + "/documents", null, null);
-        String url = URI.create(corps(demande).get("url").asText()).getPath();
-        assertEquals("annulee", corps(appel(HttpMethod.POST, "/api/v1/envelopes/" + id + "/cancel", null, null)).get("statut").asText());
+        String url = URI.create(corps(demande).get("url").asString()).getPath();
+        assertEquals("annulee", corps(appel(HttpMethod.POST, "/api/v1/envelopes/" + id + "/cancel", null, null)).get("statut").asString());
         assertEquals("depot-invalide", type(mvc.perform(MockMvcRequestBuilders.put(url).contentType("application/pdf").content(Pdfs.pages(1)))
                 .andReturn().getResponse()), "le lien de dépôt est invalidé");
         assertEquals("transition-enveloppe-interdite", type(appel(HttpMethod.POST, "/api/v1/envelopes/" + id + "/cancel", null, null)));
@@ -274,13 +274,13 @@ class EnveloppeApiTest {
     @Test
     void une_enveloppe_echue_expire_une_seule_fois_et_publie_l_evenement() throws Exception {
         MockHttpServletResponse r = appel(HttpMethod.POST, "/api/v1/envelopes", nouvelle(empreinte, Instant.now().plusSeconds(2)), UUID.randomUUID().toString());
-        String id = corps(r).get("id").asText();
+        String id = corps(r).get("id").asString();
         appel(HttpMethod.PUT, "/api/v1/envelopes/" + id + "/signers", signataires("Alice", 1), null);
         assertEquals(200, appel(HttpMethod.POST, "/api/v1/envelopes/" + id + "/send", null, null).getStatus());
         Thread.sleep(2100);
         assertTrue(expiration.executer() >= 1);
         expiration.executer();
-        assertEquals("expiree", corps(appel(HttpMethod.GET, "/api/v1/envelopes/" + id, null, null)).get("statut").asText());
+        assertEquals("expiree", corps(appel(HttpMethod.GET, "/api/v1/envelopes/" + id, null, null)).get("statut").asString());
         assertEquals(List.of("envelope.sent", "envelope.expired"), sortants(id), "une seule expiration, même relancée");
     }
 
@@ -313,15 +313,15 @@ class EnveloppeApiTest {
     @Test
     void aucune_route_ne_pose_un_statut() throws Exception {
         JsonNode schemas = corps(mvc.perform(MockMvcRequestBuilders.get("/v3/api-docs")).andReturn().getResponse()).path("components").path("schemas");
-        for (JsonNode s : (Iterable<JsonNode>) schemas::elements) {
+        for (JsonNode s : schemas.values()) {
             assertFalse(s.path("properties").has("statut") && s.path("properties").size() < 3, "corps de requête qui poserait un statut : " + s);
         }
         JsonNode chemins = corps(mvc.perform(MockMvcRequestBuilders.get("/v3/api-docs")).andReturn().getResponse()).path("paths");
-        chemins.fieldNames().forEachRemaining(chemin -> assertFalse(chemin.contains("status") || chemin.contains("statut"), chemin));
+        chemins.propertyNames().forEach(chemin -> assertFalse(chemin.contains("status") || chemin.contains("statut"), chemin));
     }
 
     private String type(MockHttpServletResponse r) throws Exception {
-        String t = corps(r).path("type").asText();
+        String t = corps(r).path("type").asString();
         return t.substring(t.lastIndexOf('/') + 1);
     }
 }

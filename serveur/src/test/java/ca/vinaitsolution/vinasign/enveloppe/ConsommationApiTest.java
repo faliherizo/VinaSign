@@ -7,8 +7,8 @@ import ca.vinaitsolution.vinasign.support.ApplicationsDeTest;
 import ca.vinaitsolution.vinasign.support.ApplicationsDeTest.Application;
 import ca.vinaitsolution.vinasign.support.PostgresDeTest;
 import ca.vinaitsolution.vinasign.support.ReferentielsSql;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneId;
@@ -17,7 +17,7 @@ import java.util.Map;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
@@ -54,7 +54,7 @@ class ConsommationApiTest {
 
     private String enveloppe(Application a, boolean envoyer, boolean annuler) throws Exception {
         String id = json.readTree(appel(a, MockMvcRequestBuilders.post("/api/v1/envelopes"), Map.of("externalReference", "U-" + UUID.randomUUID(),
-                "mode", "empreinte", "expiresAt", Instant.now().plusSeconds(86400).toString())).getContentAsString()).get("id").asText();
+                "mode", "empreinte", "expiresAt", Instant.now().plusSeconds(86400).toString())).getContentAsString()).get("id").asString();
         appel(a, MockMvcRequestBuilders.put("/api/v1/envelopes/" + id + "/signers"), List.of(Map.of("nom", "A", "courriel", "a@exemple.ca", "langue", "fr",
                 "type", "invite", "ordre", 1)));
         if (envoyer) {

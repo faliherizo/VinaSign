@@ -36,10 +36,10 @@ class DecisionsEnregistrementHttpTest {
     @Test
     void l_approbation_et_le_refus_transmettent_l_operateur_sous_sa_forme_opaque() {
         serveur.expect(requestTo(BASE + "/demandes/" + DEMANDE + "/approbation")).andExpect(method(HttpMethod.POST))
-                .andExpect(content().json("{\"approbateur\":\"" + AutoriteEnregistrementHttp.operateur("Opératrice@vina") + "\"}", true))
+                .andExpect(content().json("{\"approbateur\":\"" + AutoriteEnregistrementHttp.operateur("Opératrice@vina") + "\"}", org.springframework.test.json.JsonCompareMode.STRICT))
                 .andRespond(withSuccess("{}", MediaType.APPLICATION_JSON));
         serveur.expect(requestTo(BASE + "/demandes/" + DEMANDE + "/refus")).andExpect(method(HttpMethod.POST))
-                .andExpect(content().json("{\"approbateur\":\"operateur-2\",\"motif\":\"documents-incomplets\"}", true))
+                .andExpect(content().json("{\"approbateur\":\"operateur-2\",\"motif\":\"documents-incomplets\"}", org.springframework.test.json.JsonCompareMode.STRICT))
                 .andRespond(withSuccess("{}", MediaType.APPLICATION_JSON));
 
         http.approuver(DEMANDE, "Opératrice@vina");
@@ -48,7 +48,7 @@ class DecisionsEnregistrementHttpTest {
     }
 
     @ParameterizedTest(name = "{0} → {1}")
-    @CsvSource({"BAD_REQUEST, motif-refus-inconnu", "UNPROCESSABLE_ENTITY, motif-refus-inconnu", "FORBIDDEN, approbateur-non-distinct",
+    @CsvSource({"BAD_REQUEST, motif-refus-inconnu", "UNPROCESSABLE_CONTENT, motif-refus-inconnu", "FORBIDDEN, approbateur-non-distinct",
             "NOT_FOUND, cachet-sans-demande-en-attente", "CONFLICT, demande-deja-decidee"})
     void un_refus_de_l_autorite_devient_une_erreur_metier(HttpStatus statut, String type) {
         serveur.expect(requestTo(BASE + "/demandes/" + DEMANDE + "/approbation")).andRespond(withStatus(statut));

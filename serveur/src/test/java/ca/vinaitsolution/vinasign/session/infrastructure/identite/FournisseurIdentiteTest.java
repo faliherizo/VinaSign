@@ -5,7 +5,7 @@ import static org.junit.jupiter.api.Assertions.*;
 import ca.vinaitsolution.vinasign.session.application.port.FournisseurIdentite;
 import ca.vinaitsolution.vinasign.session.domain.VerificationIdentiteIndisponible;
 import ca.vinaitsolution.vinasign.session.domain.VerificationIdentiteRefusee;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import java.nio.charset.StandardCharsets;
 import java.util.HexFormat;
 import javax.crypto.Mac;

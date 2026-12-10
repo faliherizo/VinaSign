@@ -6,7 +6,7 @@ import ca.vinaitsolution.vinasign.commun.application.port.ControleAcces;
 import ca.vinaitsolution.vinasign.commun.domain.ContexteAcces;
 import ca.vinaitsolution.vinasign.commun.domain.IdentifiantOrganisation;
 import ca.vinaitsolution.vinasign.commun.domain.RefusAcces;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;

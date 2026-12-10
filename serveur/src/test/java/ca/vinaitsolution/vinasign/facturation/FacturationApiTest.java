@@ -6,15 +6,15 @@ import static org.springframework.security.test.web.servlet.request.SecurityMock
 import ca.vinaitsolution.vinasign.support.ApplicationsDeTest;
 import ca.vinaitsolution.vinasign.support.PostgresDeTest;
 import ca.vinaitsolution.vinasign.support.ReferentielsSql;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 import java.time.Instant;
 import java.util.UUID;
 import javax.sql.DataSource;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.autoconfigure.liquibase.LiquibaseDataSource;
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.springframework.boot.liquibase.autoconfigure.LiquibaseDataSource;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
@@ -85,7 +85,7 @@ class FacturationApiTest {
         assertFalse(situation(org).hasNonNull("plan"), "aucun plan payé encore");
         MockHttpServletResponse paiement = mvc.perform(MockMvcRequestBuilders.post("/api/v1/billing/checkout").with(administrateur(org))
                 .contentType(MediaType.APPLICATION_JSON).content("{\"plan\":\"professionnel\",\"langue\":\"fr\"}")).andReturn().getResponse();
-        assertEquals("https://stripe.test/v1/checkout/sessions", json.readTree(paiement.getContentAsString()).get("url").asText());
+        assertEquals("https://stripe.test/v1/checkout/sessions", json.readTree(paiement.getContentAsString()).get("url").asString());
         assertEquals(404, mvc.perform(MockMvcRequestBuilders.post("/api/v1/billing/portal").with(administrateur(org))).andReturn().getResponse().getStatus(),
                 "aucun abonnement encore");
 
@@ -95,7 +95,7 @@ class FacturationApiTest {
         assertEquals(204, evenement(confirme).getStatus());
         assertEquals(204, evenement(confirme).getStatus(), "livré deux fois : traité une fois");
         assertEquals("professionnel", plan(org));
-        assertEquals("actif", situation(org).get("etat").asText());
+        assertEquals("actif", situation(org).get("etat").asString());
 
         assertEquals(204, evenement("{\"id\":\"evt_" + UUID.randomUUID() + "\",\"type\":\"invoice.paid\",\"data\":{\"object\":{\"id\":\"in_" + UUID.randomUUID()
                 + "\",\"customer\":\"" + client + "\",\"number\":\"F-001\",\"amount_paid\":4900,\"currency\":\"cad\",\"hosted_invoice_url\":\"https://h\"}}}")
@@ -108,12 +108,12 @@ class FacturationApiTest {
                 + "\"customer\":\"" + client + "\",\"status\":\"active\",\"items\":{\"data\":[{\"price\":{\"id\":\"price_ent\"}}]}}}}").getStatus());
         assertEquals("entreprise", plan(org), "changement de plan au portail du prestataire");
         assertEquals("https://stripe.test/v1/billing_portal/sessions", json.readTree(mvc.perform(MockMvcRequestBuilders.post("/api/v1/billing/portal")
-                .with(administrateur(org))).andReturn().getResponse().getContentAsString()).get("url").asText());
+                .with(administrateur(org))).andReturn().getResponse().getContentAsString()).get("url").asString());
 
         assertEquals(204, evenement("{\"id\":\"evt_" + UUID.randomUUID() + "\",\"type\":\"customer.subscription.deleted\",\"data\":{\"object\":{\"id\":\"sub_1\","
                 + "\"customer\":\"" + client + "\",\"status\":\"canceled\"}}}").getStatus());
         assertEquals(parDefaut, plan(org), "abonnement terminé : plan par défaut");
-        assertEquals("termine", situation(org).get("etat").asText());
+        assertEquals("termine", situation(org).get("etat").asString());
     }
 
     @Test
@@ -136,7 +136,7 @@ class FacturationApiTest {
         JsonNode valeurs = json.readTree(mvc.perform(MockMvcRequestBuilders.get("/api/v1/referentiels/etat-abonnement")).andReturn().getResponse()
                 .getContentAsString()).get("valeurs");
         java.util.Set<String> codes = new java.util.HashSet<>();
-        valeurs.forEach(v -> codes.add(v.get("code").asText()));
+        valeurs.forEach(v -> codes.add(v.get("code").asString()));
         for (ca.vinaitsolution.vinasign.facturation.domain.EtatAbonnement e : ca.vinaitsolution.vinasign.facturation.domain.EtatAbonnement.values()) {
             assertTrue(codes.contains(e.code()), e.code());
         }

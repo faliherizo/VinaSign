@@ -1,8 +1,8 @@
 package ca.vinaitsolution.vinasign.confiance;
 
 import ca.vinaitsolution.vinasign.signature.cle.Certificats;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 import com.sun.net.httpserver.HttpExchange;
 import com.sun.net.httpserver.HttpsConfigurator;
 import com.sun.net.httpserver.HttpsParameters;
@@ -112,17 +112,17 @@ public final class AutoriteEnregistrementDEssai {
 
     /** Demandes déposées pour ce sujet. */
     public List<UUID> pour(String sujet) {
-        return demandes.entrySet().stream().filter(e -> e.getValue().depot().get("sujet").asText().equals(sujet)).map(Map.Entry::getKey).toList();
+        return demandes.entrySet().stream().filter(e -> e.getValue().depot().get("sujet").asString().equals(sujet)).map(Map.Entry::getKey).toList();
     }
 
     /** Approuve en émettant, par l'AC d'essai, un certificat de cette durée sur la clé publique de la demande PKCS#10. */
     public X509Certificate approuver(UUID id, Duration validite) throws Exception {
         Recue recue = demandes.get(id);
-        JcaPKCS10CertificationRequest csr = new JcaPKCS10CertificationRequest(Base64.getDecoder().decode(recue.depot().get("demandePkcs10").asText()));
+        JcaPKCS10CertificationRequest csr = new JcaPKCS10CertificationRequest(Base64.getDecoder().decode(recue.depot().get("demandePkcs10").asString()));
         Instant debut = Instant.now().minusSeconds(60);
         X509Certificate emis = new JcaX509CertificateConverter().getCertificate(new JcaX509v3CertificateBuilder(new X500Name("CN=AC Vina d'essai"),
                 BigInteger.valueOf(System.nanoTime()), java.util.Date.from(debut), java.util.Date.from(debut.plus(validite)),
-                new X500Name(recue.depot().get("sujet").asText()), csr.getPublicKey()).build(new JcaContentSignerBuilder("SHA256withRSA").build(ac.getPrivate())));
+                new X500Name(recue.depot().get("sujet").asString()), csr.getPublicKey()).build(new JcaContentSignerBuilder("SHA256withRSA").build(ac.getPrivate())));
         recue.vue().put("etat", "approuvee");
         recue.vue().put("certificat", Map.of("numero", emis.getSerialNumber().toString(16), "certificat", Base64.getEncoder().encodeToString(emis.getEncoded())));
         return emis;
@@ -140,7 +140,7 @@ public final class AutoriteEnregistrementDEssai {
 
     /** La demande PKCS#10 déposée est signée par la clé qu'elle porte (preuve de possession). */
     public static boolean signee(JsonNode depot) throws Exception {
-        PKCS10CertificationRequest csr = new PKCS10CertificationRequest(Base64.getDecoder().decode(depot.get("demandePkcs10").asText()));
+        PKCS10CertificationRequest csr = new PKCS10CertificationRequest(Base64.getDecoder().decode(depot.get("demandePkcs10").asString()));
         return csr.isSignatureValid(new JcaContentVerifierProviderBuilder().build(csr.getSubjectPublicKeyInfo()));
     }
 
@@ -182,16 +182,16 @@ public final class AutoriteEnregistrementDEssai {
         JsonNode decision = JSON.readTree(echange.getRequestBody());
         if (recue == null) {
             envoyer(echange, 404, Map.of("erreur", "Demande introuvable."));
-        } else if (decision.get("approbateur").asText().equals(recue.depot().get("demandeur").asText())) {
+        } else if (decision.get("approbateur").asString().equals(recue.depot().get("demandeur").asString())) {
             envoyer(echange, 403, Map.of("erreur", "L'approbateur doit différer du demandeur."));
         } else if (!"en-attente".equals(recue.vue().get("etat"))) {
             envoyer(echange, 409, Map.of("erreur", "Demande déjà décidée."));
-        } else if (chemin.endsWith("/refus") && MOTIFS.stream().noneMatch(m -> m.get("code").equals(decision.path("motif").asText()))) {
+        } else if (chemin.endsWith("/refus") && MOTIFS.stream().noneMatch(m -> m.get("code").equals(decision.path("motif").asString()))) {
             envoyer(echange, 422, Map.of("erreur", "Motif inconnu."));
         } else {
             decisions.put(id, decision);
             if (chemin.endsWith("/refus")) {
-                refuser(id, decision.get("motif").asText());
+                refuser(id, decision.get("motif").asString());
                 envoyer(echange, 200, recue.vue());
             } else {
                 X509Certificate emis = approuver(id, Duration.ofDays(400));
@@ -209,12 +209,12 @@ public final class AutoriteEnregistrementDEssai {
                 envoyer(echange, refusIndividuel, Map.of("erreur", "Vérification d'identité trop ancienne."));
                 return;
             }
-            JcaPKCS10CertificationRequest csr = new JcaPKCS10CertificationRequest(Base64.getDecoder().decode(demande.get("demandePkcs10").asText()));
+            JcaPKCS10CertificationRequest csr = new JcaPKCS10CertificationRequest(Base64.getDecoder().decode(demande.get("demandePkcs10").asString()));
             java.security.PublicKey cle = autreCleIndividuelle ? Certificats.paire("EC").getPublic() : csr.getPublicKey();
             Instant debut = Instant.now().minusSeconds(60);
             X509Certificate emis = new JcaX509CertificateConverter().getCertificate(new JcaX509v3CertificateBuilder(new X500Name("CN=AC Vina d'essai"),
                     BigInteger.valueOf(System.nanoTime()), java.util.Date.from(debut), java.util.Date.from(debut.plus(Duration.ofHours(1))),
-                    new X500Name(demande.get("sujet").asText()), cle).build(new JcaContentSignerBuilder("SHA256withRSA").build(ac.getPrivate())));
+                    new X500Name(demande.get("sujet").asString()), cle).build(new JcaContentSignerBuilder("SHA256withRSA").build(ac.getPrivate())));
             envoyer(echange, 201, Map.of("numero", emis.getSerialNumber().toString(16), "certificat", Base64.getEncoder().encodeToString(emis.getEncoded())));
         } catch (java.io.IOException | RuntimeException e) {
             throw e;

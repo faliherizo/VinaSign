@@ -8,7 +8,7 @@ import ca.vinaitsolution.vinasign.enveloppe.infrastructure.Pdfs;
 import ca.vinaitsolution.vinasign.signature.application.port.Cachet;
 import ca.vinaitsolution.vinasign.support.ApplicationsDeTest;
 import ca.vinaitsolution.vinasign.support.ApplicationsDeTest.Application;
-import com.fasterxml.jackson.databind.JsonNode;
+import tools.jackson.databind.JsonNode;
 import io.cucumber.java.fr.Alors;
 import io.cucumber.java.fr.Etantdonné;
 import io.cucumber.java.fr.Quand;
@@ -25,7 +25,7 @@ import org.bouncycastle.cms.CMSSignedData;
 import org.bouncycastle.cms.SignerInformation;
 import org.bouncycastle.cms.jcajce.JcaSimpleSignerInfoVerifierBuilder;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.autoconfigure.liquibase.LiquibaseDataSource;
+import org.springframework.boot.liquibase.autoconfigure.LiquibaseDataSource;
 import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.mock.web.MockHttpServletResponse;
@@ -42,7 +42,7 @@ public class EtapesSignature {
 
     /** Accès direct : Api est un mandataire de portée scénario, ses champs ne se lisent pas à travers lui. */
     @Autowired
-    com.fasterxml.jackson.databind.ObjectMapper json;
+    tools.jackson.databind.ObjectMapper json;
 
     @Autowired
     ApplicationsDeTest applications;
@@ -93,7 +93,7 @@ public class EtapesSignature {
                         .authorities(new SimpleGrantedAuthority("SCOPE_" + portee)))
                 .contentType(MediaType.APPLICATION_JSON).content(json.writeValueAsString(Map.of("sha256", sha))));
         if (api.reponse().getStatus() == 200) {
-            cms = corps().get("cms").asText();
+            cms = corps().get("cms").asString();
         }
     }
 
@@ -199,7 +199,7 @@ public class EtapesSignature {
     public void integre(String niveau) throws Exception {
         assertThat(api.reponse().getStatus()).as(api.reponse().getContentAsString()).isEqualTo(200);
         assertThat(corps().get("integre").asBoolean()).isTrue();
-        assertThat(corps().get("niveau").asText()).isEqualTo(niveau);
+        assertThat(corps().get("niveau").asString()).isEqualTo(niveau);
     }
 
     @Alors("le rapport de vérification dit le document non intègre")

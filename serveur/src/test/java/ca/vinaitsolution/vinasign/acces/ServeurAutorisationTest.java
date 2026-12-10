@@ -11,8 +11,8 @@ import ca.vinaitsolution.vinasign.support.ApplicationsDeTest;
 import ca.vinaitsolution.vinasign.support.ApplicationsDeTest.Application;
 import ca.vinaitsolution.vinasign.support.PostgresDeTest;
 import ca.vinaitsolution.vinasign.support.ReferentielsSql;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 import com.nimbusds.jose.jwk.JWKSet;
 import com.nimbusds.jose.jwk.RSAKey;
 import com.nimbusds.jose.jwk.source.JWKSource;
@@ -22,7 +22,7 @@ import java.util.List;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
@@ -64,7 +64,7 @@ class ServeurAutorisationTest {
     private String jeton(Application a, String portee) throws Exception {
         MockHttpServletResponse r = demander(a, assertionValide(a), portee);
         assertEquals(200, r.getStatus(), r.getContentAsString());
-        return json.readTree(r.getContentAsString()).get("access_token").asText();
+        return json.readTree(r.getContentAsString()).get("access_token").asString();
     }
 
     private MockHttpServletResponse api(String url, String jeton) throws Exception {
@@ -79,9 +79,9 @@ class ServeurAutorisationTest {
         MockHttpServletResponse r = demander(a, assertionValide(a), "enveloppes-lire");
         assertEquals(200, r.getStatus(), r.getContentAsString());
         JsonNode corps = json.readTree(r.getContentAsString());
-        assertEquals("Bearer", corps.get("token_type").asText());
+        assertEquals("Bearer", corps.get("token_type").asString());
         assertEquals(proprietes.duree().toSeconds(), corps.get("expires_in").asLong(), 1);
-        Jwt jeton = decodeur.decode(corps.get("access_token").asText());
+        Jwt jeton = decodeur.decode(corps.get("access_token").asString());
         assertEquals(List.of(proprietes.audience()), jeton.getAudience());
         assertEquals(proprietes.emetteur(), jeton.getIssuer().toString());
         assertEquals(a.organisation().toString(), jeton.getClaimAsString("org"));
@@ -89,10 +89,10 @@ class ServeurAutorisationTest {
         assertEquals(List.of("enveloppes-lire"), jeton.getClaimAsStringList("scope"));
         assertNotNull(jeton.getId(), "chaque jeton porte un jti");
 
-        JsonNode vue = json.readTree(api("/api/v1/jeton", corps.get("access_token").asText()).getContentAsString());
-        assertEquals(a.clientId(), vue.get("client").asText());
-        assertEquals(a.organisation().toString(), vue.get("organisation").asText());
-        assertEquals("enveloppes-lire", vue.get("portees").get(0).asText());
+        JsonNode vue = json.readTree(api("/api/v1/jeton", corps.get("access_token").asString()).getContentAsString());
+        assertEquals(a.clientId(), vue.get("client").asString());
+        assertEquals(a.organisation().toString(), vue.get("organisation").asString());
+        assertEquals("enveloppes-lire", vue.get("portees").get(0).asString());
     }
 
     @Test
@@ -102,7 +102,7 @@ class ServeurAutorisationTest {
         assertEquals(200, demander(a, assertion, null).getStatus());
         MockHttpServletResponse rejeu = demander(a, assertion, null);
         assertEquals(401, rejeu.getStatus());
-        assertEquals("invalid_client", json.readTree(rejeu.getContentAsString()).get("error").asText());
+        assertEquals("invalid_client", json.readTree(rejeu.getContentAsString()).get("error").asString());
     }
 
     @Test
@@ -167,7 +167,7 @@ class ServeurAutorisationTest {
         sql.ajouterValeurOrganisation(code, UUID.randomUUID(), valeur("autre-organisation", 3, true));
         String jeton = jeton(a, null);
         JsonNode avec = json.readTree(api("/api/v1/referentiels/" + code, jeton).getContentAsString()).get("valeurs");
-        assertEquals(List.of("commune", "propre"), List.of(avec.get(0).get("code").asText(), avec.get(1).get("code").asText()));
+        assertEquals(List.of("commune", "propre"), List.of(avec.get(0).get("code").asString(), avec.get(1).get("code").asString()));
         assertEquals(2, avec.size(), "jamais la valeur d'une autre organisation");
         assertEquals(1, json.readTree(api("/api/v1/referentiels/" + code, null).getContentAsString()).get("valeurs").size());
     }

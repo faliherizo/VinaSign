@@ -8,7 +8,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import ca.vinaitsolution.vinasign.integration.application.LivrerWebhooks;
 import ca.vinaitsolution.vinasign.integration.application.SignatureWebhook;
 import ca.vinaitsolution.vinasign.support.ApplicationsDeTest.Application;
-import com.fasterxml.jackson.databind.JsonNode;
+import tools.jackson.databind.JsonNode;
 import com.sun.net.httpserver.HttpServer;
 import io.cucumber.java.fr.Alors;
 import io.cucumber.java.fr.Etantdonné;
@@ -81,7 +81,7 @@ public class EtapesIntegrationWebhooks {
     Api api;
 
     @Autowired
-    com.fasterxml.jackson.databind.ObjectMapper json;
+    tools.jackson.databind.ObjectMapper json;
 
     @Autowired
     org.springframework.test.web.servlet.MockMvc mvc;
@@ -97,15 +97,15 @@ public class EtapesIntegrationWebhooks {
     private int recuesAvant;
 
     private String webhook(String evenement) throws Exception {
-        return session.valeurs("evenement-enveloppe").stream().filter(v -> v.get("code").asText().equals(evenement)).findFirst()
-                .orElseThrow().path("attributs").path("webhook").asText();
+        return session.valeurs("evenement-enveloppe").stream().filter(v -> v.get("code").asString().equals(evenement)).findFirst()
+                .orElseThrow().path("attributs").path("webhook").asString();
     }
 
     private MockHttpServletResponse declarer(Object corps) throws Exception {
         MockHttpServletResponse r = session.appel(post("/api/v1/webhooks"), corps);
         if (r.getStatus() == 201) {
-            secret = api.corps().get("secret").asText();
-            destination = api.corps().get("id").asText();
+            secret = api.corps().get("secret").asString();
+            destination = api.corps().get("id").asString();
         }
         return r;
     }
@@ -165,7 +165,7 @@ public class EtapesIntegrationWebhooks {
         assertThat(r.entetes().get("type")).isEqualTo(webhook(evenement));
         assertThat(SignatureWebhook.verifier(secret.getBytes(StandardCharsets.UTF_8), r.entetes().get("signature"), r.corps(),
                 Instant.now().getEpochSecond(), 300)).isTrue();
-        assertThat(json.readTree(r.corps()).get("id").asText()).as("identifiant de déduplication").isEqualTo(r.entetes().get("evenement"));
+        assertThat(json.readTree(r.corps()).get("id").asString()).as("identifiant de déduplication").isEqualTo(r.entetes().get("evenement"));
     }
 
     @Alors("le webhook ne porte aucun renseignement personnel du signataire {string}")
@@ -191,7 +191,7 @@ public class EtapesIntegrationWebhooks {
         JsonNode l = livraisons().get(0);
         assertThat(l.get("dernierCode").asInt()).isEqualTo(REPONSE.get());
         assertThat(l.get("tentatives").asInt()).isEqualTo(1);
-        assertThat(Instant.parse(l.get("prochaineTentative").asText())).isAfter(Instant.now());
+        assertThat(Instant.parse(l.get("prochaineTentative").asString())).isAfter(Instant.now());
         assertThat(l.hasNonNull("livreLe")).isFalse();
     }
 

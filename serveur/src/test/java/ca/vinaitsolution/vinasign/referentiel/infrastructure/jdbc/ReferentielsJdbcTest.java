@@ -2,7 +2,7 @@ package ca.vinaitsolution.vinasign.referentiel.infrastructure.jdbc;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.Test;
 
 /** Un JSON corrompu en base est signalé, jamais masqué en liste vide. */
