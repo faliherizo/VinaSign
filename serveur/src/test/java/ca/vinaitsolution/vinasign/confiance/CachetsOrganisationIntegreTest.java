@@ -248,7 +248,8 @@ class CachetsOrganisationIntegreTest {
     void une_seule_demande_en_cours_par_organisation_et_chaque_etape_une_seule_fois() {
         IdentifiantOrganisation org = new IdentifiantOrganisation(UUID.randomUUID());
         CachetOrganisation c = CachetOrganisation.demander(UUID.randomUUID(), new CachetOrganisation.Origine(org, "CN=Unique", "admin-1",
-                java.time.Instant.now()));
+                // PostgreSQL garde la microseconde ; l'horloge Linux de la CI donne la nanoseconde.
+                java.time.Instant.now().truncatedTo(java.time.temporal.ChronoUnit.MICROS)));
         cachets.ajouter(c);
         assertThrows(CachetDevance.class, () -> cachets.ajouter(CachetOrganisation.demander(UUID.randomUUID(), c.origine())));
         CachetOrganisation depose = c.deposer(UUID.randomUUID());
