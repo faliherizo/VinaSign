@@ -48,12 +48,13 @@ contiennent aucun renseignement personnel (`MasqueRenseignements`, VS-004).
 | Divulgation par les intégrations | Webhooks et MCP sans renseignement personnel | `WebhookApiTest`, `McpApiTest` |
 | Fuite par les journaux | Masquage des renseignements, aucun corps de requête journalisé | `FormatJournalTest` |
 | Données de santé | Mode empreinte : seul le condensé SHA-256 quitte l'établissement | `EmpreinteApiTest` |
-| Conservation excessive | **Écart** : aucune purge automatique n'existe encore | Voir § 5 |
+| Conservation excessive | Durées par catégorie et par organisation (référentiel `duree-conservation`) ; à l'échéance, pseudonymisation de l'enveloppe (noms remplacés par le rang, courriel, téléphone, sujet externe, valeurs saisies, nom tapé et référence effacés), suppression des documents, images et archives dès la levée du verrou WORM ; boîtes d'envoi purgées ; le journal de preuve, qui ne porte que des identifiants et des empreintes, reste vérifiable | `16-conservation.feature`, `PseudonymiserEnveloppesTest`, `StockageS3VerrouilleTest` |
 
 ## 5. Points à trancher avant le pilote
 
-1. **Durées de conservation** par catégorie, par organisation : elles doivent être paramétrables (référentiel), avec
-   une purge qui préserve la preuve. Le journal de preuve est en ajout seul : définir ce qui en est retiré, et comment.
+1. **Durées de conservation** : le mécanisme est en place (VS-112) avec des durées proposées — enveloppe 10 ans
+   (`P10Y`), boîtes d'envoi 30 jours (`P30D`) — à confirmer par l'avis juridique (VS-205), puis par organisation. Le
+   motif de refus libre éventuellement saisi par un signataire reste au journal (ajout seul) : à couvrir par l'avis.
 2. Choix et contrats des sous-traitants SMS et courriel, avec hébergement au Canada.
 3. Modèle d'entente de mandataire avec chaque organisation cliente.
 4. Procédure d'incident de confidentialité (registre, avis à la Commission d'accès à l'information).

@@ -5,7 +5,8 @@ import publique from '../donnees/surface-publique.json' with { type: 'json' }
 
 export const BASE = process.env.SECURITE_API_URL ?? `http://localhost:${process.env.VINASIGN_PORT ?? 8300}`
 
-export type Operation = { methode: string; chemin: string; parametres: string[]; requete: string[]; corps: boolean }
+/** Opération de l'inventaire ; portées et rôles qui l'ouvrent, publiés par le contrat (x-portees, x-roles). */
+export type Operation = { methode: string; chemin: string; parametres: string[]; requete: string[]; corps: boolean; portees: string[]; roles: string[] }
 
 export async function anonyme(): Promise<APIRequestContext> {
   return fabrique.newContext({ baseURL: BASE })
@@ -25,6 +26,8 @@ export async function inventaire(): Promise<Operation[]> {
         parametres: params.filter((p) => p.in === 'path').map((p) => p.name),
         requete: params.filter((p) => p.in === 'query').map((p) => p.name),
         corps: Boolean(op.requestBody),
+        portees: op['x-portees'] ?? [],
+        roles: op['x-roles'] ?? [],
       })
     }
   }

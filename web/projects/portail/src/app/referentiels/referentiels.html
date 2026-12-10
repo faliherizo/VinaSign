@@ -6,7 +6,7 @@
 @for (r of liste(); track r.code) {
   <section class="vs-carte" [attr.aria-labelledby]="'ref-' + r.code">
     <h2 [id]="'ref-' + r.code">{{ r.libelle }}</h2>
-    <div class="defilement" tabindex="0" role="region" [attr.aria-labelledby]="'ref-' + r.code">
+    <div class="defilement" tabindex="0" role="region" [attr.aria-label]="r.libelle + ' — ' + i18n.t('referentiels.valeurs')">
       <table>
         <thead><tr><th scope="col">{{ i18n.t('referentiels.code') }}</th><th scope="col">{{ i18n.t('referentiels.libelle') }}</th></tr></thead>
         <tbody>

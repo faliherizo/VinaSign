@@ -87,3 +87,9 @@ databaseChangeLog:
       file: db/changelog/changes/043-horodatage-applications.sql
   - include:
       file: db/changelog/changes/044-operateur-enregistrement.sql
+  - include:
+      file: db/changelog/changes/045-conservation.sql
+  - include:
+      file: db/changelog/changes/046-juridiction-enveloppe.sql
+  - include:
+      file: db/changelog/changes/047-modeles-enveloppe.sql

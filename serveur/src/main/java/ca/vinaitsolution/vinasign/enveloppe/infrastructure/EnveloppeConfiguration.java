@@ -85,6 +85,25 @@ public class EnveloppeConfiguration {
     }
 
     @Bean
+    ca.vinaitsolution.vinasign.enveloppe.application.EnregistrerModele enregistrerModele(ServicesEnveloppe services,
+            ca.vinaitsolution.vinasign.enveloppe.application.port.ModelesEnveloppe modeles, ExigerValeurReferentiel referentiel) {
+        return new ca.vinaitsolution.vinasign.enveloppe.application.EnregistrerModele(services, modeles, referentiel);
+    }
+
+    @Bean
+    ca.vinaitsolution.vinasign.enveloppe.application.ConsulterModeles consulterModeles(ServicesEnveloppe services,
+            ca.vinaitsolution.vinasign.enveloppe.application.port.ModelesEnveloppe modeles) {
+        return new ca.vinaitsolution.vinasign.enveloppe.application.ConsulterModeles(services, modeles);
+    }
+
+    @Bean
+    ca.vinaitsolution.vinasign.enveloppe.application.CreerEnveloppeDepuisModele creerEnveloppeDepuisModele(
+            ca.vinaitsolution.vinasign.enveloppe.application.ConsulterModeles modeles, CreerEnveloppe creation, DefinirSignataires signataires,
+            ca.vinaitsolution.vinasign.enveloppe.application.DefinirChamps champs, ServicesEnveloppe services) {
+        return new ca.vinaitsolution.vinasign.enveloppe.application.CreerEnveloppeDepuisModele(modeles, creation, signataires, champs, services);
+    }
+
+    @Bean
     ca.vinaitsolution.vinasign.enveloppe.application.AgirCommeSignataire agirCommeSignataire(ServicesEnveloppe services,
             ca.vinaitsolution.vinasign.commun.application.port.SignataireCourant signataire,
             ca.vinaitsolution.vinasign.commun.application.port.PreconditionsSignature preconditions,
@@ -209,6 +228,20 @@ public class EnveloppeConfiguration {
         return new ExpirationPlanifiee(expiration);
     }
 
+    @Bean
+    ca.vinaitsolution.vinasign.enveloppe.application.PseudonymiserEnveloppes pseudonymiserEnveloppes(
+            ca.vinaitsolution.vinasign.enveloppe.application.port.ConservationEnveloppes conservation,
+            ca.vinaitsolution.vinasign.enveloppe.application.port.SuppressionDocuments suppression, GenerateurIdentifiant identifiants,
+            Clock horloge, ConservationProprietes p) {
+        return new ca.vinaitsolution.vinasign.enveloppe.application.PseudonymiserEnveloppes(conservation, suppression, identifiants, horloge,
+                new ca.vinaitsolution.vinasign.enveloppe.application.PseudonymiserEnveloppes.Reglages(p.lot(), p.nouvelEssai()));
+    }
+
+    @Bean
+    ConservationPlanifiee conservationPlanifiee(ca.vinaitsolution.vinasign.enveloppe.application.PseudonymiserEnveloppes pseudonymisation) {
+        return new ConservationPlanifiee(pseudonymisation);
+    }
+
     /**
      * Conteneur privé : chaîne de connexion sur un poste ou en test (Azurite), identité gérée en exploitation. Adaptateur
      * par défaut ; {@code s3-verrouille} retient l'archivage auto-hébergé (VS-193).
@@ -228,7 +261,7 @@ public class EnveloppeConfiguration {
 
     @Bean
     @ConditionalOnProperty(name = "vinasign.enveloppes.stockage.adaptateur", havingValue = "azure-blob", matchIfMissing = true)
-    StockageDocuments stockageDocuments(BlobContainerClient conteneur) {
+    StockageAzureBlob stockageDocuments(BlobContainerClient conteneur) {
         return new StockageAzureBlob(conteneur);
     }
 
@@ -245,6 +278,24 @@ public class EnveloppeConfiguration {
     @Bean
     InspectionPdf inspectionPdf(EnveloppeProprietes p) {
         return new InspectionPdfBox(p.tailleMax() * 4);
+    }
+
+    /**
+     * Pseudonymisation à l'échéance de conservation (VS-112) ; sans verrou : la fonction ne pseudonymise qu'une fois une
+     * enveloppe, et la suppression d'un objet déjà supprimé est sans effet.
+     */
+    public static class ConservationPlanifiee {
+
+        private final ca.vinaitsolution.vinasign.enveloppe.application.PseudonymiserEnveloppes pseudonymisation;
+
+        ConservationPlanifiee(ca.vinaitsolution.vinasign.enveloppe.application.PseudonymiserEnveloppes pseudonymisation) {
+            this.pseudonymisation = pseudonymisation;
+        }
+
+        @Scheduled(fixedDelayString = "${vinasign.conservation.intervalle}", initialDelayString = "${vinasign.conservation.intervalle}")
+        public void pseudonymiser() {
+            pseudonymisation.executer();
+        }
     }
 
     /** Expiration à échéance ; sans verrou : la fonction n'expire qu'une fois une enveloppe, quelle que soit la réplique. */

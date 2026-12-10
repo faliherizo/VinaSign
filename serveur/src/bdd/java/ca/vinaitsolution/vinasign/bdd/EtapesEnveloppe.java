@@ -107,6 +107,19 @@ public class EtapesEnveloppe {
         return createur;
     }
 
+    UUID organisationDe(String acteur) {
+        assertThat(organisationDeActeur).as("acteur inconnu du scénario : " + acteur).containsKey(acteur);
+        return organisationDeActeur.get(acteur);
+    }
+
+    /** Retient une enveloppe créée par une autre voie (un modèle, VS-062) comme enveloppe du scénario, avec ses signataires. */
+    void retenir(JsonNode creee, String acteur) {
+        enveloppe = creee.get("id").asString();
+        createur = acteur;
+        signataires.clear();
+        creee.get("signataires").forEach(s -> signataires.put(s.get("nom").asString(), s.get("id").asString()));
+    }
+
     UUID organisation(String nom) {
         return organisations.computeIfAbsent(nom, n -> {
             UUID id = UUID.randomUUID();
@@ -255,6 +268,29 @@ public class EtapesEnveloppe {
     @Quand("{string} crée une enveloppe en mode {string} sans clé d'idempotence")
     public void creerSansCle(String acteur, String mode) throws Exception {
         creer(acteur, demande(mode, Instant.now().plusSeconds(86400)), null);
+    }
+
+    @Quand("{string} crée une enveloppe en mode {string} pour la juridiction {string}")
+    public void creerDansJuridiction(String acteur, String mode, String juridiction) throws Exception {
+        creer(acteur, demande(mode, Instant.now().plusSeconds(86400)).put("jurisdiction", codeExistant("juridiction", juridiction)),
+                UUID.randomUUID().toString());
+    }
+
+    @Quand("{string} crée une enveloppe en mode {string} pour une juridiction absente du référentiel")
+    public void creerDansJuridictionInconnue(String acteur, String mode) throws Exception {
+        creer(acteur, demande(mode, Instant.now().plusSeconds(86400)).put("jurisdiction", "bdd-" + UUID.randomUUID().toString().substring(0, 8)),
+                UUID.randomUUID().toString());
+    }
+
+    @Alors("l'enveloppe relève de la juridiction {string}")
+    public void juridiction(String juridiction) throws Exception {
+        assertThat(consulter().get("juridiction").asString()).isEqualTo(juridiction);
+    }
+
+    @Alors("l'enveloppe relève de la juridiction de la plateforme")
+    public void juridictionDeLaPlateforme() throws Exception {
+        JsonNode juridiction = consulter().get("juridiction");
+        assertThat(juridiction == null || juridiction.isNull()).as("aucune juridiction propre").isTrue();
     }
 
     @Quand("{string} renvoie la même demande de création d'enveloppe avec la même clé d'idempotence")

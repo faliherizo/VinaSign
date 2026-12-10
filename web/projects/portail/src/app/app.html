@@ -30,6 +30,7 @@
     @if (session.aLeRole(roles.administrateur)) {
       <a routerLink="/facturation" routerLinkActive="actif" ariaCurrentWhenActive="page">{{ i18n.t('nav.facturation') }}</a>
       <a routerLink="/fournisseurs" routerLinkActive="actif" ariaCurrentWhenActive="page">{{ i18n.t('nav.fournisseurs') }}</a>
+      <a routerLink="/marque" routerLinkActive="actif" ariaCurrentWhenActive="page">{{ i18n.t('nav.marque') }}</a>
     }
     @if (session.aLeRole(roles.operateur)) {
       <a routerLink="/cachets" routerLinkActive="actif" ariaCurrentWhenActive="page">{{ i18n.t('nav.cachets') }}</a>

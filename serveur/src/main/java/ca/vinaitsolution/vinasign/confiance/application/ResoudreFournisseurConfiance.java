@@ -7,8 +7,8 @@ import ca.vinaitsolution.vinasign.referentiel.application.port.Referentiels;
 import java.util.Optional;
 
 /**
- * Fournisseur de confiance effectif d'une organisation (VS-157) dans la juridiction de la plateforme, lue de la
- * configuration tant que les enveloppes ne portent pas la leur.
+ * Fournisseur de confiance effectif d'une organisation (VS-157) dans la juridiction de l'enveloppe, sinon dans celle de
+ * la plateforme, lue de la configuration.
  */
 public class ResoudreFournisseurConfiance implements FournisseursDeConfiance {
 
@@ -24,7 +24,14 @@ public class ResoudreFournisseurConfiance implements FournisseursDeConfiance {
 
     @Override
     public String adaptateur(IdentifiantOrganisation organisation) {
+        return adaptateur(organisation, null);
+    }
+
+    /** Juridiction de l'enveloppe si elle en porte une, sinon celle de la plateforme. */
+    @Override
+    public String adaptateur(IdentifiantOrganisation organisation, String juridictionEnveloppe) {
+        String applicable = juridictionEnveloppe == null ? juridiction : juridictionEnveloppe;
         return CataloguesFournisseurs.lire(referentiels)
-                .effectif(juridiction, Optional.ofNullable(choix.de(organisation).get(juridiction))).adaptateur();
+                .effectif(applicable, Optional.ofNullable(choix.de(organisation).get(applicable))).adaptateur();
     }
 }

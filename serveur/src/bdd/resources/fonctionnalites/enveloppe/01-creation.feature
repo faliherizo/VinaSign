@@ -67,3 +67,17 @@ Fonctionnalité: Création d'une enveloppe
     Quand "RH" crée une enveloppe en mode "empreinte"
     Alors la réponse a le statut 403
     Et l'API des enveloppes refuse avec le motif "quota-enveloppes-atteint"
+
+  @VS-157
+  Scénario: L'enveloppe porte la juridiction qui choisira le fournisseur de confiance au scellement
+    Quand "RH" crée une enveloppe en mode "document" pour la juridiction "ca-qc"
+    Alors la réponse a le statut 201
+    Et l'enveloppe relève de la juridiction "ca-qc"
+
+  @VS-157
+  Scénario: Sans juridiction, l'enveloppe relève de celle de la plateforme ; une juridiction inconnue est refusée
+    Quand "RH" crée une enveloppe en mode "empreinte"
+    Alors l'enveloppe relève de la juridiction de la plateforme
+    Quand "RH" crée une enveloppe en mode "empreinte" pour une juridiction absente du référentiel
+    Alors la réponse a le statut 422
+    Et l'API des enveloppes refuse avec le motif "valeur-referentiel-inconnue"

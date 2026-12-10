@@ -568,9 +568,10 @@
       "source": "docs/architecture/05-Backlog-et-stories.md",
       "libelle": "En tant que préparateur, je veux des modèles d'enveloppe",
       "caractere": "Should — V1 commerciale",
-      "conformiteDeclaree": "⏳",
-      "verification": "a-realiser",
-      "justification": "Sprint 12. Critères : Champs et rôles réutilisables ; versionnés Origine : D1 US-103."
+      "conformiteDeclaree": "🟡",
+      "verification": "documentaire",
+      "justification": "API livrée et éprouvée par 7 scénarios Cucumber du serveur (versions immuables, enveloppe préparée d'une version, isolation, portées) ; reste l'écran du portail.",
+      "reference": "serveur/src/bdd/resources/fonctionnalites/enveloppe/17-modeles.feature"
     },
     {
       "id": "VS-063",
@@ -622,9 +623,9 @@
       "source": "docs/architecture/05-Backlog-et-stories.md",
       "libelle": "En tant qu'organisation, je veux personnaliser la marque",
       "caractere": "Should — V1 commerciale",
-      "conformiteDeclaree": "⏳",
-      "verification": "a-realiser",
-      "justification": "Sprint 13. Critères : Logo, couleurs, sous-domaine ; contraste vérifié par calcul Origine : D1 V1."
+      "conformiteDeclaree": "🟡",
+      "verification": "bdd",
+      "justification": "API, parcours du signataire et écran du portail livrés ; reste le routage du sous-domaine (DNS, certificat, nginx)."
     },
     {
       "id": "VS-124",
@@ -651,7 +652,7 @@
       "caractere": "Could — V2",
       "conformiteDeclaree": "⏳",
       "verification": "a-realiser",
-      "justification": "Critères : Certificat émis à la volée par l'autorité partenaire après vérification d'identité ; PAdES personnelle"
+      "justification": "Émission du certificat livrée (VS-173) ; moment et support de la signature PAdES personnelle : VS-ADR-013 proposé, à valider avant le code."
     },
     {
       "id": "VS-131",
@@ -678,7 +679,7 @@
       "caractere": "Could — V2",
       "conformiteDeclaree": "⏳",
       "verification": "a-realiser",
-      "justification": "Critères : Clé de données de l'organisation dans son Key Vault ; révocation = données illisibles"
+      "justification": "Conception proposée : VS-ADR-014 (chiffrement d'enveloppe, DEK enveloppée par la clé du client), à valider avant le code."
     },
     {
       "id": "VS-134",
@@ -697,6 +698,38 @@
       "conformiteDeclaree": "⏳",
       "verification": "a-realiser",
       "justification": "Critères : Période d'observation ; audit externe"
+    },
+    {
+      "id": "VS-157",
+      "source": "docs/architecture/05-Backlog-et-stories.md",
+      "libelle": "En tant qu'organisation, je veux choisir mon fournisseur de confiance",
+      "caractere": "Confiance avancée — V2",
+      "conformiteDeclaree": "✅",
+      "verification": "bdd"
+    },
+    {
+      "id": "VS-171",
+      "source": "docs/architecture/05-Backlog-et-stories.md",
+      "libelle": "En tant qu'organisation, je veux un cachet émis par l'AC Vina",
+      "caractere": "Confiance avancée — V2",
+      "conformiteDeclaree": "✅",
+      "verification": "bdd"
+    },
+    {
+      "id": "VS-172",
+      "source": "docs/architecture/05-Backlog-et-stories.md",
+      "libelle": "En tant qu'opérateur d'enregistrement, je veux approuver les demandes",
+      "caractere": "Confiance avancée — V2",
+      "conformiteDeclaree": "✅",
+      "verification": "bdd"
+    },
+    {
+      "id": "VS-191",
+      "source": "docs/architecture/05-Backlog-et-stories.md",
+      "libelle": "En tant que destinataire, je veux vérifier un document en ligne",
+      "caractere": "Confiance avancée — V2",
+      "conformiteDeclaree": "✅",
+      "verification": "bdd"
     }
   ]
 }

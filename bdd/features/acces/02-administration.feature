@@ -44,3 +44,21 @@ Fonctionnalité: Accès — organisations, utilisateurs du portail et applicatio
     Et je clique sur "Facturation"
     Alors je vois "Facturation"
     Et l'écran est accessible à 390, 768, 1280 et 1680 px de large
+
+  @VS-123
+  Scénario: L'administrateur définit la marque de son organisation ; contraste calculé, écran accessible dans chaque état
+    Quand j'exécute le cas "portail.preparateur"
+    Alors la plateforme se comporte comme attendu
+    Quand je me connecte au portail avec MFA en tant que "admin-sig-${unique}@exemple.ca"
+    Et je clique sur "^Marque$"
+    Alors je vois "Marque de l'organisation"
+    Quand je saisis "#ffff00" dans le champ "Couleur des actions"
+    Et je clique sur "Enregistrer la marque"
+    Alors je vois "Contraste avec le texte blanc insuffisant"
+    Et je vois "corrigez les champs signalés"
+    Et l'écran est accessible à 390, 768, 1280 et 1680 px de large
+    Quand je saisis "Clinique BDD" dans le champ "Nom affiché"
+    Et je saisis "#14532d" dans le champ "Couleur des actions"
+    Et je clique sur "Enregistrer la marque"
+    Alors je vois "Marque enregistrée"
+    Et l'écran est accessible à 390, 768, 1280 et 1680 px de large

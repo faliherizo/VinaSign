@@ -1,6 +1,7 @@
 package ca.vinaitsolution.vinasign.enveloppe.infrastructure.stockage;
 
 import ca.vinaitsolution.vinasign.enveloppe.application.port.StockageDocuments;
+import ca.vinaitsolution.vinasign.enveloppe.application.port.SuppressionDocuments;
 import ca.vinaitsolution.vinasign.enveloppe.domain.VersionImmuable;
 import java.time.Clock;
 import java.time.Duration;
@@ -16,7 +17,7 @@ import software.amazon.awssdk.services.s3.model.S3Exception;
  * administrateur du stockage ne peuvent l'effacer ou le remplacer avant cette date (WORM). L'écriture exige en plus
  * l'absence de l'objet ({@code If-None-Match: *}), comme pour Azure Blob : un objet écrit ne se réécrit jamais (VS-022).
  */
-public class StockageS3Verrouille implements StockageDocuments {
+public class StockageS3Verrouille implements StockageDocuments, SuppressionDocuments {
 
     private static final int PRECONDITION_ECHOUEE = 412;
     private static final int CONFLIT = 409;
@@ -56,5 +57,36 @@ public class StockageS3Verrouille implements StockageDocuments {
     @Override
     public byte[] lire(String cle) {
         return s3.getObjectAsBytes(r -> r.bucket(compartiment).key(cle)).asByteArray();
+    }
+
+    /**
+     * Chaque version et chaque marqueur de suppression de la clé : supprimer sans version ne poserait qu'un marqueur et
+     * laisserait le contenu. Une version encore sous verrou de conformité est refusée (403) : à retenter après sa levée.
+     */
+    @Override
+    public void supprimer(String cle) {
+        var versions = s3.listObjectVersions(r -> r.bucket(compartiment).prefix(cle));
+        var identifiants = java.util.stream.Stream.concat(
+                versions.versions().stream().filter(v -> cle.equals(v.key())).map(v -> v.versionId()),
+                versions.deleteMarkers().stream().filter(m -> cle.equals(m.key())).map(m -> m.versionId())).toList();
+        for (String version : identifiants) {
+            try {
+                s3.deleteObject(r -> r.bucket(compartiment).key(cle).versionId(version));
+            } catch (S3Exception e) {
+                if (encoreRetenue(cle, version)) {
+                    throw new ObjetVerrouille(cle, e);
+                }
+                throw e;
+            }
+        }
+    }
+
+    /**
+     * Les fournisseurs ne refusent pas un objet verrouillé avec le même code (AWS : 403, MinIO : 400) : c'est la
+     * rétention de la version elle-même qui dit si le refus vient du verrou.
+     */
+    private boolean encoreRetenue(String cle, String version) {
+        var retention = s3.getObjectRetention(r -> r.bucket(compartiment).key(cle).versionId(version)).retention();
+        return retention != null && retention.retainUntilDate() != null && retention.retainUntilDate().isAfter(horloge.instant());
     }
 }

@@ -17,6 +17,11 @@ class ScellementParOrganisation implements ScellementOrganisations {
 
     @Override
     public byte[] scellerPdf(IdentifiantOrganisation organisation, byte[] pdf, String motif) {
-        return cachets.de(organisation).scellerPdf(pdf, motif);
+        return scellerPdf(organisation, null, pdf, motif);
+    }
+
+    @Override
+    public byte[] scellerPdf(IdentifiantOrganisation organisation, String juridiction, byte[] pdf, String motif) {
+        return cachets.de(organisation, juridiction).scellerPdf(pdf, motif);
     }
 }

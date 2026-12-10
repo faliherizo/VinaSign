@@ -1,1 +1,3 @@
-{ "constats": [] }
+{ "constats": [
+  { "id": "C-001", "gravite": "Faible", "owasp": "A01", "constat": "GET /api/v1/moi répondait 200 à une session de signataire et lui révélait l'identifiant de l'organisation émettrice.", "correction": "MoiController : @PreAuthorize(\"!hasRole('signataire')\") ; le contrat ne publie pas les clauses niées.", "test": "INT-04 ; UtilisateurApiTest.une_session_de_signataire_n_apprend_pas_son_organisation_par_moi", "etat": "Corrigé (2026-12-09)" }
+] }

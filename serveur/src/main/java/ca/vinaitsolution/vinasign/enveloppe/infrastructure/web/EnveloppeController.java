@@ -35,9 +35,12 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping("/api/v1/envelopes")
 public class EnveloppeController {
 
-    /** Création : {@code mode} est un code du référentiel mode-enveloppe. */
+    /**
+     * Création : {@code mode} est un code du référentiel mode-enveloppe ; {@code jurisdiction}, facultative, un code du
+     * référentiel juridiction : elle choisit le fournisseur de confiance qui scellera le document (sinon, celle de la plateforme).
+     */
     public record NouvelleEnveloppe(@NotBlank @Size(max = 200) String externalReference, @NotBlank @Size(max = 30) String mode,
-                                    @NotNull Instant expiresAt) {
+                                    @NotNull Instant expiresAt, @Size(max = 60) String jurisdiction) {
     }
 
     /** Signataire : {@code langue} (référentiel langue), {@code type} (référentiel type-signataire). */
@@ -75,7 +78,8 @@ public class EnveloppeController {
     public ResponseEntity<?> creer(@RequestHeader(value = Idempotence.ENTETE, required = false) String cle,
                                    @Valid @RequestBody NouvelleEnveloppe corps) {
         return idempotence.executer(cle, corps, () -> {
-            VueEnveloppe e = creation.executer(new CreerEnveloppe.Demande(corps.externalReference(), corps.mode(), corps.expiresAt()));
+            VueEnveloppe e = creation.executer(new CreerEnveloppe.Demande(corps.externalReference(), corps.mode(), corps.expiresAt(),
+                    corps.jurisdiction()));
             return ResponseEntity.created(URI.create("/api/v1/envelopes/" + e.id())).body(e);
         });
     }

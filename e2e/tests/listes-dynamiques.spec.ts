@@ -11,7 +11,7 @@ test('un référentiel ajouté en base apparaît dans le portail, puis disparaî
                     SELECT id, 'valeur-essai', $2, 1 FROM referentiel_type WHERE code = $1`, [code, { fr: 'Valeur d\'essai', en: 'Trial value' }])
 
     await page.goto('/referentiels')
-    const section = page.getByRole('region', { name: `Essai ${code}` })
+    const section = page.getByRole('region', { name: `Essai ${code}`, exact: true })
     await expect(section).toBeVisible()
     await expect(section.getByRole('cell', { name: 'Valeur d\'essai' })).toBeVisible()
 

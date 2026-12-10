@@ -37,11 +37,16 @@ public class CachetsPropresDesOrganisations implements CachetsDesOrganisations {
 
     @Override
     public Cachet de(IdentifiantOrganisation organisation) {
-        if (!propres.plateforme().equals(fournisseurs.adaptateur(organisation))) {
-            return parFournisseur.de(organisation);
+        return de(organisation, null);
+    }
+
+    @Override
+    public Cachet de(IdentifiantOrganisation organisation, String juridiction) {
+        if (!propres.plateforme().equals(fournisseurs.adaptateur(organisation, juridiction))) {
+            return parFournisseur.de(organisation, juridiction);
         }
         return propres.emis().de(organisation).map(emis -> propres.cachet().apply(new Cle(emis)))
-                .orElseGet(() -> parFournisseur.de(organisation));
+                .orElseGet(() -> parFournisseur.de(organisation, juridiction));
     }
 
     /** Les clés de cachet de l'AC Vina sont ECDSA P-256 (VS-171) : le module ne génère que celles-là. */

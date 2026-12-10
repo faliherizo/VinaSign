@@ -140,6 +140,16 @@ class ChoisirFournisseurConfianceTest {
     }
 
     @Test
+    void la_juridiction_de_l_enveloppe_prime_sur_celle_de_la_plateforme() {
+        Referentiels r = referentiels(TYPES);
+        choix.enregistrer(ORG, "ca-qc", "tiers-qc", MAINTENANT);
+        ResoudreFournisseurConfiance resolution = new ResoudreFournisseurConfiance(r, choix, "ca");
+        assertThat(resolution.adaptateur(ORG, "ca-qc")).isEqualTo("tiers");
+        assertThat(resolution.adaptateur(ORG, null)).as("sans juridiction : celle de la plateforme").isEqualTo("plateforme");
+        assertThat(resolution.adaptateur(ORG)).isEqualTo("plateforme");
+    }
+
+    @Test
     void un_referentiel_absent_est_signale() {
         Referentiels vide = referentiels(List.of());
         assertThatThrownBy(() -> new ResoudreFournisseurConfiance(vide, choix, "ca-qc").adaptateur(ORG)).isInstanceOf(ReferentielInconnu.class);

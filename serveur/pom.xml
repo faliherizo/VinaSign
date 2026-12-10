@@ -396,6 +396,10 @@
                             <systemPropertyVariables>
                                 <vinasign.bacs-a-sable>obligatoires</vinasign.bacs-a-sable>
                             </systemPropertyVariables>
+                            <!-- La suite BDD n'a aucun scénario du groupe « caracterisation » : vide, elle ferait échouer le profil. -->
+                            <excludes>
+                                <exclude>**/bdd/BddTest.java</exclude>
+                            </excludes>
                         </configuration>
                     </plugin>
                 </plugins>

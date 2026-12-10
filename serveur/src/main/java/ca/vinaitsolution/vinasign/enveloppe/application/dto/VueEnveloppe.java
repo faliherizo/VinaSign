@@ -13,7 +13,7 @@ import java.util.stream.Collectors;
 
 /** Enveloppe vue par son application : statuts en codes de référentiel ; aucun courriel renvoyé. */
 public record VueEnveloppe(UUID id, String referenceExterne, String mode, String statut, Instant expireLe, Instant creeLe,
-                           List<VueSignataire> signataires, List<VueVersion> documents, List<VueEvenement> evenements) {
+                           List<VueSignataire> signataires, List<VueVersion> documents, List<VueEvenement> evenements, String juridiction) {
 
     /** @param peutAgir vrai si c'est son tour */
     public record VueSignataire(UUID id, String nom, String langue, String type, int ordre, String statut, boolean peutAgir, String niveauExige) {
@@ -32,11 +32,11 @@ public record VueEnveloppe(UUID id, String referenceExterne, String mode, String
                         .map(s -> new VueSignataire(s.id(), s.nom(), s.langue(), s.type(), s.ordre(), s.statut().code(), tour.contains(s.id()), s.niveauExige()))
                         .toList(),
                 versions.stream().map(v -> new VueVersion(v.id(), v.nature(), v.sha256(), v.taille(), v.pages(), v.creeLe())).toList(),
-                null);
+                null, e.juridiction());
     }
 
     public VueEnveloppe avecEvenements(List<EvenementEnveloppe> journal) {
         return new VueEnveloppe(id, referenceExterne, mode, statut, expireLe, creeLe, signataires, documents,
-                journal.stream().map(ev -> new VueEvenement(ev.type(), ev.survenuLe())).toList());
+                journal.stream().map(ev -> new VueEvenement(ev.type(), ev.survenuLe())).toList(), juridiction);
     }
 }

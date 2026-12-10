@@ -20,8 +20,8 @@ npx playwright test     # tests seuls, serveur en marche
 
 ## Familles à porter au fil des stories
 
-Le harnais du contrat compte dix familles. Huit sont portées : 01, 03, 05, 06, 07, 08, 09 et 10 (VS-111). Restent 02
-(rôles du portail) et 04 (isolation entre signataires).
+Le harnais du contrat compte dix familles, toutes portées (VS-111). INT-02 lit au contrat les portées de chaque opération
+(`x-portees`, `x-roles`, publiées à partir de la règle d'autorisation) : aucune liste de droits n'est tenue à la main.
 
 | Famille | Story déclencheuse |
 |---|---|

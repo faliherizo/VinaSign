@@ -7,6 +7,7 @@ import java.util.List;
 import java.util.UUID;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.GrantedAuthority;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -26,7 +27,9 @@ public class MoiController {
         this.organisation = organisation;
     }
 
+    /** Réservé aux utilisateurs et aux applications : une session de signataire n'y apprend pas son organisation (INT-04). */
     @GetMapping("/api/v1/moi")
+    @PreAuthorize("!hasRole('signataire')")
     public Moi moi(Authentication authentification) {
         List<String> roles = authentification.getAuthorities().stream().map(GrantedAuthority::getAuthority)
                 .filter(a -> a.startsWith("ROLE_")).map(a -> a.substring("ROLE_".length())).sorted().toList();

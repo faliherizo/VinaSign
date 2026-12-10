@@ -19,4 +19,13 @@ class PlanificationNotificationTest {
         verify(sms).executer();
         verifyNoMoreInteractions(courriels, sms);
     }
+
+    @Test
+    void l_echeance_de_conservation_purge_les_boites_d_envoi() {
+        ca.vinaitsolution.vinasign.notification.application.PurgerBoitesEnvoi purge =
+                mock(ca.vinaitsolution.vinasign.notification.application.PurgerBoitesEnvoi.class);
+        new NotificationConfiguration.PurgePlanifiee(purge).purger();
+        verify(purge).executer();
+        verifyNoMoreInteractions(purge);
+    }
 }

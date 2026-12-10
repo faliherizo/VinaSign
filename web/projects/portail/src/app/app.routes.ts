@@ -12,6 +12,7 @@ import { NouvelleEnveloppe } from './enveloppes/nouvelle-enveloppe';
 import { Verification } from './verification/verification';
 import { DemandesCachet } from './cachets/demandes-cachet';
 import { FournisseursConfiance } from './fournisseurs/fournisseurs-confiance';
+import { MarqueOrganisation } from './marque/marque';
 
 /** Rôles du portail (revendication « roles » du fournisseur d'identité, VS-ADR-009). */
 export const ROLES = {
@@ -30,6 +31,7 @@ export const routes: Routes = [
   { path: 'enveloppes/:id', component: DocumentEnveloppe, title: 'document.titre', canActivate: [exigerRole(ROLES.preparateur, ROLES.auditeur)] },
   { path: 'facturation', component: Facturation, title: 'facturation.titre', canActivate: [exigerRole(ROLES.administrateur)] },
   { path: 'fournisseurs', component: FournisseursConfiance, title: 'fournisseurs.titre', canActivate: [exigerRole(ROLES.administrateur)] },
+  { path: 'marque', component: MarqueOrganisation, title: 'marque.titre', canActivate: [exigerRole(ROLES.administrateur)] },
   { path: 'cachets', component: DemandesCachet, title: 'cachets.titre', canActivate: [exigerRole(ROLES.operateur)] },
   { path: '**', redirectTo: '' },
 ];

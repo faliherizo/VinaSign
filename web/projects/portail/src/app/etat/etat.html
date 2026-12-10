@@ -43,7 +43,7 @@
 
   <section class="vs-carte" aria-labelledby="titre-objectifs">
     <h2 id="titre-objectifs">{{ i18n.t('etat.objectifs') }}</h2>
-    <div class="defilement" tabindex="0" role="region" aria-labelledby="titre-objectifs">
+    <div class="defilement" tabindex="0" role="region" [attr.aria-label]="i18n.t('etat.tableauObjectifs')">
       <table>
         <thead><tr><th scope="col">{{ i18n.t('etat.objectif') }}</th><th scope="col">{{ i18n.t('etat.cible') }}</th></tr></thead>
         <tbody>

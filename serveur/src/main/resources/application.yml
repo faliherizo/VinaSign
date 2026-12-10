@@ -35,6 +35,12 @@ spring:
     password: ${VINASIGN_SMTP_MDP:}
 
 vinasign:
+  # Conservation des renseignements personnels (VS-112) : les durées sont dans le référentiel « duree-conservation » ;
+  # ici la cadence de la tâche, la taille d'un lot et le délai avant de retenter un objet encore sous verrou WORM.
+  conservation:
+    intervalle: ${VINASIGN_CONSERVATION_INTERVALLE:PT1H}
+    lot: ${VINASIGN_CONSERVATION_LOT:200}
+    nouvel-essai: ${VINASIGN_CONSERVATION_NOUVEL_ESSAI:P1D}
   base:
     role-applicatif: ${VINASIGN_DB_ROLE_APPLICATIF:vinasign_application}
     mot-de-passe-applicatif: ${VINASIGN_DB_MDP_APPLICATIF:}

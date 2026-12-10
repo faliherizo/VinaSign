@@ -10,4 +10,9 @@ import ca.vinaitsolution.vinasign.commun.domain.IdentifiantOrganisation;
 public interface ScellementOrganisations {
 
     byte[] scellerPdf(IdentifiantOrganisation organisation, byte[] pdf, String motif);
+
+    /** Dans la juridiction de l'enveloppe (VS-157) ; nulle : celle de la plateforme. */
+    default byte[] scellerPdf(IdentifiantOrganisation organisation, String juridiction, byte[] pdf, String motif) {
+        return scellerPdf(organisation, pdf, motif);
+    }
 }

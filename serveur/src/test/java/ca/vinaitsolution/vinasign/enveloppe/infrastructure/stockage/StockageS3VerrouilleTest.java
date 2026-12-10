@@ -165,4 +165,89 @@ class StockageS3VerrouilleTest {
         assertThatThrownBy(() -> stockage.ecrire("x".repeat(1100), "contenu".getBytes()))
                 .isInstanceOf(S3Exception.class).isNotInstanceOf(VersionImmuable.class);
     }
+
+    /** VS-112 : sous verrou de conformité, la suppression est refusée et l'objet demeure lisible. */
+    @Test
+    void un_objet_encore_verrouille_ne_se_supprime_pas() {
+        StockageS3Verrouille stockage = (StockageS3Verrouille) stockage(compartiment(true));
+        stockage.ecrire("verrouille.pdf", new byte[] {1, 2});
+        assertThatThrownBy(() -> stockage.supprimer("verrouille.pdf")).isInstanceOf(
+                ca.vinaitsolution.vinasign.enveloppe.application.port.SuppressionDocuments.ObjetVerrouille.class);
+        assertThat(stockage.lire("verrouille.pdf")).containsExactly(1, 2);
+    }
+
+    /** Verrou levé : toutes les versions partent, l'objet devient introuvable, et une seconde suppression est sans effet. */
+    @Test
+    void un_objet_dont_le_verrou_est_leve_se_supprime_entierement() throws InterruptedException {
+        String compartiment = compartiment(true);
+        StockageS3Verrouille stockage = new StockageS3Verrouille(s3, compartiment, Duration.ofSeconds(1), Clock.systemUTC());
+        stockage.ecrire("echu.pdf", new byte[] {3});
+        Thread.sleep(2500);
+        stockage.supprimer("echu.pdf");
+        assertThat(s3.listObjectVersions(r -> r.bucket(compartiment).prefix("echu.pdf")).versions()).isEmpty();
+        assertThatThrownBy(() -> stockage.lire("echu.pdf")).isInstanceOf(S3Exception.class);
+        stockage.supprimer("echu.pdf");
+    }
+
+    /** Une clé voisine qui partage le préfixe n'est pas touchée. */
+    @Test
+    void la_suppression_ne_touche_que_la_cle_exacte() throws InterruptedException {
+        String compartiment = compartiment(true);
+        StockageS3Verrouille stockage = new StockageS3Verrouille(s3, compartiment, Duration.ofSeconds(1), Clock.systemUTC());
+        stockage.ecrire("doc", new byte[] {4});
+        stockage.ecrire("doc-voisin", new byte[] {5});
+        Thread.sleep(2500);
+        stockage.supprimer("doc");
+        assertThat(stockage.lire("doc-voisin")).containsExactly(5);
+    }
+
+    /** Toute autre erreur du stockage remonte telle quelle : elle n'est pas prise pour un verrou. */
+    @Test
+    @SuppressWarnings("unchecked")
+    void une_autre_erreur_de_suppression_remonte() {
+        S3Client panne = org.mockito.Mockito.mock(S3Client.class);
+        org.mockito.Mockito.when(panne.getObjectLockConfiguration(org.mockito.ArgumentMatchers.any(java.util.function.Consumer.class)))
+                .thenReturn(software.amazon.awssdk.services.s3.model.GetObjectLockConfigurationResponse.builder()
+                        .objectLockConfiguration(software.amazon.awssdk.services.s3.model.ObjectLockConfiguration.builder()
+                                .objectLockEnabled(software.amazon.awssdk.services.s3.model.ObjectLockEnabled.ENABLED).build()).build());
+        org.mockito.Mockito.when(panne.listObjectVersions(org.mockito.ArgumentMatchers.any(java.util.function.Consumer.class)))
+                .thenReturn(software.amazon.awssdk.services.s3.model.ListObjectVersionsResponse.builder()
+                        .versions(software.amazon.awssdk.services.s3.model.ObjectVersion.builder().key("k").versionId("v1").build(),
+                                software.amazon.awssdk.services.s3.model.ObjectVersion.builder().key("k-autre").versionId("v2").build())
+                        .deleteMarkers(software.amazon.awssdk.services.s3.model.DeleteMarkerEntry.builder().key("k").versionId("m1").build())
+                        .build());
+        org.mockito.Mockito.when(panne.deleteObject(org.mockito.ArgumentMatchers.any(java.util.function.Consumer.class)))
+                .thenThrow(S3Exception.builder().statusCode(500).build());
+        // Retention échue pour la première version, absente pour la seconde : le refus ne vient pas du verrou.
+        org.mockito.Mockito.when(panne.getObjectRetention(org.mockito.ArgumentMatchers.any(java.util.function.Consumer.class)))
+                .thenReturn(software.amazon.awssdk.services.s3.model.GetObjectRetentionResponse.builder()
+                        .retention(software.amazon.awssdk.services.s3.model.ObjectLockRetention.builder()
+                                .retainUntilDate(HORLOGE.instant().minusSeconds(1)).build()).build());
+        assertThatThrownBy(() -> new StockageS3Verrouille(panne, "archive", Duration.ofDays(1), HORLOGE).supprimer("k"))
+                .isInstanceOf(S3Exception.class).isNotInstanceOf(
+                        ca.vinaitsolution.vinasign.enveloppe.application.port.SuppressionDocuments.ObjetVerrouille.class);
+    }
+
+    /** Une version sans rétention dont la suppression échoue : l'erreur remonte. */
+    @Test
+    @SuppressWarnings("unchecked")
+    void une_version_sans_retention_qui_resiste_remonte_son_erreur() {
+        S3Client panne = org.mockito.Mockito.mock(S3Client.class);
+        org.mockito.Mockito.when(panne.getObjectLockConfiguration(org.mockito.ArgumentMatchers.any(java.util.function.Consumer.class)))
+                .thenReturn(software.amazon.awssdk.services.s3.model.GetObjectLockConfigurationResponse.builder()
+                        .objectLockConfiguration(software.amazon.awssdk.services.s3.model.ObjectLockConfiguration.builder()
+                                .objectLockEnabled(software.amazon.awssdk.services.s3.model.ObjectLockEnabled.ENABLED).build()).build());
+        org.mockito.Mockito.when(panne.listObjectVersions(org.mockito.ArgumentMatchers.any(java.util.function.Consumer.class)))
+                .thenReturn(software.amazon.awssdk.services.s3.model.ListObjectVersionsResponse.builder()
+                        .versions(software.amazon.awssdk.services.s3.model.ObjectVersion.builder().key("k").versionId("v1").build()).build());
+        org.mockito.Mockito.when(panne.deleteObject(org.mockito.ArgumentMatchers.any(java.util.function.Consumer.class)))
+                .thenThrow(S3Exception.builder().statusCode(500).build());
+        org.mockito.Mockito.when(panne.getObjectRetention(org.mockito.ArgumentMatchers.any(java.util.function.Consumer.class)))
+                .thenReturn(software.amazon.awssdk.services.s3.model.GetObjectRetentionResponse.builder().build(),
+                        software.amazon.awssdk.services.s3.model.GetObjectRetentionResponse.builder()
+                                .retention(software.amazon.awssdk.services.s3.model.ObjectLockRetention.builder().build()).build());
+        StockageS3Verrouille stockage = new StockageS3Verrouille(panne, "archive", Duration.ofDays(1), HORLOGE);
+        assertThatThrownBy(() -> stockage.supprimer("k")).isInstanceOf(S3Exception.class);
+        assertThatThrownBy(() -> stockage.supprimer("k")).isInstanceOf(S3Exception.class);
+    }
 }

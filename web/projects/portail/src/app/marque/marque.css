@@ -1,0 +1,18 @@
+:host { display: flex; flex-direction: column; gap: var(--vs-espace-5); min-width: 0; }
+h1 { margin: 0; }
+.aide { margin: 0; }
+.formulaire { display: flex; flex-direction: column; gap: var(--vs-espace-5); max-width: 40rem; }
+.champ { display: flex; flex-direction: column; gap: var(--vs-espace-2); min-width: 0; }
+.champ label { font-weight: 600; }
+.champ input[type='text'] { min-height: var(--vs-cible); max-width: 100%; }
+.couleur { display: flex; flex-wrap: wrap; gap: var(--vs-espace-3); align-items: center; }
+.couleur input[type='text'] { flex: 0 1 9rem; }
+.couleur input[type='color'] { inline-size: var(--vs-cible); block-size: var(--vs-cible); padding: 0; }
+.apercu { display: inline-flex; align-items: center; min-height: var(--vs-cible); padding: 0 var(--vs-espace-4); min-width: var(--vs-cible);
+  border: 1px solid var(--vs-bordure); border-radius: var(--vs-rayon-s); color: #ffffff; font-weight: 600; }
+.message-champ { margin: 0; color: var(--vs-texte-doux); }
+.message-champ.erreur-champ, [aria-invalid='true'] + .message-champ { color: var(--vs-erreur); font-weight: 600; }
+.message-champ.conforme { color: var(--vs-texte); }
+.logo { display: flex; flex-wrap: wrap; gap: var(--vs-espace-3); align-items: center; }
+.logo img { max-block-size: 4rem; max-inline-size: 100%; }
+button { min-height: var(--vs-cible); align-self: flex-start; }

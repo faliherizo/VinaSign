@@ -63,6 +63,16 @@ class EnveloppeDomaineTest {
     }
 
     @Test
+    void la_juridiction_est_epuree_et_suit_l_enveloppe_dans_ses_transitions() {
+        IdentifiantEnveloppe id = new IdentifiantEnveloppe(UUID.randomUUID());
+        Enveloppe qc = Enveloppe.creer(id, ORG, "a", "r", ModeEnveloppe.DOCUMENT, ECHEANCE, T0, " ca-qc ");
+        assertEquals("ca-qc", qc.juridiction());
+        assertEquals("ca-qc", qc.annuler(T0).juridiction());
+        assertNull(Enveloppe.creer(id, ORG, "a", "r", ModeEnveloppe.DOCUMENT, ECHEANCE, T0, "  ").juridiction());
+        assertNull(brouillon(ModeEnveloppe.DOCUMENT).juridiction(), "sans juridiction : celle de la plateforme");
+    }
+
+    @Test
     void une_echeance_passee_ou_une_reference_invalide_est_refusee() {
         IdentifiantEnveloppe id = new IdentifiantEnveloppe(UUID.randomUUID());
         assertEquals("echeance-passee", assertThrows(SaisieInvalide.class,

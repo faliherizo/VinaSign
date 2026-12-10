@@ -40,9 +40,10 @@ class EnveloppesJdbc implements Enveloppes, EcheancesEnveloppes, ca.vinaitsoluti
     public void ajouter(Enveloppe e) {
         try {
             jdbc.update("""
-                    INSERT INTO enveloppe (id, tenant_id, client_id, reference_externe, mode, statut, expire_le, cree_le, modifie_le)
-                    VALUES (:id, :org, :client, :ref, :mode, :statut, :expire, :cree, :modifie)""", parametres(e)
+                    INSERT INTO enveloppe (id, tenant_id, client_id, reference_externe, mode, statut, expire_le, cree_le, modifie_le, juridiction)
+                    VALUES (:id, :org, :client, :ref, :mode, :statut, :expire, :cree, :modifie, :juridiction)""", parametres(e)
                     .addValue("client", e.application()).addValue("ref", e.referenceExterne()).addValue("mode", e.mode().code())
+                    .addValue("juridiction", e.juridiction())
                     .addValue("expire", Timestamp.from(e.expireLe())).addValue("cree", Timestamp.from(e.creeLe())));
         } catch (DuplicateKeyException doublon) {
             throw new ReferenceDejaUtilisee();
@@ -112,7 +113,8 @@ class EnveloppesJdbc implements Enveloppes, EcheancesEnveloppes, ca.vinaitsoluti
         return new Enveloppe(new IdentifiantEnveloppe(rs.getObject("id", UUID.class)),
                 new IdentifiantOrganisation(rs.getObject("tenant_id", UUID.class)), rs.getString("client_id"), rs.getString("reference_externe"),
                 ModeEnveloppe.depuisCode(rs.getString("mode")), StatutEnveloppe.depuisCode(rs.getString("statut")), signataires,
-                rs.getTimestamp("expire_le").toInstant(), rs.getTimestamp("cree_le").toInstant(), rs.getTimestamp("modifie_le").toInstant());
+                rs.getTimestamp("expire_le").toInstant(), rs.getTimestamp("cree_le").toInstant(), rs.getTimestamp("modifie_le").toInstant(),
+                rs.getString("juridiction"));
     }
 
     private static Signataire signataire(ResultSet rs, Chiffrement chiffrement) throws SQLException {

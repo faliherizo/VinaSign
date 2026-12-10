@@ -15,6 +15,7 @@ import java.util.Map;
 import org.springdoc.core.customizers.OpenApiCustomizer;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.security.access.prepost.PreAuthorize;
 
 /**
  * Contrat OpenAPI v1 publié (VS-090) : métadonnées, schéma d'authentification, et réponses d'erreur RFC 9457
@@ -47,6 +48,26 @@ public class ContratApiConfiguration {
             String nom = methode.getMethod().getName();
             return operation.operationId(Character.toLowerCase(controleur.charAt(0)) + controleur.substring(1)
                     + Character.toUpperCase(nom.charAt(0)) + nom.substring(1));
+        };
+    }
+
+    /**
+     * Portées et rôles de chaque opération, lus de sa règle {@code @PreAuthorize} (méthode, sinon contrôleur) et publiés
+     * en extensions {@code x-portees} et {@code x-roles} ; triés pour un contrat stable d'une construction à l'autre.
+     */
+    @Bean
+    org.springdoc.core.customizers.OperationCustomizer autorisationsDeclarees() {
+        return (operation, methode) -> {
+            PreAuthorize regle = java.util.Optional.ofNullable(methode.getMethodAnnotation(PreAuthorize.class))
+                    .orElseGet(() -> methode.getBeanType().getAnnotation(PreAuthorize.class));
+            AutorisationDeclaree a = AutorisationDeclaree.de(regle == null ? null : regle.value());
+            if (!a.portees().isEmpty()) {
+                operation.addExtension("x-portees", a.portees().stream().sorted().toList());
+            }
+            if (!a.roles().isEmpty()) {
+                operation.addExtension("x-roles", a.roles().stream().sorted().toList());
+            }
+            return operation;
         };
     }
 

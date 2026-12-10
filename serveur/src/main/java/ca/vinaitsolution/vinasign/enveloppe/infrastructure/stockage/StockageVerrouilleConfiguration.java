@@ -25,8 +25,9 @@ public class StockageVerrouilleConfiguration {
                 .httpClientBuilder(UrlConnectionHttpClient.builder()).build();
     }
 
+    /** Type concret : il sert aussi la suppression à l'échéance de conservation (VS-112). */
     @Bean
-    StockageDocuments stockageDocuments(StockageVerrouilleProprietes p, Clock horloge) {
+    StockageS3Verrouille stockageDocuments(StockageVerrouilleProprietes p, Clock horloge) {
         StockageVerrouilleProprietes exige = p.exiger();
         return new StockageS3Verrouille(client(exige), exige.compartiment(), exige.conservation(), horloge);
     }

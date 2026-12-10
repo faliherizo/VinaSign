@@ -59,6 +59,18 @@ class UtilisateurApiTest {
         return prefixe + "-" + UUID.randomUUID() + "@exemple.ca";
     }
 
+    @Test
+    void une_session_de_signataire_n_apprend_pas_son_organisation_par_moi() throws Exception {
+        var signataire = new ca.vinaitsolution.vinasign.commun.infrastructure.securite.AuthentificationSignataire(
+                new ca.vinaitsolution.vinasign.commun.domain.IdentifiantOrganisation(java.util.UUID.randomUUID()), java.util.UUID.randomUUID(),
+                java.util.UUID.randomUUID(), java.util.UUID.randomUUID());
+        MockHttpServletResponse r = mvc.perform(MockMvcRequestBuilders.get("/api/v1/moi")
+                .with(org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.authentication(signataire)))
+                .andReturn().getResponse();
+        assertEquals(403, r.getStatus());
+        assertFalse(r.getContentAsString().contains(signataire.organisation().valeur().toString()));
+    }
+
     private MockHttpServletResponse appel(HttpMethod methode, String url, Personne qui, String corps) throws Exception {
         var r = MockMvcRequestBuilders.request(methode, url).header("Authorization", "Bearer " + FournisseurIdentiteDeTest.jeton(portail, qui));
         if (corps != null) r = r.contentType(MediaType.APPLICATION_JSON).content(corps);

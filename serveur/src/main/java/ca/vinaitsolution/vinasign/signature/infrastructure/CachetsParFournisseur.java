@@ -24,7 +24,12 @@ public class CachetsParFournisseur implements CachetsDesOrganisations, Adaptateu
 
     @Override
     public Cachet de(IdentifiantOrganisation organisation) {
-        String adaptateur = fournisseurs.adaptateur(organisation);
+        return de(organisation, null);
+    }
+
+    @Override
+    public Cachet de(IdentifiantOrganisation organisation, String juridiction) {
+        String adaptateur = fournisseurs.adaptateur(organisation, juridiction);
         Cachet cachet = adaptateurs.get(adaptateur);
         if (cachet == null) {
             throw new IllegalStateException("Adaptateur de fournisseur de confiance « " + adaptateur + " » absent de la configuration.");

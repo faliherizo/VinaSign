@@ -27,7 +27,7 @@ public record Champ(UUID id, UUID signataire, String type, String libelle, int p
         }
     }
 
-    private static boolean dansLaPage(double origine, double taille) {
+    static boolean dansLaPage(double origine, double taille) {
         return origine >= 0 && taille > 0 && origine + taille <= 1.0 + 1e-9;
     }
 }

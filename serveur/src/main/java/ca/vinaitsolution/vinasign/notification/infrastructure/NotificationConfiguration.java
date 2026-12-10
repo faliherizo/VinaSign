@@ -109,6 +109,32 @@ public class NotificationConfiguration {
         return new ExpeditionPlanifiee(expedition);
     }
 
+    @Bean
+    ca.vinaitsolution.vinasign.notification.application.PurgerBoitesEnvoi purgerBoitesEnvoi(
+            ca.vinaitsolution.vinasign.notification.application.port.ConservationBoitesEnvoi boites, Clock horloge) {
+        return new ca.vinaitsolution.vinasign.notification.application.PurgerBoitesEnvoi(boites, horloge);
+    }
+
+    @Bean
+    PurgePlanifiee purgePlanifiee(ca.vinaitsolution.vinasign.notification.application.PurgerBoitesEnvoi purge) {
+        return new PurgePlanifiee(purge);
+    }
+
+    /** Purge des boîtes d'envoi à l'échéance de conservation (VS-112), à la cadence de la tâche de conservation. */
+    public static class PurgePlanifiee {
+
+        private final ca.vinaitsolution.vinasign.notification.application.PurgerBoitesEnvoi purge;
+
+        PurgePlanifiee(ca.vinaitsolution.vinasign.notification.application.PurgerBoitesEnvoi purge) {
+            this.purge = purge;
+        }
+
+        @Scheduled(fixedDelayString = "${vinasign.conservation.intervalle}", initialDelayString = "${vinasign.conservation.intervalle}")
+        public void purger() {
+            purge.executer();
+        }
+    }
+
     /** Expédition régulière de la boîte d'envoi. */
     public static class ExpeditionPlanifiee {
 

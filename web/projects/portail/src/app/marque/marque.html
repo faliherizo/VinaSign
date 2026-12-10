@@ -1,0 +1,66 @@
+<h1>{{ i18n.t('marque.titre') }}</h1>
+<p class="aide">{{ i18n.t('marque.aide') }}</p>
+@if (erreur()) {
+  <p class="bandeau erreur" role="alert">{{ i18n.t(erreur()) }}</p>
+}
+@if (confirmation()) {
+  <p class="bandeau succes" role="status">{{ i18n.t(confirmation()) }}</p>
+}
+@if (charge()) {
+  <form class="vs-carte formulaire" novalidate (submit)="$event.preventDefault(); enregistrer()">
+    <div class="champ">
+      <label for="marque-nom">{{ i18n.t('marque.nom') }}</label>
+      <input id="marque-nom" type="text" maxlength="80" autocomplete="organization" [value]="nom()" (input)="nom.set($any($event.target).value)"
+             [attr.aria-invalid]="defauts().nom ? 'true' : null" [attr.aria-describedby]="defauts().nom ? 'marque-nom-erreur' : null" />
+      @if (defauts().nom; as cle) { <p id="marque-nom-erreur" class="message-champ">{{ i18n.t(cle) }}</p> }
+    </div>
+
+    <div class="champ">
+      <label for="marque-couleur">{{ i18n.t('marque.couleur') }}</label>
+      <div class="couleur">
+        <input id="marque-couleur" type="text" maxlength="7" spellcheck="false" [value]="couleur()" (input)="saisirCouleur($any($event.target).value)"
+               [attr.aria-invalid]="defauts().couleur ? 'true' : null" aria-describedby="marque-contraste" />
+        <input type="color" [attr.aria-label]="i18n.t('marque.palette')" [value]="couleurValide() ? couleur() : '#000000'"
+               (input)="saisirCouleur($any($event.target).value)" />
+        @if (couleurValide()) {
+          <!-- Le texte de l'aperçu n'apparaît qu'avec un contraste suffisant : jamais de texte illisible à l'écran. -->
+          <span class="apercu" [style.background-color]="couleur()" aria-hidden="true">@if (contrasteSuffisant()) { {{ i18n.t('marque.exemple') }} }</span>
+        }
+      </div>
+      <p id="marque-contraste" class="message-champ" [class.conforme]="couleurValide() && contrasteSuffisant()" aria-live="polite">
+        @if (!couleurValide()) {
+          {{ i18n.t('marque.couleurFormat') }}
+        } @else if (contrasteSuffisant()) {
+          {{ i18n.t('marque.contrasteConforme') }} {{ rapportAffiche() }}:1
+        } @else {
+          {{ i18n.t('marque.contrasteInsuffisant') }} ({{ rapportAffiche() }}:1)
+        }
+      </p>
+    </div>
+
+    <div class="champ">
+      <label for="marque-logo">{{ i18n.t('marque.logo') }}</label>
+      <input id="marque-logo" type="file" accept="image/png" (change)="choisirLogo($any($event.target).files?.[0])"
+             [attr.aria-invalid]="defauts().logo ? 'true' : null" aria-describedby="marque-logo-aide" />
+      <p id="marque-logo-aide" class="message-champ" [class.erreur-champ]="defauts().logo">{{ i18n.t(defauts().logo ?? 'marque.logoAide') }}</p>
+      @if (logo(); as l) {
+        <div class="logo">
+          <img [src]="'data:image/png;base64,' + l" [alt]="i18n.t('marque.logoActuel')" />
+          <button type="button" (click)="retirerLogo()">{{ i18n.t('marque.retirerLogo') }}</button>
+        </div>
+      }
+    </div>
+
+    <div class="champ">
+      <label for="marque-sous-domaine">{{ i18n.t('marque.sousDomaine') }}</label>
+      <input id="marque-sous-domaine" type="text" maxlength="40" spellcheck="false" autocapitalize="off" [value]="sousDomaine()"
+             (input)="sousDomaine.set($any($event.target).value)" [attr.aria-invalid]="defauts().sousDomaine ? 'true' : null"
+             aria-describedby="marque-sous-domaine-aide" />
+      <p id="marque-sous-domaine-aide" class="message-champ" [class.erreur-champ]="defauts().sousDomaine">
+        {{ i18n.t(defauts().sousDomaine ?? 'marque.sousDomaineAide') }}
+      </p>
+    </div>
+
+    <button type="submit" class="principal" [disabled]="envoi()">{{ i18n.t('marque.enregistrer') }}</button>
+  </form>
+}

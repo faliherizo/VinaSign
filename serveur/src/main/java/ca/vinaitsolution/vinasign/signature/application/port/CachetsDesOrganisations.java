@@ -6,4 +6,9 @@ import ca.vinaitsolution.vinasign.commun.domain.IdentifiantOrganisation;
 public interface CachetsDesOrganisations {
 
     Cachet de(IdentifiantOrganisation organisation);
+
+    /** Dans la juridiction de l'enveloppe ; nulle : celle de la plateforme. */
+    default Cachet de(IdentifiantOrganisation organisation, String juridiction) {
+        return de(organisation);
+    }
 }

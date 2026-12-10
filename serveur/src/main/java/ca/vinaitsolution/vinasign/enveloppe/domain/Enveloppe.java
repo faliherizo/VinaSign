@@ -16,10 +16,19 @@ import java.util.function.UnaryOperator;
  *
  * @param application    identifiant de client de l'application cliente qui l'a créée
  * @param referenceExterne identifiant de l'objet chez l'application (unique par application)
+ * @param juridiction    code du référentiel {@code juridiction} qui choisit le fournisseur de confiance au scellement
+ *                       (VS-157) ; nul : la juridiction de la plateforme
  */
 public record Enveloppe(IdentifiantEnveloppe id, IdentifiantOrganisation organisation, String application, String referenceExterne,
                         ModeEnveloppe mode, StatutEnveloppe statut, List<Signataire> signataires, Instant expireLe, Instant creeLe,
-                        Instant modifieLe) {
+                        Instant modifieLe, String juridiction) {
+
+    /** Sans juridiction propre : celle de la plateforme. */
+    public Enveloppe(IdentifiantEnveloppe id, IdentifiantOrganisation organisation, String application, String referenceExterne,
+                     ModeEnveloppe mode, StatutEnveloppe statut, List<Signataire> signataires, Instant expireLe, Instant creeLe,
+                     Instant modifieLe) {
+        this(id, organisation, application, referenceExterne, mode, statut, signataires, expireLe, creeLe, modifieLe, null);
+    }
 
     public Enveloppe {
         if (id == null || organisation == null || application == null || mode == null || statut == null || expireLe == null
@@ -31,15 +40,22 @@ public record Enveloppe(IdentifiantEnveloppe id, IdentifiantOrganisation organis
             throw new IllegalArgumentException("La référence externe est requise (200 caractères au plus).");
         }
         signataires = signataires == null ? List.of() : List.copyOf(signataires);
+        juridiction = juridiction == null || juridiction.isBlank() ? null : juridiction.strip();
     }
 
     public static Enveloppe creer(IdentifiantEnveloppe id, IdentifiantOrganisation organisation, String application,
                                   String referenceExterne, ModeEnveloppe mode, Instant expireLe, Instant maintenant) {
+        return creer(id, organisation, application, referenceExterne, mode, expireLe, maintenant, null);
+    }
+
+    /** Avec la juridiction de l'enveloppe, déjà validée contre le référentiel par l'appelant. */
+    public static Enveloppe creer(IdentifiantEnveloppe id, IdentifiantOrganisation organisation, String application,
+                                  String referenceExterne, ModeEnveloppe mode, Instant expireLe, Instant maintenant, String juridiction) {
         if (!expireLe.isAfter(maintenant)) {
             throw new SaisieInvalide("echeance-passee", "L'échéance doit être dans le futur.");
         }
         return new Enveloppe(id, organisation, application, referenceExterne, mode, StatutEnveloppe.BROUILLON, List.of(), expireLe,
-                maintenant, maintenant);
+                maintenant, maintenant, juridiction);
     }
 
     /** Signataires et ordre : seulement en brouillon ; identifiants distincts. */
@@ -120,7 +136,7 @@ public record Enveloppe(IdentifiantEnveloppe id, IdentifiantOrganisation organis
     }
 
     private Enveloppe avec(StatutEnveloppe nouveau, List<Signataire> liste, Instant le) {
-        return new Enveloppe(id, organisation, application, referenceExterne, mode, nouveau, liste, expireLe, creeLe, le);
+        return new Enveloppe(id, organisation, application, referenceExterne, mode, nouveau, liste, expireLe, creeLe, le, juridiction);
     }
 
     private static void exiger(boolean condition, String motif) {
