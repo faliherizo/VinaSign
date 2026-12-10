@@ -11,12 +11,18 @@
       "Bash(gitnexus *)",
       "Bash(git status*)",
       "Bash(git diff*)",
-      "Bash(git log*)"
+      "Bash(git log*)",
+      "Bash(git push origin develop)"
     ],
     "deny": [
-      "Bash(git push*)",
       "Read(./.env)",
-      "Read(./infra/bacs-a-sable/icp/etat/**)"
+      "Read(./infra/bacs-a-sable/icp/etat/**)",
+      "Bash(git push --force*)",
+      "Bash(git push -f*)",
+      "Bash(git push * --force*)",
+      "Bash(git push * -f*)",
+      "Bash(git push origin main*)",
+      "Bash(git push * main*)"
     ]
   }
 }

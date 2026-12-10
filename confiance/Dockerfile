@@ -7,7 +7,8 @@ RUN java -Djarmode=tools -jar application.jar extract --layers --launcher --dest
 
 FROM eclipse-temurin:21-jre-alpine
 # chronyc seulement (VS-161) : le service lit chronyd de l'hôte par son socket monté en lecture (infra/helm/confiance).
-RUN apk add --no-cache chrony && rm -f /etc/chrony/chrony.conf
+# Correctifs Alpine publiés après l'image de base : la porte Trivy refuse toute CVE HIGH corrigée en amont.
+RUN apk upgrade --no-cache && apk add --no-cache chrony && rm -f /etc/chrony/chrony.conf
 RUN addgroup -S -g 10001 vinasign && adduser -S -u 10001 -G vinasign vinasign
 WORKDIR /application
 COPY --from=extraction /extraction/couches/dependencies/ ./

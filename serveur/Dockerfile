@@ -6,6 +6,8 @@ COPY target/vinasign-serveur-*.jar application.jar
 RUN java -Djarmode=tools -jar application.jar extract --layers --launcher --destination couches
 
 FROM eclipse-temurin:21-jre-alpine
+# Correctifs Alpine publiés après l'image de base : la porte Trivy refuse toute CVE HIGH corrigée en amont.
+RUN apk upgrade --no-cache
 RUN addgroup -S -g 10001 vinasign && adduser -S -u 10001 -G vinasign vinasign
 WORKDIR /application
 COPY --from=extraction /extraction/couches/dependencies/ ./
