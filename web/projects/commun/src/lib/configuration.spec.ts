@@ -43,4 +43,17 @@ describe('chargerConfiguration — connexion du portail', () => {
       await expectAsync(chargerConfiguration(lecteur(200, { ...base, connexion }))).toBeRejectedWithError(/connexion incomplète/);
     }
   });
+
+  it('lit l\'environnement affiché et la racine du portail, sans barre finale', async () => {
+    const c = await chargerConfiguration(lecteur(200, { ...base, environnement: 'laboratoire', portailUrl: 'https://portail.x/' }));
+    expect(c.environnement).toBe('laboratoire');
+    expect(c.portailUrl).toBe('https://portail.x');
+  });
+
+  it('ignore un environnement vide et refuse une racine du portail qui n\'est pas une URL', async () => {
+    const c = await chargerConfiguration(lecteur(200, { ...base, environnement: '' }));
+    expect(c.environnement).toBeUndefined();
+    expect(c.portailUrl).toBeUndefined();
+    await expectAsync(chargerConfiguration(lecteur(200, { ...base, portailUrl: 'portail.x' }))).toBeRejectedWithError(/portailUrl/);
+  });
 });

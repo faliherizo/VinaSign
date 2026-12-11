@@ -54,6 +54,11 @@ public record OperationSensible(UUID id, NatureOperation nature, String objet, M
         return proposition.le().plus(nature.delai());
     }
 
+    /** Vrai si l'opération attend encore une décision mais que son délai est échu : elle ne peut plus être décidée. */
+    public boolean estExpiree(Instant maintenant) {
+        return etat == EtatOperation.PROPOSEE && !maintenant.isBefore(expireLe());
+    }
+
     /** @param roles rôles de l'approbateur */
     public OperationSensible approuver(Decision decision, Set<String> roles) {
         exigerOuverte(decision.le());

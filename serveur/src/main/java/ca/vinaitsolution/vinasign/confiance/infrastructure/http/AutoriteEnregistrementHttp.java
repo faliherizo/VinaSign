@@ -1,6 +1,6 @@
 package ca.vinaitsolution.vinasign.confiance.infrastructure.http;
 
-import ca.vinaitsolution.vinasign.commun.domain.Condensats;
+import ca.vinaitsolution.vinasign.confiance.application.IdentifiantOperateur;
 import ca.vinaitsolution.vinasign.confiance.application.port.AutoriteEnregistrement;
 import ca.vinaitsolution.vinasign.confiance.application.port.DecisionsEnregistrement;
 import ca.vinaitsolution.vinasign.confiance.domain.CertificatCachet;
@@ -12,7 +12,6 @@ import java.security.cert.X509Certificate;
 import java.util.Base64;
 import java.util.List;
 import java.util.UUID;
-import java.util.regex.Pattern;
 import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.http.MediaType;
 import org.springframework.web.client.HttpClientErrorException;
@@ -23,13 +22,11 @@ import org.springframework.web.client.RestClient;
  * certificat client de la plateforme (paquet SSL de la configuration). L'AC émettrice et le profil du cachet sont des
  * réglages, jamais des constantes.
  *
- * <p>L'autorité n'accepte pour opérateur qu'un identifiant {@code [a-z0-9][a-z0-9.-]{0,79}} : une référence d'acteur
- * conforme est transmise telle quelle, une autre l'est par son empreinte — toujours la même pour un même acteur, ce qui
- * préserve la règle des deux personnes sans transmettre de renseignement personnel.
+ * <p>L'opérateur est transmis sous son identifiant opaque ({@link IdentifiantOperateur}), toujours le même pour une
+ * même personne : la règle des deux personnes tient sans transmettre de renseignement personnel.
  */
 public class AutoriteEnregistrementHttp implements AutoriteEnregistrement, DecisionsEnregistrement {
 
-    private static final Pattern OPERATEUR = Pattern.compile("[a-z0-9][a-z0-9.-]{0,79}");
     private static final String DEMANDES = "/interne/v1/enregistrement/demandes";
     private static final String MOTIFS = "/interne/v1/enregistrement/motifs-refus";
 
@@ -113,7 +110,7 @@ public class AutoriteEnregistrementHttp implements AutoriteEnregistrement, Decis
     }
 
     static String operateur(String reference) {
-        return OPERATEUR.matcher(reference).matches() ? reference : "acteur-" + Condensats.sha256Hex(reference).substring(0, 40);
+        return IdentifiantOperateur.de(reference);
     }
 
     static Vue lue(Vue vue) {

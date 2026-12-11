@@ -13,6 +13,8 @@ import java.time.Instant;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.util.Arrays;
+import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
@@ -56,6 +58,31 @@ public class OperationsSensiblesJdbc implements OperationsSensibles {
                 .param("id", id).query((r, ligne) -> operation(r, parametres)).optional();
     }
 
+    /** Paramètres lus avec l'opération, en deux tableaux alignés (clés triées) : une seule requête pour toute la liste. */
+    @Override
+    public List<OperationSensible> lister(Optional<EtatOperation> etat, Optional<String> nature, int limite) {
+        return jdbc.sql("select o.*, n.role_requis, n.personnes, n.delai, "
+                        + "array(select k from jsonb_object_keys(o.parametres) k order by k) as cles, "
+                        + "array(select o.parametres ->> k from jsonb_object_keys(o.parametres) k order by k) as valeurs "
+                        + "from operation_sensible o join nature_operation_sensible n on n.code = o.nature "
+                        + "where (cast(:etat as varchar) is null or o.etat = :etat) and (cast(:nature as varchar) is null or o.nature = :nature) "
+                        + "order by o.proposee_le desc, o.id limit :limite")
+                .param("etat", etat.map(EtatOperation::code).orElse(null))
+                .param("nature", nature.orElse(null))
+                .param("limite", limite)
+                .query((r, ligne) -> operation(r, parametres(r))).list();
+    }
+
+    private static Map<String, String> parametres(ResultSet r) throws SQLException {
+        String[] cles = (String[]) r.getArray("cles").getArray();
+        String[] valeurs = (String[]) r.getArray("valeurs").getArray();
+        Map<String, String> parametres = new LinkedHashMap<>();
+        for (int i = 0; i < cles.length; i++) {
+            parametres.put(cles[i], valeurs[i]);
+        }
+        return parametres;
+    }
+
     @Override
     public void decider(OperationSensible decidee) {
         OperationSensible.Decision d = decidee.decision().orElseThrow();
@@ -80,8 +107,7 @@ public class OperationsSensiblesJdbc implements OperationsSensibles {
         String decideur = r.getString("decideur");
         Optional<OperationSensible.Decision> decision = decideur == null ? Optional.empty()
                 : Optional.of(new OperationSensible.Decision(new Decideur(decideur), instant(r.getObject("decidee_le", OffsetDateTime.class))));
-        String code = r.getString("etat");
-        EtatOperation etat = Arrays.stream(EtatOperation.values()).filter(e -> e.code().equals(code)).findFirst().orElseThrow();
+        EtatOperation etat = EtatOperation.depuisCode(r.getString("etat"));
         return new OperationSensible(r.getObject("id", UUID.class), nature, r.getString("objet"), parametres, proposition, etat, decision);
     }
 

@@ -1,5 +1,7 @@
 package ca.vinaitsolution.vinasign.servicesconfiance.autorite.domain;
 
+import java.time.Instant;
+import java.util.Optional;
 import java.util.OptionalInt;
 
 /**
@@ -10,6 +12,7 @@ import java.util.OptionalInt;
  * <li>révoquer : un certificat en vigueur ou suspendu, jamais déjà révoqué — une révocation est définitive. Le motif
  * de suspension n'est pas un motif de révocation.</li>
  * </ul>
+ * Une date de compromission présumée accompagne un motif qui l'exige, et lui seulement ; elle n'est jamais future.
  */
 public final class PolitiqueRevocation {
 
@@ -37,6 +40,18 @@ public final class PolitiqueRevocation {
     public static void exigerSuspendu(OptionalInt actuel) {
         if (actuel.isEmpty() || actuel.getAsInt() != SUSPENSION) {
             throw new RevocationRefusee("Le certificat n'est pas suspendu.");
+        }
+    }
+
+    public static void exigerDateCompromission(MotifRevocation motif, Optional<Instant> date, Instant maintenant) {
+        if (motif.exigeDateCompromission() && date.isEmpty()) {
+            throw new RevocationRefusee("Ce motif exige la date de compromission présumée.");
+        }
+        if (!motif.exigeDateCompromission() && date.isPresent()) {
+            throw new RevocationRefusee("Une date de compromission n'est admise que pour un motif qui l'exige.");
+        }
+        if (date.filter(d -> d.isAfter(maintenant)).isPresent()) {
+            throw new RevocationRefusee("La date de compromission présumée ne peut pas être dans le futur.");
         }
     }
 }

@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { HttpTestingController } from '@angular/common/http/testing';
 import { Router, provideRouter } from '@angular/router';
 import { fournisseursDeTest } from '../../../../commun/src/test-outils';
-import { SessionPortail } from '../connexion/session-portail';
+import { SessionPortail } from '@vinasign/commun';
 import { CLE_IDEMPOTENCE } from '../enveloppes/nouvelle-enveloppe';
 import { Modeles } from './modeles';
 import { VueModele } from './modeles.service';

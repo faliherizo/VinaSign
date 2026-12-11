@@ -1,0 +1,12 @@
+{
+  "apiUrl": "",
+  "languePrincipale": "fr",
+  "referentielLangue": "langue",
+  "environnement": "laboratoire",
+  "portailUrl": "http://localhost:4300",
+  "connexion": {
+    "emetteur": "http://localhost:28094/portail",
+    "client": "vinasign-console",
+    "portees": "openid"
+  }
+}

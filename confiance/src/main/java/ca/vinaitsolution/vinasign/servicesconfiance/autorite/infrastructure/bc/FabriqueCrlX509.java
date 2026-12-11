@@ -4,10 +4,13 @@ import java.io.IOException;
 import java.math.BigInteger;
 import java.security.GeneralSecurityException;
 import java.security.cert.X509Certificate;
+import java.time.temporal.ChronoUnit;
+import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 import java.util.Map;
 
+import org.bouncycastle.asn1.ASN1GeneralizedTime;
 import org.bouncycastle.asn1.x500.X500Name;
 import org.bouncycastle.asn1.x509.CRLNumber;
 import org.bouncycastle.asn1.x509.CRLReason;
@@ -23,7 +26,7 @@ import ca.vinaitsolution.vinasign.servicesconfiance.commun.infrastructure.pkcs11
 /**
  * CRL v2 (RFC 5280 § 5) signées dans le module par la clé de l'AC : émettrice reprise du sujet de son certificat,
  * cRLNumber et identifiant de clé de l'autorité (tous deux exigés par § 5.2), nextUpdate toujours présent. Le motif
- * « non spécifié » n'est pas porté (§ 5.3.1).
+ * « non spécifié » n'est pas porté (§ 5.3.1) ; la date de compromission présumée l'est par invalidityDate (§ 5.3.2).
  */
 public final class FabriqueCrlX509 implements FabriqueCrl {
 
@@ -61,11 +64,16 @@ public final class FabriqueCrlX509 implements FabriqueCrl {
                 .orElseThrow(() -> new IllegalStateException("L'AC « " + code + " » n'a pas encore de certificat."));
     }
 
-    private static Extensions motif(CertificatRevoque revoque) throws IOException {
-        if (!revoque.porteUnMotif()) {
-            return null;
+    /** Extensions de l'entrée ; aucune (null pour Bouncy Castle) sans motif ni date de compromission. */
+    static Extensions motif(CertificatRevoque revoque) throws IOException {
+        List<Extension> extensions = new ArrayList<>();
+        if (revoque.porteUnMotif()) {
+            extensions.add(new Extension(Extension.reasonCode, false, CRLReason.lookup(revoque.raison()).getEncoded()));
         }
-        return new Extensions(new Extension(Extension.reasonCode, false,
-                CRLReason.lookup(revoque.raison()).getEncoded()));
+        if (revoque.compromission().isPresent()) {
+            extensions.add(new Extension(Extension.invalidityDate, false,
+                    new ASN1GeneralizedTime(Date.from(revoque.compromission().get().truncatedTo(ChronoUnit.SECONDS))).getEncoded()));
+        }
+        return extensions.isEmpty() ? null : new Extensions(extensions.toArray(Extension[]::new));
     }
 }

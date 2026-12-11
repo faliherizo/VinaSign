@@ -1,0 +1,12 @@
+{
+  "apiUrl": "",
+  "languePrincipale": "fr",
+  "referentielLangue": "langue",
+  "environnement": "laboratoire",
+  "portailUrl": "https://vinasign.vinaitsolution.com",
+  "connexion": {
+    "emetteur": "https://id.vinasign.vinaitsolution.com/realms/vinasign",
+    "client": "vinasign-console",
+    "portees": "openid email profile"
+  }
+}

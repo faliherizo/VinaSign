@@ -16,4 +16,14 @@ public enum EtatOperation {
     public String code() {
         return code;
     }
+
+    /** @throws IllegalArgumentException si le code n'est celui d'aucun état (non recopié : il vient de l'appelant) */
+    public static EtatOperation depuisCode(String code) {
+        for (EtatOperation etat : values()) {
+            if (etat.code.equals(code)) {
+                return etat;
+            }
+        }
+        throw new IllegalArgumentException("État d'opération inconnu.");
+    }
 }

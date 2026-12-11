@@ -128,4 +128,23 @@ class ControleDomaineTest {
         assertThatThrownBy(() -> new OperationSensible.Decision(null, T)).isInstanceOf(NullPointerException.class);
         assertThatThrownBy(() -> new OperationSensible.Decision(ANA, null)).isInstanceOf(NullPointerException.class);
     }
+
+    @Test
+    void une_proposition_dont_le_delai_est_echu_est_expiree_une_decidee_jamais() {
+        OperationSensible o = proposee(DOUBLE);
+        Instant fin = T.plus(Duration.ofHours(24));
+        assertThat(o.estExpiree(fin.minusMillis(1))).isFalse();
+        assertThat(o.estExpiree(fin)).isTrue();
+        OperationSensible rejetee = o.rejeter(new OperationSensible.Decision(BOB, T), OFFICIER);
+        assertThat(rejetee.estExpiree(fin.plusSeconds(1))).isFalse();
+    }
+
+    @Test
+    void un_etat_se_retrouve_par_son_code_et_un_code_inconnu_n_est_pas_recopie() {
+        assertThat(EtatOperation.depuisCode("proposee")).isEqualTo(EtatOperation.PROPOSEE);
+        assertThat(EtatOperation.depuisCode("approuvee")).isEqualTo(EtatOperation.APPROUVEE);
+        assertThat(EtatOperation.depuisCode("rejetee")).isEqualTo(EtatOperation.REJETEE);
+        assertThatThrownBy(() -> EtatOperation.depuisCode("<perdue>")).isInstanceOf(IllegalArgumentException.class)
+                .hasMessage("État d'opération inconnu.");
+    }
 }

@@ -85,11 +85,12 @@ jobs:
           docker build -t vinasign/serveur:$V serveur
           docker build --build-arg APPLICATION=portail -t vinasign/web-portail:$V web
           docker build --build-arg APPLICATION=signataire -t vinasign/web-signataire:$V web
+          docker build --build-arg APPLICATION=confiance -t vinasign/web-confiance:$V web
           docker build -t vinasign/icp:$V deploy/ovh/icp
       - name: Trivy sur chaque image (bloquant), SBOM CycloneDX
         run: |
           V=${{ steps.version.outputs.version }}
-          for i in serveur web-portail web-signataire icp; do
+          for i in serveur web-portail web-signataire web-confiance icp; do
             docker run --rm -v /var/run/docker.sock:/var/run/docker.sock -v "$PWD:/sortie" aquasec/trivy:0.58.1 image \
               --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 --no-progress --ignorefile /sortie/securite/donnees/.trivyignore vinasign/$i:$V
             docker run --rm -v /var/run/docker.sock:/var/run/docker.sock -v "$PWD:/sortie" aquasec/trivy:0.58.1 image \
@@ -110,7 +111,7 @@ jobs:
       - name: Livrer les images au serveur
         run: |
           V=${{ steps.version.outputs.version }}
-          docker save vinasign/serveur:$V vinasign/web-portail:$V vinasign/web-signataire:$V vinasign/icp:$V | gzip -1 | ssh ovh 'gunzip | docker load'
+          docker save vinasign/serveur:$V vinasign/web-portail:$V vinasign/web-signataire:$V vinasign/web-confiance:$V vinasign/icp:$V | gzip -1 | ssh ovh 'gunzip | docker load'
       # Le serveur ne prend du dépôt que deploy/ovh et les scripts qu'il cite ; les images viennent d'ici.
       - name: Déployer
         run: |

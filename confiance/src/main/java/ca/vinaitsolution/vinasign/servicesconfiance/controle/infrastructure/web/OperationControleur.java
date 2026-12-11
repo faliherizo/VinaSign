@@ -5,19 +5,26 @@ import ca.vinaitsolution.vinasign.servicesconfiance.controle.application.Operati
 import ca.vinaitsolution.vinasign.servicesconfiance.controle.domain.ControleRefuse;
 import ca.vinaitsolution.vinasign.servicesconfiance.controle.domain.Decideur;
 import ca.vinaitsolution.vinasign.servicesconfiance.controle.domain.OperationSensible;
+import ca.vinaitsolution.vinasign.servicesconfiance.autorite.application.port.InscriptionRevocations;
 import ca.vinaitsolution.vinasign.servicesconfiance.autorite.domain.RevocationRefusee;
+import ca.vinaitsolution.vinasign.servicesconfiance.commun.infrastructure.web.ReponseErreur;
 import java.time.Instant;
+import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.UUID;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 
 /**
  * Double contrôle des opérations sensibles (VS-156), sur le connecteur interne seulement (mTLS) : la plateforme transmet
@@ -56,6 +63,15 @@ public class OperationControleur {
         return ResponseEntity.status(HttpStatus.CREATED).body(Vue.de(o));
     }
 
+    /**
+     * Opérations filtrées, plus récentes d'abord (au plus 200) ; avec {@code etat=proposee}, les propositions dont le délai
+     * est échu sont exclues.
+     */
+    @GetMapping
+    public List<Vue> lister(@RequestParam(required = false) String etat, @RequestParam(required = false) String nature) {
+        return controle.lister(Optional.ofNullable(etat), Optional.ofNullable(nature)).stream().map(Vue::de).toList();
+    }
+
     @GetMapping("/{id}")
     public Vue consulter(@PathVariable UUID id) {
         return Vue.de(controle.consulter(id));
@@ -73,30 +89,51 @@ public class OperationControleur {
 
     @ExceptionHandler({IllegalArgumentException.class, NullPointerException.class})
     ResponseEntity<Map<String, String>> invalide(RuntimeException e) {
-        return erreur(HttpStatus.BAD_REQUEST, "Demande invalide : " + e.getMessage());
+        return ReponseErreur.de(HttpStatus.BAD_REQUEST, ReponseErreur.PARAMETRES_INVALIDES, "Demande invalide : " + e.getMessage());
+    }
+
+    /** Corps illisible ou paramètre mal typé : le détail du convertisseur n'est pas recopié. */
+    @ExceptionHandler({MethodArgumentTypeMismatchException.class, HttpMessageNotReadableException.class})
+    ResponseEntity<Map<String, String>> malForme(Exception e) {
+        return ReponseErreur.de(HttpStatus.BAD_REQUEST, ReponseErreur.PARAMETRES_INVALIDES, "Demande invalide : paramètre ou corps mal formé.");
     }
 
     @ExceptionHandler(OperationIntrouvable.class)
     ResponseEntity<Map<String, String>> introuvable(OperationIntrouvable e) {
-        return erreur(HttpStatus.NOT_FOUND, e.getMessage());
+        return ReponseErreur.de(HttpStatus.NOT_FOUND, ReponseErreur.INTROUVABLE, e.getMessage());
     }
 
-    @ExceptionHandler({ControleRefuse.HabilitationInsuffisante.class, ControleRefuse.MemePersonne.class})
-    ResponseEntity<Map<String, String>> interdit(ControleRefuse e) {
-        return erreur(HttpStatus.FORBIDDEN, e.getMessage());
+    @ExceptionHandler(ControleRefuse.HabilitationInsuffisante.class)
+    ResponseEntity<Map<String, String>> nonHabilite(ControleRefuse e) {
+        return ReponseErreur.de(HttpStatus.FORBIDDEN, ReponseErreur.HABILITATION_INSUFFISANTE, e.getMessage());
     }
 
-    @ExceptionHandler({ControleRefuse.DejaDecidee.class, IllegalStateException.class})
-    ResponseEntity<Map<String, String>> conflit(RuntimeException e) {
-        return erreur(HttpStatus.CONFLICT, e.getMessage());
+    @ExceptionHandler(ControleRefuse.MemePersonne.class)
+    ResponseEntity<Map<String, String>> memePersonne(ControleRefuse e) {
+        return ReponseErreur.de(HttpStatus.FORBIDDEN, ReponseErreur.MEME_PERSONNE, e.getMessage());
     }
 
-    @ExceptionHandler({ControleRefuse.class, RevocationRefusee.class})
-    ResponseEntity<Map<String, String>> refuse(RuntimeException e) {
-        return erreur(HttpStatus.UNPROCESSABLE_ENTITY, e.getMessage());
+    @ExceptionHandler({ControleRefuse.DejaDecidee.class, InscriptionRevocations.StatutModifieEntreTemps.class})
+    ResponseEntity<Map<String, String>> dejaDecidee(RuntimeException e) {
+        return ReponseErreur.de(HttpStatus.CONFLICT, ReponseErreur.DEJA_DECIDEE, e.getMessage());
     }
 
-    private static ResponseEntity<Map<String, String>> erreur(HttpStatus statut, String message) {
-        return ResponseEntity.status(statut).body(Map.of("erreur", message));
+    /**
+     * Autre état incompatible (journal non consigné, module indisponible…) : son message peut nommer un élément interne,
+     * il n'est donc pas recopié.
+     */
+    @ExceptionHandler(IllegalStateException.class)
+    ResponseEntity<Map<String, String>> conflit(IllegalStateException e) {
+        return ReponseErreur.de(HttpStatus.CONFLICT, ReponseErreur.CONFLIT, "Opération impossible dans l'état actuel du service ; réessayer.");
+    }
+
+    @ExceptionHandler(RevocationRefusee.class)
+    ResponseEntity<Map<String, String>> revocationRefusee(RevocationRefusee e) {
+        return ReponseErreur.de(HttpStatus.UNPROCESSABLE_ENTITY, ReponseErreur.REVOCATION_REFUSEE, e.getMessage());
+    }
+
+    @ExceptionHandler(ControleRefuse.class)
+    ResponseEntity<Map<String, String>> refuse(ControleRefuse e) {
+        return ReponseErreur.de(HttpStatus.UNPROCESSABLE_ENTITY, ReponseErreur.CONTROLE_REFUSE, e.getMessage());
     }
 }

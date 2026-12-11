@@ -29,6 +29,7 @@ public abstract class ServiceEssai {
     /** Politique d'essai sous le PEN de documentation (RFC 5612), comme le spike VS-150. */
     public static final String POLITIQUE = "1.3.6.1.4.1.32473.1.2";
     /** Politique de certification d'essai publiée sous le code « pc » : seul l'en-tête PDF est contrôlé. */
+    public static final String POLITIQUE_VERSION = "1.0";
     public static final String POLITIQUE_PDF = "%PDF-1.7\n% Politique de certification ESSAI\n%%EOF\n";
     /** Faux chronyc du contexte : synchronisé sur trois sources NTS, borne d'erreur de 0,5 ms. */
     public static final ChronyDEssai CHRONY = ChronyDEssai.synchronisee(3, "0.000500000");
@@ -50,6 +51,10 @@ public abstract class ServiceEssai {
             OCSP_SIGNATURES.associer(delegue, certificatAc);
             CERTIFICATS.ecrireChaine("ocsp-signatures.pem", delegue, certificatAc);
             java.nio.file.Files.writeString(CERTIFICATS.fichier("pc.pdf"), POLITIQUE_PDF);
+            // Manifeste de publication (publier.sh, VS-200) : version et date annoncées pour la page publique des ancres.
+            java.nio.file.Files.writeString(CERTIFICATS.fichier("politiques.sha256"), java.util.HexFormat.of().formatHex(
+                    java.security.MessageDigest.getInstance("SHA-256").digest(POLITIQUE_PDF.getBytes(java.nio.charset.StandardCharsets.US_ASCII)))
+                    + "  pc.pdf  version " + POLITIQUE_VERSION + "  date 2027-05-28\n");
         } catch (Exception e) {
             throw new ExceptionInInitializerError(e);
         }

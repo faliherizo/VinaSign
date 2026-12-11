@@ -1,11 +1,9 @@
 import { ApplicationInitStatus } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { configurationApplication, demarrerSession } from './app.config';
-import { FauxClientOidc } from '../faux-client-oidc';
-import { CONFIGURATION } from '@vinasign/commun';
+import { FauxClientOidc } from '../../../commun/src/faux-client-oidc';
+import { CONFIGURATION, CLIENT_OIDC, SessionPortail } from '@vinasign/commun';
 import { CONFIGURATION_TEST } from '../../../commun/src/test-outils';
-import { CLIENT_OIDC } from './connexion/client-oidc';
-import { SessionPortail } from './connexion/session-portail';
 
 describe('configurationApplication (portail)', () => {
   type Fournisseur = { provide?: unknown; useValue?: unknown };

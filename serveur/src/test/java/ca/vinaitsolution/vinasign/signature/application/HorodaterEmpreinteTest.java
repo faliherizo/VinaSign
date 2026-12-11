@@ -2,6 +2,7 @@ package ca.vinaitsolution.vinasign.signature.application;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+import ca.vinaitsolution.vinasign.commun.domain.ContexteAcces;
 import ca.vinaitsolution.vinasign.commun.domain.IdentifiantOrganisation;
 import ca.vinaitsolution.vinasign.commun.domain.Libelles;
 import ca.vinaitsolution.vinasign.referentiel.application.ExigerValeurReferentiel;
@@ -17,6 +18,7 @@ import java.time.Instant;
 import java.time.YearMonth;
 import java.time.ZoneOffset;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HexFormat;
 import java.util.List;
@@ -24,19 +26,23 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.OptionalLong;
 import java.util.UUID;
+import java.util.concurrent.atomic.AtomicInteger;
 import org.junit.jupiter.api.Test;
 
-/** VS-165 — horodatage d'une empreinte pour une application cliente : validation, quota du plan, comptage. */
+/** VS-165 — horodatage d'une empreinte pour une application cliente : validation, quota du plan, comptage, ventilation. */
 class HorodaterEmpreinteTest {
 
-    private static final Clock HORLOGE = Clock.fixed(Instant.parse("2026-12-06T12:00:00Z"), ZoneOffset.UTC);
+    private static final Instant MAINTENANT = Instant.parse("2026-12-06T12:00:00Z");
+    private static final Clock HORLOGE = Clock.fixed(MAINTENANT, ZoneOffset.UTC);
     private static final YearMonth MOIS = YearMonth.of(2026, 12);
     private static final String EMPREINTE = "ab".repeat(32);
     private static final IdentifiantOrganisation ORG = new IdentifiantOrganisation(UUID.randomUUID());
+    private static final String CLIENT = "vs-archives";
 
     /** Mesure en mémoire : même contrat que l'adaptateur JDBC (réservation sous quota, libération jamais sous zéro). */
     private static final class MesureEnMemoire implements MesureHorodatages {
         final Map<YearMonth, Long> comptes = new HashMap<>();
+        final Map<String, ParApplication> ventilation = new HashMap<>();
         final List<OptionalLong> quotasRecus = new ArrayList<>();
 
         @Override
@@ -59,9 +65,22 @@ class HorodaterEmpreinteTest {
         public long compte(IdentifiantOrganisation organisation, YearMonth mois) {
             return comptes.getOrDefault(mois, 0L);
         }
+
+        @Override
+        public void attribuer(IdentifiantOrganisation organisation, YearMonth mois, String client, Instant le) {
+            ventilation.merge(mois + "/" + client, new ParApplication(client, 1, le),
+                    (a, b) -> new ParApplication(client, a.horodatages() + 1, b.dernierAppel()));
+        }
+
+        @Override
+        public List<ParApplication> parApplication(IdentifiantOrganisation organisation, YearMonth mois) {
+            return ventilation.entrySet().stream().filter(e -> e.getKey().startsWith(mois + "/")).map(Map.Entry::getValue)
+                    .sorted(Comparator.comparingLong(ParApplication::horodatages).reversed()).toList();
+        }
     }
 
     private final MesureEnMemoire mesure = new MesureEnMemoire();
+    private final AtomicInteger lecturesDesNoms = new AtomicInteger();
     private final List<byte[]> recues = new ArrayList<>();
     private final Horodatage.Jeton jeton = new Horodatage.Jeton(new byte[] {1, 2, 3}, Instant.parse("2026-12-06T12:00:01Z"), "2a");
     private final Horodatage tsa = e -> {
@@ -74,9 +93,21 @@ class HorodaterEmpreinteTest {
         return new ReferentielsEnMemoire().avec(new TypeReferentiel(new CodeReferentiel("plan"), Libelles.de(Map.of("fr", "Plans")), List.of(essai)));
     }
 
-    private HorodaterEmpreinte cas(Horodatage h, Optional<IdentifiantOrganisation> org, Optional<String> plan, Map<String, String> attributs) {
-        return new HorodaterEmpreinte(h, mesure, () -> org,
+    private HorodaterEmpreinte cas(Horodatage h, ContexteAcces contexte, Optional<String> plan, Map<String, String> attributs) {
+        HorodaterEmpreinte.Comptage comptage = new HorodaterEmpreinte.Comptage(mesure, () -> {
+            lecturesDesNoms.incrementAndGet();
+            return Map.of(CLIENT, "Archives");
+        });
+        return new HorodaterEmpreinte(h, comptage, () -> contexte,
                 new HorodaterEmpreinte.Plans(o -> plan, new ExigerValeurReferentiel(plans(attributs))), HORLOGE);
+    }
+
+    private static ContexteAcces application(String client) {
+        return new ContexteAcces(Optional.of(ORG), Optional.of(client));
+    }
+
+    private HorodaterEmpreinte cas(Horodatage h, Optional<IdentifiantOrganisation> org, Optional<String> plan, Map<String, String> attributs) {
+        return cas(h, new ContexteAcces(org, Optional.of(CLIENT)), plan, attributs);
     }
 
     private HorodaterEmpreinte avecQuota(long quota) {
@@ -110,6 +141,7 @@ class HorodaterEmpreinteTest {
         assertEquals("quota-horodatages-atteint", refus.type());
         assertEquals(2, recues.size());
         assertEquals(2, mesure.compte(ORG, MOIS));
+        assertEquals(2, mesure.parApplication(ORG, MOIS).get(0).horodatages(), "un refus n'est pas attribué");
     }
 
     @Test
@@ -120,6 +152,7 @@ class HorodaterEmpreinteTest {
         }, Optional.of(ORG), Optional.of("essai"), Map.of("horodatagesParMois", "1"));
         assertSame(panne, assertThrows(IllegalStateException.class, () -> cas.executer(EMPREINTE)));
         assertEquals(0, mesure.compte(ORG, MOIS));
+        assertTrue(mesure.ventilation.isEmpty(), "aucun jeton remis, rien d'attribué");
     }
 
     @Test
@@ -143,8 +176,38 @@ class HorodaterEmpreinteTest {
         HorodaterEmpreinte cas = avecQuota(10);
         cas.executer(EMPREINTE);
         mesure.comptes.put(YearMonth.of(2026, 11), 7L);
-        assertEquals(new HorodaterEmpreinte.Usage(MOIS, 1, OptionalLong.of(10)), cas.usage(null));
-        assertEquals(new HorodaterEmpreinte.Usage(YearMonth.of(2026, 11), 7, OptionalLong.of(10)), cas.usage(YearMonth.of(2026, 11)));
+        HorodaterEmpreinte.Usage courant = cas.usage(null);
+        assertEquals(MOIS, courant.mois());
+        assertEquals(1, courant.horodatages());
+        assertEquals(OptionalLong.of(10), courant.quota());
+        HorodaterEmpreinte.Usage precedent = cas.usage(YearMonth.of(2026, 11));
+        assertEquals(new HorodaterEmpreinte.Usage(YearMonth.of(2026, 11), 7, OptionalLong.of(10), List.of()), precedent);
         assertEquals(OptionalLong.empty(), cas(tsa, Optional.of(ORG), Optional.empty(), Map.of()).usage(MOIS).quota());
+    }
+
+    @Test
+    void chaque_jeton_remis_est_attribue_a_son_application_avec_son_nom_et_son_dernier_appel() {
+        cas(tsa, application(CLIENT), Optional.empty(), Map.of()).executer(EMPREINTE);
+        cas(tsa, application(CLIENT), Optional.empty(), Map.of()).executer(EMPREINTE);
+        cas(tsa, application("vs-retiree"), Optional.empty(), Map.of()).executer(EMPREINTE);
+        assertEquals(List.of(new HorodaterEmpreinte.UsageApplication(CLIENT, Optional.of("Archives"), 2, MAINTENANT),
+                        new HorodaterEmpreinte.UsageApplication("vs-retiree", Optional.empty(), 1, MAINTENANT)),
+                avecQuota(10).usage(MOIS).applications(), "une application absente du registre reste comptée, sans nom");
+        assertEquals(3, mesure.compte(ORG, MOIS));
+    }
+
+    @Test
+    void un_appel_sans_application_ou_du_portail_compte_sans_etre_ventile() {
+        cas(tsa, new ContexteAcces(Optional.of(ORG), Optional.empty()), Optional.empty(), Map.of()).executer(EMPREINTE);
+        cas(tsa, application(ContexteAcces.CLIENT_PORTAIL), Optional.empty(), Map.of()).executer(EMPREINTE);
+        assertEquals(2, mesure.compte(ORG, MOIS));
+        assertTrue(mesure.ventilation.isEmpty());
+    }
+
+    @Test
+    void sans_ventilation_le_registre_des_applications_n_est_pas_lu() {
+        HorodaterEmpreinte.Usage u = avecQuota(10).usage(MOIS);
+        assertTrue(u.applications().isEmpty());
+        assertEquals(0, lecturesDesNoms.get());
     }
 }

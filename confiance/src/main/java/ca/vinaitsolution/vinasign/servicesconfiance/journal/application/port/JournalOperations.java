@@ -1,6 +1,7 @@
 package ca.vinaitsolution.vinasign.servicesconfiance.journal.application.port;
 
 import ca.vinaitsolution.vinasign.servicesconfiance.journal.domain.Entree;
+import ca.vinaitsolution.vinasign.servicesconfiance.journal.domain.RechercheJournal;
 import java.util.List;
 import java.util.Optional;
 
@@ -20,6 +21,9 @@ public interface JournalOperations {
 
     /** Entrées de rang ≥ {@code depuis}, dans l'ordre, au plus {@code limite}. */
     List<Entree> lire(long depuis, int limite);
+
+    /** Entrées retenues par la recherche, des plus récentes aux plus anciennes, au plus {@code nombre}. */
+    List<Entree> rechercher(RechercheJournal recherche, int nombre);
 
     final class RangDejaPris extends RuntimeException {
         public RangDejaPris(long rang, Throwable cause) {

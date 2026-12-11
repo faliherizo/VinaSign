@@ -1,6 +1,5 @@
 import { Component, inject, input } from '@angular/core';
-import { TraductionService } from '@vinasign/commun';
-import { SessionPortail } from './session-portail';
+import { TraductionService, SessionPortail } from '@vinasign/commun';
 
 /** Écran de connexion : dit pourquoi l'écran demandé n'est pas ouvert et lance la connexion chez le fournisseur. */
 @Component({

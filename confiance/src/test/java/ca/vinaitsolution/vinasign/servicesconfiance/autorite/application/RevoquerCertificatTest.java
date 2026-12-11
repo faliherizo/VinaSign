@@ -8,6 +8,7 @@ import ca.vinaitsolution.vinasign.servicesconfiance.autorite.application.port.Ar
 import ca.vinaitsolution.vinasign.servicesconfiance.autorite.application.port.InscriptionRevocations;
 import ca.vinaitsolution.vinasign.servicesconfiance.autorite.application.port.JournalDesRevocations;
 import ca.vinaitsolution.vinasign.servicesconfiance.autorite.application.port.MotifsRevocation;
+import ca.vinaitsolution.vinasign.servicesconfiance.autorite.domain.ChangementStatut;
 import ca.vinaitsolution.vinasign.servicesconfiance.autorite.domain.CrlPubliee;
 import ca.vinaitsolution.vinasign.servicesconfiance.autorite.domain.MotifRevocation;
 import ca.vinaitsolution.vinasign.servicesconfiance.autorite.domain.PolitiqueCrl;
@@ -31,7 +32,7 @@ class RevoquerCertificatTest {
     private static final Instant T = Instant.parse("2027-01-01T00:00:00Z");
     private static final Cible CIBLE = new Cible("signatures", BigInteger.valueOf(0x1f));
     private static final Map<String, MotifRevocation> MOTIFS = Map.of("compromission-cle", new MotifRevocation("compromission-cle", 1),
-            "suspension", new MotifRevocation("suspension", 6));
+            "suspension", new MotifRevocation("suspension", 6), "compromission-ac", new MotifRevocation("compromission-ac", 2, true));
 
     private final Map<BigInteger, Optional<EtatCertificat.Revocation>> registre = new HashMap<>(Map.of(BigInteger.valueOf(0x1f), Optional.empty()));
     private final List<String> evenements = new ArrayList<>();
@@ -39,9 +40,10 @@ class RevoquerCertificatTest {
 
     private final InscriptionRevocations inscription = new InscriptionRevocations() {
         @Override
-        public void inscrire(String autorite, BigInteger numero, String motif, Instant le, OptionalInt attendu) {
-            evenements.add("inscrit " + autorite + " " + numero.toString(16) + " " + motif + " " + le + " " + attendu);
-            registre.put(numero, Optional.of(new EtatCertificat.Revocation(le, MOTIFS.get(motif).codeCrl())));
+        public void inscrire(String autorite, BigInteger numero, ChangementStatut c, OptionalInt attendu) {
+            evenements.add("inscrit " + autorite + " " + numero.toString(16) + " " + c.motif() + " " + c.le() + " " + attendu
+                    + c.compromission().map(d -> " compromise " + d).orElse(""));
+            registre.put(numero, Optional.of(new EtatCertificat.Revocation(c.le(), MOTIFS.get(c.motif()).codeCrl())));
         }
 
         @Override
@@ -53,8 +55,9 @@ class RevoquerCertificatTest {
 
     private final JournalDesRevocations journal = new JournalDesRevocations() {
         @Override
-        public void statutChange(String autorite, BigInteger numero, String motif, String operation) {
-            evenements.add("journal " + autorite + " " + numero.toString(16) + " " + motif + " " + operation);
+        public void statutChange(String autorite, BigInteger numero, ChangementStatut c, String operation) {
+            evenements.add("journal " + autorite + " " + numero.toString(16) + " " + c.motif() + " " + operation
+                    + c.compromission().map(d -> " compromise " + d).orElse(""));
         }
 
         @Override
@@ -105,12 +108,12 @@ class RevoquerCertificatTest {
 
     @Test
     void la_revocation_est_inscrite_consignee_puis_publiee_par_une_crl_d_urgence() {
-        statut().revoquer(CIBLE, "compromission-cle", "operation:o1");
+        statut().revoquer(CIBLE, "compromission-cle", Optional.empty(), "operation:o1");
         assertThat(evenements).containsExactly("inscrit signatures 1f compromission-cle " + T + " OptionalInt.empty",
                 "journal signatures 1f compromission-cle operation:o1", "crl signatures 1");
         evenements.clear();
-        assertThatThrownBy(() -> statut().revoquer(CIBLE, "compromission-cle", "operation:o2")).isInstanceOf(RevocationRefusee.class);
-        assertThatThrownBy(() -> statut().verifierRevocation(CIBLE, "compromission-cle")).isInstanceOf(RevocationRefusee.class);
+        assertThatThrownBy(() -> statut().revoquer(CIBLE, "compromission-cle", Optional.empty(), "operation:o2")).isInstanceOf(RevocationRefusee.class);
+        assertThatThrownBy(() -> statut().verifierRevocation(CIBLE, "compromission-cle", Optional.empty())).isInstanceOf(RevocationRefusee.class);
         assertThat(evenements).isEmpty();
     }
 
@@ -129,8 +132,8 @@ class RevoquerCertificatTest {
         assertThatThrownBy(() -> s.lever(CIBLE, "operation:o3")).isInstanceOf(RevocationRefusee.class);
         s.suspendre(CIBLE, "operation:o4");
         evenements.clear();
-        s.verifierRevocation(CIBLE, "compromission-cle");
-        s.revoquer(CIBLE, "compromission-cle", "operation:o5");
+        s.verifierRevocation(CIBLE, "compromission-cle", Optional.empty());
+        s.revoquer(CIBLE, "compromission-cle", Optional.empty(), "operation:o5");
         assertThat(evenements.getFirst()).isEqualTo("inscrit signatures 1f compromission-cle " + T + " OptionalInt[6]");
     }
 
@@ -141,7 +144,7 @@ class RevoquerCertificatTest {
         evenements.clear();
         assertThatThrownBy(() -> s.suspendre(CIBLE, "operation:o2")).isInstanceOf(RevocationRefusee.class)
                 .hasMessage("Seul un certificat en vigueur peut être suspendu.");
-        s.revoquer(CIBLE, "compromission-cle", "operation:o3");
+        s.revoquer(CIBLE, "compromission-cle", Optional.empty(), "operation:o3");
         evenements.clear();
         assertThatThrownBy(() -> s.suspendre(CIBLE, "operation:o4")).isInstanceOf(RevocationRefusee.class);
         assertThat(evenements).isEmpty();
@@ -150,7 +153,7 @@ class RevoquerCertificatTest {
     @Test
     void une_crl_d_urgence_en_echec_ne_defait_pas_le_changement_et_est_consignee() {
         panneCrl = new IllegalStateException("module");
-        statut().revoquer(CIBLE, "compromission-cle", "operation:o1");
+        statut().revoquer(CIBLE, "compromission-cle", Optional.empty(), "operation:o1");
         assertThat(evenements).containsExactly("inscrit signatures 1f compromission-cle " + T + " OptionalInt.empty",
                 "journal signatures 1f compromission-cle operation:o1", "crl différée signatures IllegalStateException");
         assertThat(registre.get(CIBLE.numero())).isPresent();
@@ -161,9 +164,26 @@ class RevoquerCertificatTest {
         Cible inconnue = new Cible("signatures", BigInteger.TEN);
         assertThatThrownBy(() -> statut().verifierSuspension(inconnue)).isInstanceOf(RevocationRefusee.class)
                 .hasMessage("Certificat inconnu du registre de l'AC « signatures ».");
-        assertThatThrownBy(() -> statut().verifierRevocation(CIBLE, "retire")).isInstanceOf(RevocationRefusee.class)
+        assertThatThrownBy(() -> statut().verifierRevocation(CIBLE, "retire", Optional.empty())).isInstanceOf(RevocationRefusee.class)
                 .hasMessage("Motif de révocation inconnu ou inactif : « retire ».");
         assertThatThrownBy(() -> statut().verifierLevee(CIBLE)).isInstanceOf(RevocationRefusee.class);
         assertThat(evenements).isEmpty();
+    }
+
+    @Test
+    void une_compromission_exige_sa_date_passee_qui_est_inscrite_et_consignee() {
+        RevoquerCertificat s = statut();
+        Instant compromise = T.minusSeconds(900);
+        assertThatThrownBy(() -> s.verifierRevocation(CIBLE, "compromission-ac", Optional.empty())).isInstanceOf(RevocationRefusee.class)
+                .hasMessage("Ce motif exige la date de compromission présumée.");
+        assertThatThrownBy(() -> s.verifierRevocation(CIBLE, "compromission-cle", Optional.of(compromise)))
+                .isInstanceOf(RevocationRefusee.class);
+        assertThatThrownBy(() -> s.revoquer(CIBLE, "compromission-ac", Optional.of(T.plusSeconds(1)), "operation:o1"))
+                .isInstanceOf(RevocationRefusee.class).hasMessage("La date de compromission présumée ne peut pas être dans le futur.");
+        assertThat(evenements).isEmpty();
+        s.verifierRevocation(CIBLE, "compromission-ac", Optional.of(compromise));
+        s.revoquer(CIBLE, "compromission-ac", Optional.of(compromise), "operation:o2");
+        assertThat(evenements).containsExactly("inscrit signatures 1f compromission-ac " + T + " OptionalInt.empty compromise " + compromise,
+                "journal signatures 1f compromission-ac operation:o2 compromise " + compromise, "crl signatures 1");
     }
 }

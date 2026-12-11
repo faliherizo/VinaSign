@@ -1,0 +1,97 @@
+<h1>{{ i18n.t('revocation.titre') }}</h1>
+<p class="aide">{{ i18n.t('revocation.intro') }}</p>
+
+@if (enAttente().length > 0) {
+  <section class="a-confirmer" aria-labelledby="attente-titre">
+    <h2 id="attente-titre">{{ i18n.t('revocation.aConfirmer') }}</h2>
+    <table class="cartes">
+      <thead><tr>
+        <th scope="col">{{ i18n.t('revocation.certificat') }}</th><th scope="col">{{ i18n.t('revocation.motif') }}</th>
+        <th scope="col">{{ i18n.t('revocation.demandeePar') }}</th><th scope="col">{{ i18n.t('revocation.action') }}</th>
+      </tr></thead>
+      <tbody>
+        @for (r of enAttente(); track r.operation.id) {
+          <tr>
+            <td [attr.data-libelle]="i18n.t('revocation.certificat')"><code>{{ serie(param(r, 'numero')) }}</code></td>
+            <td [attr.data-libelle]="i18n.t('revocation.motif')">{{ ref.libelle('motif-revocation', param(r, 'motif')) }}</td>
+            <td [attr.data-libelle]="i18n.t('revocation.demandeePar')">
+              {{ r.demandeeParMoi ? i18n.t('revocation.vous') : (r.proposeurNom ?? r.operation.proposeur) }}, {{ dateHeure(r.operation.proposeeLe) }}</td>
+            <td [attr.data-libelle]="i18n.t('revocation.action')">
+              <a [routerLink]="['/revocations', r.operation.id]">{{ i18n.t(r.demandeeParMoi ? 'revocation.suivre' : 'revocation.relire') }}<span class="visuellement-masque"> {{ serie(param(r, 'numero')) }}</span></a></td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </section>
+}
+
+<app-etapes-revocation [courante]="0" />
+
+<div class="colonnes">
+  <div class="colonne">
+    <form (submit)="rechercher($event)" novalidate>
+      <label for="numero">{{ i18n.t('revocation.numero') }}</label>
+      <div class="recherche">
+        <input id="numero" class="code" [value]="numero()" (input)="numero.set(valeur($event))" autocomplete="off" spellcheck="false"
+               aria-describedby="numero-aide" [attr.aria-invalid]="erreurs()['numero'] ? true : null"
+               [attr.aria-errormessage]="erreurs()['numero'] ? 'numero-erreur' : null" />
+        <button type="submit">{{ i18n.t('revocation.rechercher') }}</button>
+      </div>
+      <p id="numero-aide" class="aide">{{ i18n.t('revocation.numeroAide') }}</p>
+      @if (erreurs()['numero']; as e) { <p id="numero-erreur" class="erreur" role="alert">{{ i18n.t(e) }}</p> }
+    </form>
+
+    @if (trouves(); as liste) {
+      @if (liste.length > 1) {
+        <fieldset>
+          <legend>{{ i18n.t('revocation.plusieurs') }}</legend>
+          @for (c of liste; track c.autorite) {
+            <label class="choix"><input type="radio" name="autorite" [checked]="choisi() === c" (change)="choisi.set(c)" />
+              {{ c.autorite }} — {{ nom(c.titulaire) }}</label>
+          }
+        </fieldset>
+      }
+      @if (choisi(); as c) {
+        <section class="vs-carte" aria-labelledby="trouve-titre">
+          <h2 id="trouve-titre">{{ i18n.t('revocation.trouve') }}</h2>
+          <dl class="lignes">
+            <div><dt>{{ i18n.t('revocation.titulaire') }}</dt><dd>{{ nom(c.titulaire) }}</dd></div>
+            <div><dt>{{ i18n.t('revocation.emisPar') }}</dt><dd>{{ c.autorite }}</dd></div>
+            <div><dt>{{ i18n.t('revocation.valide') }}</dt><dd>{{ date(c.debut) }} → {{ date(c.fin) }}</dd></div>
+            <div><dt>{{ i18n.t('revocation.etatActuel') }}</dt>
+              <dd><span class="vs-pastille" [class]="ref.etat(c.etat).tonalite">{{ ref.etat(c.etat).texte }}</span></dd></div>
+          </dl>
+        </section>
+      }
+    }
+  </div>
+
+  <form class="colonne" (submit)="demander($event)" novalidate>
+    <fieldset [attr.aria-invalid]="erreurs()['motif'] ? true : null">
+      <legend>{{ i18n.t('revocation.motif') }}</legend>
+      @for (m of motifs(); track m.code) {
+        <div class="choix">
+          <input type="radio" name="motif" [id]="'motif-' + m.code" [value]="m.code" [checked]="motif() === m.code"
+                 (change)="motif.set(m.code)" [attr.aria-describedby]="'motif-' + m.code + '-description'" />
+          <label [for]="'motif-' + m.code">{{ ref.libelleDe(m) }}</label>
+          <p class="aide" [id]="'motif-' + m.code + '-description'">{{ description(m) }}</p>
+        </div>
+      }
+      @if (erreurs()['motif']; as e) { <p class="erreur" role="alert">{{ i18n.t(e) }}</p> }
+    </fieldset>
+
+    @if (exigeDate()) {
+      <label for="compromission">{{ i18n.t('revocation.dateCompromission') }}</label>
+      <input id="compromission" type="datetime-local" [value]="dateCompromission()" (input)="dateCompromission.set(valeur($event))"
+             aria-describedby="compromission-aide" [attr.aria-invalid]="erreurs()['date'] ? true : null" />
+      <p id="compromission-aide" class="aide">{{ i18n.t('revocation.dateAide') }}</p>
+      @if (erreurs()['date']; as e) { <p class="erreur" role="alert">{{ i18n.t(e) }}</p> }
+    }
+
+    @if (erreurs()['envoi']; as e) { <p class="bandeau erreur" role="alert">{{ i18n.t(e) }}</p> }
+    <p class="vs-actions">
+      <button type="submit" class="danger" [disabled]="envoi()">{{ i18n.t('revocation.demander') }}</button>
+      <button type="button" (click)="annuler()">{{ i18n.t('revocation.annuler') }}</button>
+    </p>
+  </form>
+</div>

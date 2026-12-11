@@ -706,9 +706,25 @@
       "verification": "bdd"
     },
     {
+      "id": "VS-165",
+      "source": "docs/architecture/05-Backlog-et-stories.md",
+      "libelle": "En tant que client, je veux horodater mes propres documents",
+      "caractere": "Confiance avancée — V2",
+      "conformiteDeclaree": "✅",
+      "verification": "bdd"
+    },
+    {
       "id": "VS-171",
       "source": "docs/architecture/05-Backlog-et-stories.md",
       "libelle": "En tant qu'organisation, je veux un cachet émis par l'AC Vina",
+      "caractere": "Confiance avancée — V2",
+      "conformiteDeclaree": "✅",
+      "verification": "bdd"
+    },
+    {
+      "id": "VS-175",
+      "source": "docs/architecture/05-Backlog-et-stories.md",
+      "libelle": "En tant que vérificateur, je veux trouver les ancres Vina",
       "caractere": "Confiance avancée — V2",
       "conformiteDeclaree": "✅",
       "verification": "bdd"
@@ -725,6 +741,46 @@
       "id": "VS-191",
       "source": "docs/architecture/05-Backlog-et-stories.md",
       "libelle": "En tant que destinataire, je veux vérifier un document en ligne",
+      "caractere": "Confiance avancée — V2",
+      "conformiteDeclaree": "✅",
+      "verification": "bdd"
+    },
+    {
+      "id": "VS-155",
+      "source": "docs/architecture/05-Backlog-et-stories.md",
+      "libelle": "En tant qu'auditeur, je veux un journal des opérations de confiance",
+      "caractere": "Confiance avancée — V2",
+      "conformiteDeclaree": "✅",
+      "verification": "bdd"
+    },
+    {
+      "id": "VS-156",
+      "source": "docs/architecture/05-Backlog-et-stories.md",
+      "libelle": "En tant qu'officier de sécurité, je veux le double contrôle",
+      "caractere": "Confiance avancée — V2",
+      "conformiteDeclaree": "✅",
+      "verification": "bdd"
+    },
+    {
+      "id": "VS-161",
+      "source": "docs/architecture/05-Backlog-et-stories.md",
+      "libelle": "En tant qu'auditeur, je veux un temps traçable à UTC",
+      "caractere": "Confiance avancée — V2",
+      "conformiteDeclaree": "✅",
+      "verification": "bdd"
+    },
+    {
+      "id": "VS-164",
+      "source": "docs/architecture/05-Backlog-et-stories.md",
+      "libelle": "En tant qu'exploitant, je veux une TSA disponible et rapide",
+      "caractere": "Confiance avancée — V2",
+      "conformiteDeclaree": "✅",
+      "verification": "bdd"
+    },
+    {
+      "id": "VS-174",
+      "source": "docs/architecture/05-Backlog-et-stories.md",
+      "libelle": "En tant qu'officier de sécurité, je veux révoquer un certificat",
       "caractere": "Confiance avancée — V2",
       "conformiteDeclaree": "✅",
       "verification": "bdd"

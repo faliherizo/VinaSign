@@ -27,17 +27,40 @@ ssh deploy@51.222.86.37 cat ~/projets/VinaSign/deploy/ovh/secrets/comptes-demo.t
 | `preparation@riviere-claire.vinasign.vinaitsolution.com` | préparatrice et auditrice (Municipalité de Rivière-Claire) | Enveloppes | **Enveloppes** (préparer, placer les zones, envoyer, suivre, télécharger le document final) · **Modèles** (créer un modèle, créer une enveloppe à partir d'un modèle) |
 | `admin@riviere-claire.vinasign.vinaitsolution.com` | administratrice de l'organisation (Rivière-Claire) | Facturation | **Facturation** (plan, usage, export CSV) · **Fournisseur de confiance** (qui scelle, par juridiction) · **Marque** (nom, couleur, logo, sous-domaine du signataire) · **Clé de l'organisation** (coffre de la plateforme ou Azure Key Vault de l'organisation, rotation, révocation) |
 | `operateur@vinasign.vinaitsolution.com` | opérateur d'enregistrement de Vina (plateforme, sans organisation) | Demandes de cachet | **Demandes de cachet** (approuver ou refuser les cachets d'organisation demandés à l'AC Vina). Sur la démonstration, les services de confiance ne sont pas déployés : l'écran le dit |
+| `officier-a@vinasign.vinaitsolution.com`, `officier-b@vinasign.vinaitsolution.com` | officiers de sécurité de Vina (plateforme) | **Console** : Supervision | **Console de la confiance** (voir ci-dessous) : **Supervision** · **Révocations** (A demande, B confirme : la même personne ne peut pas décider) · **Journal** |
+| `auditeur@vinasign.vinaitsolution.com` | auditeur interne de Vina (plateforme) | **Console** : Supervision | **Supervision** · **Journal** (lecture, export) |
 | `plateforme@vinasign.vinaitsolution.com` | administrateur de la plateforme | Accueil | aucun écran : organisations, plans et applications clientes se gèrent **par l'API seulement** |
 | `demo` (boîte des courriels) | — | — | <https://courriel.vinasign.vinaitsolution.com> : invitations des signataires, codes, confirmations |
 
 Sans compte, tout visiteur voit **Accueil** (vitrine et vidéo), **Référentiels**, **Vérifier un document**, **État du
 service** et **Créer une organisation** (inscription en bac à sable, confirmation reçue dans la boîte des courriels).
-Les rôles `preparateur`, `auditeur`, `administrateur-organisation` et `operateur-enregistrement` ne sont accordés
+Les rôles `preparateur`, `auditeur`, `administrateur-organisation`, `operateur-enregistrement`, `officier-securite` et
+`auditeur-interne` ne sont accordés
 qu'après le code à usage unique (MFA) : sans lui, les liens correspondants n'apparaissent pas.
+
+**Console de la confiance** ([VS-ADR-016](../adr/VS-ADR-016-console-d-exploitation-de-la-confiance.md)) : elle n'est
+jamais publiée sur Internet. Ouvrir un tunnel, puis <http://localhost:8302> :
+
+```bash
+ssh -L 8302:127.0.0.1:8302 deploy@51.222.86.37
+```
+
+Tant que les services de confiance ne sont pas déployés sur la démonstration (VS-163), chaque écran de la console le dit
+(« Aucun service de confiance n'est raccordé »). Les états des maquettes sont rejoués par les scénarios
+`bdd/features/confiance/03-console-de-la-confiance.feature`.
 
 Les comptes sont créés par [`deploy/ovh/comptes-demo.sh`](../../deploy/ovh/comptes-demo.sh), relancé à chaque
 déploiement sans rien recréer. Un compte ajouté au script y reçoit son mot de passe provisoire, rangé dans
-`comptes-demo.txt`. Les autres utilisateurs d'une organisation se créent par son administrateur (API `/api/v1/utilisateurs`),
+`comptes-demo.txt`.
+
+**Le mot de passe du fichier ne vaut que pour la première connexion.** Dès qu'une personne a choisi le sien et enrôlé
+son code, la ligne du fichier ne fonctionne plus. Pour rendre un compte à quelqu'un d'autre, le remettre à l'état de
+première connexion : nouveau mot de passe provisoire, code à usage unique retiré, verrouillage levé, ligne remplacée.
+
+```bash
+ssh deploy@51.222.86.37 '~/projets/VinaSign/deploy/ovh/comptes-demo.sh --reinitialiser admin@riviere-claire.vinasign.vinaitsolution.com'
+ssh deploy@51.222.86.37 '~/projets/VinaSign/deploy/ovh/comptes-demo.sh --reinitialiser'   # tous les comptes
+``` Les autres utilisateurs d'une organisation se créent par son administrateur (API `/api/v1/utilisateurs`),
 puis leur identité dans Keycloak (`kcadm.sh` dans `vinasign-keycloak`, même courriel).
 
 **Première connexion** : le mot de passe est provisoire. Keycloak demande d'en choisir un (12 caractères au moins), puis
@@ -83,9 +106,13 @@ Gotenberg depuis `contrat-services.html`). Chaque geste est suivi d'une vérific
 la vérification publique du document final : la vidéo ne montre que ce que le test a constaté. Narration en français
 (voix macOS « Amélie »), sous-titres WebVTT, transcription en texte sur la vitrine.
 
-Régénérer (plateforme démarrée comme pour la BDD, `ci.sh` étape 3) :
+Régénérer, une fois la plateforme démarrée comme pour la BDD (`ci.sh` étape 3, reprise par
+[`infra/demarrer-plateforme.sh`](../../infra/demarrer-plateforme.sh) : base, bacs à sable, serveur sur `VINASIGN_PORT`) :
 
 ```bash
+./infra/demarrer-plateforme.sh   # serveur en arrière-plan ; arrêt : kill "$(cat serveur/target/serveur.pid)"
+./infra/video-demonstration.sh publier   # les quatre étapes ci-dessous, avec le .env chargé (le test crée ses utilisateurs en base)
+# ou une à une, .env chargé :
 cd bdd
 node outils/video.mjs voix       # clips de narration (cache medias/.voix)
 node outils/video.mjs tourner    # le test, filmé

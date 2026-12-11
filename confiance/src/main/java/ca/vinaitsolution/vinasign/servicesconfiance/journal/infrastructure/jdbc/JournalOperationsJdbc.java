@@ -5,9 +5,12 @@ import ca.vinaitsolution.vinasign.servicesconfiance.journal.domain.CodeOperation
 import ca.vinaitsolution.vinasign.servicesconfiance.journal.domain.Details;
 import ca.vinaitsolution.vinasign.servicesconfiance.journal.domain.Empreinte;
 import ca.vinaitsolution.vinasign.servicesconfiance.journal.domain.Entree;
+import ca.vinaitsolution.vinasign.servicesconfiance.journal.domain.RechercheJournal;
 import ca.vinaitsolution.vinasign.servicesconfiance.journal.domain.Reference;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.sql.Types;
+import java.time.Instant;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.util.List;
@@ -64,6 +67,27 @@ public class JournalOperationsJdbc implements JournalOperations {
                 .param("depuis", depuis)
                 .param("limite", limite)
                 .query(JournalOperationsJdbc::entree).list();
+    }
+
+    /** Filtres absents : paramètre nul, condition neutralisée ; les valeurs sont liées, jamais concaténées. */
+    @Override
+    public List<Entree> rechercher(RechercheJournal recherche, int nombre) {
+        return jdbc.sql("select " + COLONNES + " from journal_operation "
+                        + "where (cast(:operation as varchar) is null or operation = :operation) "
+                        + "and (cast(:du as timestamptz) is null or instant >= :du) "
+                        + "and (cast(:au as timestamptz) is null or instant < :au) "
+                        + "and (cast(:avant as bigint) is null or rang < :avant) "
+                        + "order by rang desc limit :nombre")
+                .param("operation", recherche.operation().map(CodeOperation::valeur).orElse(null), Types.VARCHAR)
+                .param("du", horodatage(recherche.periode().debut().orElse(null)), Types.TIMESTAMP_WITH_TIMEZONE)
+                .param("au", horodatage(recherche.periode().fin().orElse(null)), Types.TIMESTAMP_WITH_TIMEZONE)
+                .param("avant", recherche.avant().isPresent() ? recherche.avant().getAsLong() : null, Types.BIGINT)
+                .param("nombre", nombre)
+                .query(JournalOperationsJdbc::entree).list();
+    }
+
+    private static OffsetDateTime horodatage(Instant instant) {
+        return instant == null ? null : OffsetDateTime.ofInstant(instant, ZoneOffset.UTC);
     }
 
     private static Entree entree(ResultSet r, int ligne) throws SQLException {

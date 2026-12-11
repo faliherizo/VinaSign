@@ -1,0 +1,6 @@
+:host { display: block; }
+.bandeau { margin-block: var(--vs-espace-4); }
+.filtres { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); gap: var(--vs-espace-4); align-items: end;
+  margin-block: var(--vs-espace-5); }
+.filtres > div { display: flex; flex-direction: column; min-width: 0; }
+.vs-actions { margin-top: var(--vs-espace-5); }

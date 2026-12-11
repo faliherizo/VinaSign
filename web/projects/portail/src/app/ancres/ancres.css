@@ -1,0 +1,39 @@
+:host { display: flex; flex-direction: column; gap: var(--vs-espace-5); min-width: 0; }
+h1 { margin: 0; }
+.entete-ecran .aide { margin: var(--vs-espace-2) 0 0; }
+.consigne { margin: 0 0 var(--vs-espace-3); }
+
+/* Listes de révocation et politiques côte à côte ; l'une sous l'autre dès que la place manque. */
+.grille { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--vs-espace-5); align-items: start; }
+@media (max-width: 60rem) { .grille { grid-template-columns: minmax(0, 1fr); } }
+
+/* Un tableau trop étroit devient une carte par ligne, jamais un défilement de page. */
+.tableau { border: 1px solid var(--vs-separateur); border-radius: var(--vs-rayon-m); overflow: hidden; }
+.tableau tbody th { font-weight: 400; }
+.tableau tbody tr:last-child > * { border-bottom: none; }
+.cartes { display: none; flex-direction: column; gap: var(--vs-espace-3); margin: 0; padding: 0; list-style: none; }
+.cartes h3 { margin: 0 0 var(--vs-espace-3); font-size: var(--vs-taille-l); }
+@media (max-width: 48rem) {
+  .certificats .tableau { display: none; }
+  .certificats .cartes { display: flex; }
+}
+@media (max-width: 40rem) {
+  .grille .tableau { display: none; }
+  .grille .cartes { display: flex; }
+}
+
+.valeurs { display: flex; flex-direction: column; gap: var(--vs-espace-3); margin: 0; }
+.valeurs dt { color: var(--vs-texte-doux); font-size: var(--vs-taille-s); font-weight: 400; }
+.valeurs dd { margin: 0; }
+
+/* Empreinte complète, en chasse fixe, coupée seulement entre deux groupes ; sélectionnable d'un trait. */
+.empreinte { display: block; margin: 0 0 var(--vs-espace-2); padding: var(--vs-espace-1) var(--vs-espace-2); font-size: var(--vs-taille-s);
+  line-height: 1.6; overflow-wrap: anywhere; user-select: all; }
+.copier { min-height: var(--vs-cible); }
+
+.fichier { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 0 var(--vs-espace-1); min-height: var(--vs-cible); }
+.format { color: var(--vs-texte-doux); font-size: var(--vs-taille-s); }
+
+.installer ol { margin: var(--vs-espace-3) 0 0; padding-inline-start: var(--vs-espace-5); display: flex; flex-direction: column; gap: var(--vs-espace-3); }
+.installer .commandes { margin: var(--vs-espace-2) 0; padding-inline-start: var(--vs-espace-5); }
+.installer code { overflow-wrap: anywhere; }

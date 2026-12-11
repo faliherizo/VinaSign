@@ -1,8 +1,7 @@
 import { Component, OnDestroy, OnInit, computed, inject, input, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
-import { LangueService, ReferentielService, TraductionService, ValeurReferentiel } from '@vinasign/commun';
+import { LangueService, ReferentielService, TraductionService, ValeurReferentiel, SessionPortail } from '@vinasign/commun';
 import { concatMap, forkJoin } from 'rxjs';
-import { SessionPortail } from '../connexion/session-portail';
 import { DetailEnveloppe, EnveloppesService } from './enveloppes.service';
 import { PlacementZones } from './placement-zones';
 import { Zone } from './zones';

@@ -5,6 +5,8 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import java.nio.charset.StandardCharsets;
 import java.time.Instant;
+import java.time.LocalDate;
+import java.util.Optional;
 
 import org.junit.jupiter.api.Test;
 
@@ -61,5 +63,31 @@ class PublicationDomaineTest {
     void un_algorithme_absent_de_la_jvm_est_une_erreur_d_environnement() {
         assertThatThrownBy(() -> CertificatAc.condenseur("SHA-inexistant")).isInstanceOf(IllegalStateException.class)
                 .hasMessageContaining("SHA-inexistant indisponible");
+    }
+
+    @Test
+    void une_politique_publiee_porte_l_empreinte_et_la_taille_de_son_pdf() {
+        PolitiquePubliee pc = PolitiquePubliee.de("pc", "abc".getBytes(StandardCharsets.US_ASCII), Optional.of("1.0"),
+                Optional.of(LocalDate.of(2027, 5, 28)));
+        assertThat(pc.empreinteSha256()).isEqualTo("ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad");
+        assertThat(pc.taille()).isEqualTo(3);
+        assertThat(pc.version()).hasValue("1.0");
+        assertThat(pc.date()).hasValue(LocalDate.of(2027, 5, 28));
+    }
+
+    @Test
+    void une_politique_publiee_a_un_code_une_empreinte_hexadecimale_et_un_contenu() {
+        String hex = "ab".repeat(32);
+        Optional<String> v = Optional.empty();
+        Optional<LocalDate> d = Optional.empty();
+        assertThat(new PolitiquePubliee("pc", v, d, hex, 1).taille()).isEqualTo(1);
+        assertThatThrownBy(() -> new PolitiquePubliee("PC", v, d, hex, 1)).hasMessageContaining("minuscules");
+        assertThatThrownBy(() -> new PolitiquePubliee("pc", null, d, hex, 1)).hasMessageContaining("version");
+        assertThatThrownBy(() -> new PolitiquePubliee("pc", v, null, hex, 1)).hasMessageContaining("date");
+        for (String refusee : new String[] { null, "ab".repeat(31), "ab".repeat(33), "zz".repeat(32) }) {
+            assertThatThrownBy(() -> new PolitiquePubliee("pc", v, d, refusee, 1)).as(String.valueOf(refusee))
+                    .hasMessageContaining("64 caractères");
+        }
+        assertThatThrownBy(() -> new PolitiquePubliee("pc", v, d, hex, 0)).hasMessageContaining("vide");
     }
 }

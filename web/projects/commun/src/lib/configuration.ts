@@ -20,6 +20,10 @@ export interface ConfigurationVinaSign {
   readonly referentielLangue: string;
   /** Fournisseur d'identité du portail ; absent, le portail n'offre que ses pages publiques. */
   readonly connexion?: ConfigurationConnexion;
+  /** Code de l'environnement (laboratoire, recette, production), affiché en permanence par la console de la confiance. */
+  readonly environnement?: string;
+  /** Racine du portail, pour les liens qu'une autre application y fait (demandes de cachet, ancres publiées). */
+  readonly portailUrl?: string;
 }
 
 export const CONFIGURATION = new InjectionToken<ConfigurationVinaSign>('CONFIGURATION_VINASIGN');
@@ -34,8 +38,21 @@ export async function chargerConfiguration(lecteur: typeof fetch = fetch): Promi
   if (typeof brut.apiUrl !== 'string' || !brut.languePrincipale || !brut.referentielLangue) {
     throw new Error('Configuration incomplète : apiUrl, languePrincipale et referentielLangue sont requis.');
   }
-  const configuration = { apiUrl: brut.apiUrl.replace(/\/$/, ''), languePrincipale: brut.languePrincipale, referentielLangue: brut.referentielLangue };
+  const configuration: ConfigurationVinaSign = {
+    apiUrl: brut.apiUrl.replace(/\/$/, ''), languePrincipale: brut.languePrincipale, referentielLangue: brut.referentielLangue,
+    ...facultatifs(brut),
+  };
   return brut.connexion === undefined ? configuration : { ...configuration, connexion: connexionValide(brut.connexion) };
+}
+
+function facultatifs(brut: Partial<ConfigurationVinaSign>): Pick<ConfigurationVinaSign, 'environnement' | 'portailUrl'> {
+  if (brut.portailUrl !== undefined && !/^https?:\/\/[^/]/.test(brut.portailUrl)) {
+    throw new Error('Configuration : portailUrl doit être une URL http(s).');
+  }
+  return {
+    ...(typeof brut.environnement === 'string' && brut.environnement !== '' ? { environnement: brut.environnement } : {}),
+    ...(brut.portailUrl === undefined ? {} : { portailUrl: brut.portailUrl.replace(/\/$/, '') }),
+  };
 }
 
 function connexionValide(c: Partial<ConfigurationConnexion>): ConfigurationConnexion {

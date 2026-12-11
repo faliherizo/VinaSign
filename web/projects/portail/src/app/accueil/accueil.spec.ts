@@ -3,8 +3,8 @@ import { HttpTestingController } from '@angular/common/http/testing';
 import { provideRouter } from '@angular/router';
 import { Accueil } from './accueil';
 import { fournisseursDeTest } from '../../../../commun/src/test-outils';
-import { CLIENT_OIDC } from '../connexion/client-oidc';
-import { FauxClientOidc, utilisateur } from '../../faux-client-oidc';
+import { CLIENT_OIDC } from '@vinasign/commun';
+import { FauxClientOidc, utilisateur } from '../../../../commun/src/faux-client-oidc';
 
 describe('Accueil (vitrine)', () => {
   function ecran(client: FauxClientOidc | null) {

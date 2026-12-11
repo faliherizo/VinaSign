@@ -13,6 +13,14 @@ import jakarta.validation.constraints.NotNull;
  * @param etiquette  étiquette de la clé de l'AC dans le module
  * @param certificat fichier PEM : certificat de l'AC en premier
  * @param condensat  SHA-256, SHA-384 ou SHA-512
+ * @param emplacementCle libellé affiché par la supervision pour dire où est la clé (ex. « HSM site A, partition 2 ») ;
+ *                   jamais la clé ni un PIN. Absent : {@value #EMPLACEMENT_NON_DECLARE}
  */
-public record AcEnLigne(@NotBlank String etiquette, @NotNull Path certificat, @NotBlank String condensat) {
+public record AcEnLigne(@NotBlank String etiquette, @NotNull Path certificat, @NotBlank String condensat, String emplacementCle) {
+
+    public static final String EMPLACEMENT_NON_DECLARE = "Module PKCS#11 du site (emplacement non déclaré)";
+
+    public AcEnLigne {
+        emplacementCle = emplacementCle == null || emplacementCle.isBlank() ? EMPLACEMENT_NON_DECLARE : emplacementCle;
+    }
 }

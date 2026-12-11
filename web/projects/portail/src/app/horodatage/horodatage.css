@@ -1,0 +1,29 @@
+:host { display: flex; flex-direction: column; gap: var(--vs-espace-5); min-width: 0; }
+h1 { margin: 0; }
+h2 { font-size: var(--vs-taille-l); }
+.entete-ecran .aide { margin: var(--vs-espace-2) 0 0; }
+
+/* Carte du mois et tableau des applications côte à côte ; l'un sous l'autre dès que la place manque. */
+.grille { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: var(--vs-espace-5); align-items: start; }
+@media (max-width: 60rem) { .grille { grid-template-columns: minmax(0, 1fr); } }
+
+.valeurs { display: flex; flex-direction: column; gap: var(--vs-espace-3); margin: 0; }
+.valeurs dt { color: var(--vs-texte-doux); font-size: var(--vs-taille-s); font-weight: 400; }
+.valeurs dd { margin: 0; }
+
+/* Un tableau trop étroit devient une carte par application, jamais un défilement de page. */
+.tableau { border: 1px solid var(--vs-separateur); border-radius: var(--vs-rayon-m); overflow: hidden; }
+.tableau tbody th { font-weight: 400; }
+.tableau tbody tr:last-child > * { border-bottom: none; }
+.cartes { display: none; flex-direction: column; gap: var(--vs-espace-3); margin: 0; padding: 0; list-style: none; }
+.cartes h3 { margin: 0 0 var(--vs-espace-3); }
+@media (max-width: 40rem) {
+  .tableau { display: none; }
+  .cartes { display: flex; }
+}
+
+.appel h2 { margin: 0 0 var(--vs-espace-2); }
+/* Bloc de code focalisable : seule cette région défile sur un écran étroit (1.4.10). */
+.code { margin: 0; padding: var(--vs-espace-4); overflow-x: auto; font-family: var(--vs-police-chasse-fixe); font-size: var(--vs-taille-s);
+  line-height: 1.6; color: var(--vs-texte); background: var(--vs-surface-alt); border: 1px solid var(--vs-separateur); border-radius: var(--vs-rayon-m); }
+.code code { padding: 0; font-size: inherit; background: none; overflow-wrap: normal; }

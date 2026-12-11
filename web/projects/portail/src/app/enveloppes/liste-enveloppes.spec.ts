@@ -2,11 +2,10 @@ import { TestBed } from '@angular/core/testing';
 import { HttpTestingController, TestRequest } from '@angular/common/http/testing';
 import { provideRouter } from '@angular/router';
 import { fournisseursDeTest } from '../../../../commun/src/test-outils';
-import { CLIENT_OIDC } from '../connexion/client-oidc';
-import { SessionPortail } from '../connexion/session-portail';
+import { CLIENT_OIDC, SessionPortail } from '@vinasign/commun';
 import { ListeEnveloppes } from './liste-enveloppes';
 import { ResumeEnveloppe } from './enveloppes.service';
-import { FauxClientOidc, utilisateur } from '../../faux-client-oidc';
+import { FauxClientOidc, utilisateur } from '../../../../commun/src/faux-client-oidc';
 
 const API = 'https://api.essai/api/v1';
 

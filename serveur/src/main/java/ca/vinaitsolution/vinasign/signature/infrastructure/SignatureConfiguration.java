@@ -166,10 +166,13 @@ public class SignatureConfiguration {
     @Bean
     ca.vinaitsolution.vinasign.signature.application.HorodaterEmpreinte horodaterEmpreinte(
             ca.vinaitsolution.vinasign.signature.application.port.Horodatage horodatage,
-            ca.vinaitsolution.vinasign.signature.application.port.MesureHorodatages mesure, OrganisationCourante organisation,
+            ca.vinaitsolution.vinasign.signature.application.port.MesureHorodatages mesure,
+            ca.vinaitsolution.vinasign.commun.application.port.NomsApplications noms,
+            ca.vinaitsolution.vinasign.commun.application.port.ContexteAccesCourant acces,
             ca.vinaitsolution.vinasign.commun.application.port.PlanOrganisations plans,
             ca.vinaitsolution.vinasign.referentiel.application.ExigerValeurReferentiel referentiel, Clock horloge) {
-        return new ca.vinaitsolution.vinasign.signature.application.HorodaterEmpreinte(horodatage, mesure, organisation,
+        return new ca.vinaitsolution.vinasign.signature.application.HorodaterEmpreinte(horodatage,
+                new ca.vinaitsolution.vinasign.signature.application.HorodaterEmpreinte.Comptage(mesure, noms), acces,
                 new ca.vinaitsolution.vinasign.signature.application.HorodaterEmpreinte.Plans(plans, referentiel), horloge);
     }
 

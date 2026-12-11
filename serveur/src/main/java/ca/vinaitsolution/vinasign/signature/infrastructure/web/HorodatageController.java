@@ -9,6 +9,7 @@ import jakarta.validation.constraints.Pattern;
 import java.time.Instant;
 import java.time.YearMonth;
 import java.util.Base64;
+import java.util.List;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -32,8 +33,16 @@ public class HorodatageController {
     public record Jeton(String jeton, Instant horodatage, String numeroSerie) {
     }
 
-    /** Horodatages remis dans le mois, et quota du plan (absent : sans limite). */
-    public record Usage(String mois, long horodatages, Long quota) {
+    /** Horodatages remis dans le mois, quota du plan (absent : sans limite) et ventilation par application cliente. */
+    public record Usage(String mois, long horodatages, Long quota, List<UsageApplication> applications) {
+    }
+
+    /** Jetons remis à une application dans le mois ; {@code nom} absent si elle n'est plus au registre. */
+    public record UsageApplication(String client, String nom, long horodatages, Instant dernierAppel) {
+
+        static UsageApplication de(HorodaterEmpreinte.UsageApplication a) {
+            return new UsageApplication(a.client(), a.nom().orElse(null), a.horodatages(), a.dernierAppel());
+        }
     }
 
     private final HorodaterEmpreinte horodatage;
@@ -60,7 +69,8 @@ public class HorodatageController {
     @PreAuthorize("hasAuthority('SCOPE_horodatage') or hasRole('administrateur-organisation')")
     public Usage usage(@RequestParam(required = false) @Pattern(regexp = "\\d{4}-\\d{2}") String mois) {
         HorodaterEmpreinte.Usage u = horodatage.usage(mois == null ? null : YearMonth.parse(mois));
-        return new Usage(u.mois().toString(), u.horodatages(), u.quota().isPresent() ? u.quota().getAsLong() : null);
+        return new Usage(u.mois().toString(), u.horodatages(), u.quota().isPresent() ? u.quota().getAsLong() : null,
+                u.applications().stream().map(UsageApplication::de).toList());
     }
 
     /**

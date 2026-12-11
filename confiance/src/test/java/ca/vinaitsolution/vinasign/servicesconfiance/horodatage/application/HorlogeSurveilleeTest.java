@@ -95,4 +95,22 @@ class HorlogeSurveilleeTest {
         surveillee.surveiller();
         assertThat(alertes).containsExactly(Optional.of(Duration.ofMillis(150)), Optional.of(Duration.ofMillis(120)));
     }
+
+    @Test
+    void la_supervision_lit_le_dernier_releve_et_l_instant_du_passage_hors_tolerance_jusqu_au_retour() {
+        assertThat(surveillee.dernierReleve()).isEmpty();
+        assertThat(surveillee.horsToleranceDepuis()).isEmpty();
+        prochain = releve(150);
+        Instant passage = maintenant;
+        surveillee.surveiller();
+        assertThat(surveillee.dernierReleve()).contains(prochain);
+        maintenant = maintenant.plusSeconds(10);
+        prochain = releve(160);
+        surveillee.surveiller();
+        assertThat(surveillee.horsToleranceDepuis()).contains(passage);
+        prochain = releve(20);
+        surveillee.surveiller();
+        assertThat(surveillee.horsToleranceDepuis()).isEmpty();
+        assertThat(surveillee.dernierReleve()).contains(prochain);
+    }
 }

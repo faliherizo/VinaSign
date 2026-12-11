@@ -165,6 +165,24 @@ services:
     mem_limit: 64m
     networks: [interne, web]
 
+  # Console d'exploitation de la confiance (VS-ADR-016) : jamais derrière le frontal public. Publiée sur la boucle locale
+  # seulement, ouverte par un tunnel SSH (ssh -L 8302:127.0.0.1:8302 deploy@…) : réseau d'administration, MFA exigée.
+  console:
+    image: vinasign/web-confiance:${VINASIGN_VERSION:?}
+    container_name: vinasign-console
+    restart: unless-stopped
+    <<: *journal
+    environment:
+      VINASIGN_API_URL: http://vinasign-serveur:8300
+      VINASIGN_ANCETRES_AUTORISES: "'self'"
+      VINASIGN_FOURNISSEUR_IDENTITE: https://id.vinasign.vinaitsolution.com
+    volumes: ["./config/console.json:/usr/share/nginx/html/config.json:ro"]
+    ports: ["127.0.0.1:8302:8080"]
+    read_only: true
+    tmpfs: ["/tmp:uid=101,gid=101", "/etc/nginx/conf.d:uid=101,gid=101", "/var/cache/nginx:uid=101,gid=101"]
+    mem_limit: 64m
+    networks: [interne]
+
 volumes:
   base:
   stockage:

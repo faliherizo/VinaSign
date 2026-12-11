@@ -9,6 +9,7 @@ import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 
+import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -60,6 +61,15 @@ class ExpositionTest extends ServiceEssai {
     void le_connecteur_public_cache_les_routes_internes() throws Exception {
         assertThat(public_("/interne/v1/appelant").statusCode()).isEqualTo(404);
         assertThat(public_("/inexistante").statusCode()).isEqualTo(404);
+    }
+
+    @Test
+    void les_routes_de_la_console_ne_sont_jamais_servies_par_le_connecteur_public() throws Exception {
+        for (String route : List.of("/interne/v1/referentiels/motif-revocation", "/interne/v1/supervision", "/interne/v1/certificats/zz",
+                "/interne/v1/controle/operations?etat=proposee", "/interne/v1/journal/entrees", "/interne/v1/journal/verification")) {
+            assertThat(public_(route).statusCode()).as(route).isEqualTo(404);
+            assertThat(interne(CERTIFICATS.client(CERTIFICATS.autorise), route).statusCode()).as(route).isNotEqualTo(404);
+        }
     }
 
     @Test

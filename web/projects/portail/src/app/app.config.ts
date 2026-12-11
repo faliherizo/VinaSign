@@ -1,11 +1,8 @@
 import { ApplicationConfig, inject, provideAppInitializer, provideBrowserGlobalErrorListeners, provideZoneChangeDetection } from '@angular/core';
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { TitleStrategy, provideRouter, withComponentInputBinding } from '@angular/router';
-import { CONFIGURATION, ChargeurPdf, ChargeurPdfJs, ConfigurationVinaSign, TitreTraduit } from '@vinasign/commun';
+import { CONFIGURATION, ChargeurPdf, ChargeurPdfJs, ConfigurationVinaSign, TitreTraduit, CLIENT_OIDC, ClientOidc, creerClientOidc, jetonIntercepteur, SessionPortail } from '@vinasign/commun';
 import { ROLES, routes } from './app.routes';
-import { CLIENT_OIDC, ClientOidc, creerClientOidc } from './connexion/client-oidc';
-import { jetonIntercepteur } from './connexion/jeton.intercepteur';
-import { SessionPortail } from './connexion/session-portail';
 
 /**
  * Écran de travail de la personne qui vient de se connecter, selon ses rôles ; null sans rôle utile au portail (la vitrine

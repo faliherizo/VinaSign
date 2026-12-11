@@ -7,6 +7,7 @@ import java.util.Optional;
 import ca.vinaitsolution.vinasign.servicesconfiance.autorite.application.port.CertificatsDesAc;
 import ca.vinaitsolution.vinasign.servicesconfiance.autorite.application.port.PolitiquesPubliees;
 import ca.vinaitsolution.vinasign.servicesconfiance.autorite.domain.CertificatAc;
+import ca.vinaitsolution.vinasign.servicesconfiance.autorite.domain.PolitiquePubliee;
 
 /** Ce que Vina publie pour qu'un vérificateur trouve ses ancres (VS-175) : certificats d'AC, empreintes, politiques. */
 public class ConsulterPublications {
@@ -30,5 +31,10 @@ public class ConsulterPublications {
 
     public Optional<byte[]> politique(String code) {
         return politiques.document(code);
+    }
+
+    /** Documents de politique publiés, dans l'ordre de leur code. */
+    public List<PolitiquePubliee> politiques() {
+        return politiques.inventaire().stream().sorted(Comparator.comparing(PolitiquePubliee::code)).toList();
     }
 }

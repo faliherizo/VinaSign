@@ -7,11 +7,14 @@ import ca.vinaitsolution.vinasign.servicesconfiance.controle.application.port.Jo
 import ca.vinaitsolution.vinasign.servicesconfiance.controle.application.port.NaturesOperation;
 import ca.vinaitsolution.vinasign.servicesconfiance.controle.application.port.OperationsSensibles;
 import ca.vinaitsolution.vinasign.servicesconfiance.controle.domain.Decideur;
+import ca.vinaitsolution.vinasign.servicesconfiance.controle.domain.EtatOperation;
 import ca.vinaitsolution.vinasign.servicesconfiance.controle.domain.NatureOperation;
 import ca.vinaitsolution.vinasign.servicesconfiance.controle.domain.OperationSensible;
 import java.time.Clock;
+import java.time.Instant;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.UUID;
 import java.util.function.Function;
 import java.util.stream.Collectors;
@@ -23,6 +26,9 @@ import java.util.stream.Collectors;
  * personne est exécutée dès sa proposition. Chaque étape est consignée au journal des opérations.
  */
 public class ControlerOperation {
+
+    /** Plafond d'une liste : la console affiche les plus récentes, jamais tout l'historique d'un coup. */
+    static final int LISTE_MAXIMALE = 200;
 
     /** Référentiels et habilitations. */
     public record Regles(NaturesOperation natures, Habilitations habilitations) {
@@ -72,6 +78,23 @@ public class ControlerOperation {
 
     public OperationSensible consulter(UUID id) {
         return trouver(id);
+    }
+
+    /**
+     * Opérations filtrées par état et nature, plus récentes d'abord, au plus {@value #LISTE_MAXIMALE}. Les opérations
+     * proposées dont le délai est échu ne sont pas rendues comme proposées : plus personne ne peut les décider.
+     *
+     * @param etat code d'état ({@code proposee}, {@code approuvee}, {@code rejetee})
+     * @throws IllegalArgumentException si l'état n'existe pas
+     */
+    public List<OperationSensible> lister(Optional<String> etat, Optional<String> nature) {
+        Optional<EtatOperation> filtre = etat.map(EtatOperation::depuisCode);
+        Instant maintenant = traces.horloge().instant();
+        // Seule une opération proposée peut être expirée : dès qu'un état est demandé, écarter les expirées ne retire
+        // que des propositions échues ; sans filtre, la liste complète les garde.
+        return operations.lister(filtre, nature, LISTE_MAXIMALE).stream()
+                .filter(o -> filtre.isEmpty() || !o.estExpiree(maintenant))
+                .toList();
     }
 
     private OperationSensible approuver(OperationSensible proposee, Decideur approbateur) {

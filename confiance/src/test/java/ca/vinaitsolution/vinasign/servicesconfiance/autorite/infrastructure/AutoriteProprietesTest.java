@@ -16,7 +16,7 @@ import ca.vinaitsolution.vinasign.servicesconfiance.autorite.domain.UsageCle;
 
 class AutoriteProprietesTest {
 
-    private static final AcEnLigne AC = new AcEnLigne("cle", Path.of("ac.pem"), "SHA-256");
+    private static final AcEnLigne AC = new AcEnLigne("cle", Path.of("ac.pem"), "SHA-256", null);
 
     @Test
     void sans_ac_en_ligne_ni_profil_le_module_n_est_pas_requis() {

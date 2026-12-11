@@ -1,11 +1,13 @@
 package ca.vinaitsolution.vinasign.servicesconfiance.autorite.infrastructure;
 
 import java.math.BigInteger;
+import java.util.HashMap;
 import java.util.Map;
 
 import ca.vinaitsolution.vinasign.servicesconfiance.autorite.application.port.JournalDesCrl;
 import ca.vinaitsolution.vinasign.servicesconfiance.autorite.application.port.JournalDesEmissions;
 import ca.vinaitsolution.vinasign.servicesconfiance.autorite.application.port.JournalDesRevocations;
+import ca.vinaitsolution.vinasign.servicesconfiance.autorite.domain.ChangementStatut;
 import ca.vinaitsolution.vinasign.servicesconfiance.autorite.domain.CrlPubliee;
 import ca.vinaitsolution.vinasign.servicesconfiance.autorite.domain.Emission;
 import ca.vinaitsolution.vinasign.servicesconfiance.journal.application.ConsignerOperation;
@@ -44,10 +46,11 @@ public final class JournalAutoriteConsigne implements JournalDesEmissions, Journ
     }
 
     @Override
-    public void statutChange(String autorite, BigInteger numero, String motif, String operation) {
+    public void statutChange(String autorite, BigInteger numero, ChangementStatut changement, String operation) {
         String hex = numero.toString(16);
-        consigner.consigner(STATUT_CHANGE, new Reference(operation), new Reference("certificat:" + autorite + "." + hex), new Details(Map.of(
-                "autorite", autorite, "numero", hex, "motif", motif)));
+        Map<String, String> details = new HashMap<>(Map.of("autorite", autorite, "numero", hex, "motif", changement.motif()));
+        changement.compromission().ifPresent(date -> details.put("dateCompromission", date.toString()));
+        consigner.consigner(STATUT_CHANGE, new Reference(operation), new Reference("certificat:" + autorite + "." + hex), new Details(details));
     }
 
     @Override

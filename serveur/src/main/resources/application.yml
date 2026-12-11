@@ -137,6 +137,26 @@ vinasign:
       demandeur: ${VINASIGN_INDIVIDUELS_DEMANDEUR:plateforme}
       module-pkcs11: ${VINASIGN_INDIVIDUELS_MODULE_PKCS11:}
       pin: ${VINASIGN_INDIVIDUELS_PIN:}
+    # Console d'exploitation de la confiance (VS-ADR-016) : supervision de chaque site, révocations à double contrôle,
+    # journal ; connecteur interne de chaque site en mTLS. Un second site s'ajoute par l'environnement
+    # (VINASIGN_CONFIANCE_CONSOLE_SITES_1_CODE, VINASIGN_CONFIANCE_CONSOLE_SITES_1_URL).
+    console:
+      actif: ${VINASIGN_CONSOLE_CONFIANCE_ACTIF:false}
+      paquet-ssl: ${VINASIGN_CONFIANCE_PAQUET_SSL:confiance-interne}
+      sites:
+        - code: ${VINASIGN_CONSOLE_SITE_CODE:a}
+          url: ${VINASIGN_CONFIANCE_URL_INTERNE:}
+      referentiels: etat-service-confiance,motif-revocation,type-operation-confiance
+    # >>> vinasign.confiance.publication — page publique des ancres de confiance (VS-175)
+    # Connecteur PUBLIC des services de confiance (sans mTLS : empreintes, CRL, inventaire des politiques). Vide : aucun
+    # service relié, la page dit que les ancres ne sont pas encore publiées (démonstration). adresse-publique : base des
+    # liens de téléchargement (.cer, .crl, .pdf) offerts aux navigateurs, celle que portent les certificats ; vide : url.
+    publication:
+      url: ${VINASIGN_CONFIANCE_URL_PUBLIQUE:}
+      adresse-publique: ${VINASIGN_CONFIANCE_ADRESSE_PUBLIQUE:}
+      cache: ${VINASIGN_CONFIANCE_PUBLICATION_CACHE:PT5M}
+      delai: ${VINASIGN_CONFIANCE_PUBLICATION_DELAI:PT5S}
+    # <<< vinasign.confiance.publication
   # Parcours du signataire (VS-040) : lien borné par l'échéance de l'enveloppe, session courte, ouvertures limitées.
   # Webhooks (VS-091) : livraison régulière, délai par destination ; hôtes admis malgré la garde anti-SSRF (bacs à sable
   # seulement, liste vide en production, ex. localhost:28777).

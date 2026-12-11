@@ -34,3 +34,9 @@ Fonctionnalité: Horodatage des documents des applications clientes par VinaSign
   Scénario: Sans la portée d'horodatage, la demande est refusée
     Quand "Archives" fait horodater l'empreinte de son document avec un jeton sans la portée d'horodatage
     Alors la réponse a le statut 403
+
+  Scénario: L'administrateur voit l'usage du mois ventilé par application, sous le nom de chaque application
+    Quand "Archives" fait horodater l'empreinte de son document
+    Et l'administrateur de l'organisation de "Archives" consulte l'usage d'horodatage du mois
+    Alors la réponse a le statut 200
+    Et l'usage attribue 1 horodatage à "Archives", sous son nom, avec l'instant de son dernier appel

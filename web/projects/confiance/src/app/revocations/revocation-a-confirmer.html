@@ -1,0 +1,64 @@
+<h1>{{ i18n.t('controle.titre') }}</h1>
+<p class="visuellement-masque" role="status">{{ annonce() }}</p>
+@if (erreur()) {
+  <p class="bandeau erreur" role="alert">{{ i18n.t(erreur()) }}</p>
+}
+
+@if (vue(); as v) {
+  <app-etapes-revocation [courante]="etape(v)" />
+
+  @switch (v.operation.etat) {
+    @case ('proposee') {
+      @if (v.demandeeParMoi) {
+        <div class="bandeau alerte">
+          <strong>{{ i18n.t('controle.parMoiTitre') }}</strong>
+          <p>{{ i18n.t('controle.parMoi') }}</p>
+        </div>
+      } @else {
+        <div class="bandeau info">
+          <strong>{{ i18n.t('controle.demandeePar') }} {{ v.proposeurNom ?? v.operation.proposeur }} — {{ dateHeure(v.operation.proposeeLe) }}</strong>
+          <p>{{ i18n.t('controle.relire') }}</p>
+        </div>
+      }
+    }
+    @case ('approuvee') {
+      <div class="bandeau succes">
+        <strong>{{ i18n.t('controle.confirmeePar') }} {{ v.decideurNom ?? v.operation.decideur }} — {{ dateHeure(v.operation.decideeLe) }}</strong>
+        <p>{{ i18n.t('controle.publiee') }}</p>
+      </div>
+    }
+    @case ('rejetee') {
+      <div class="bandeau">
+        <strong>{{ i18n.t('controle.rejeteePar') }} {{ v.decideurNom ?? v.operation.decideur }} — {{ dateHeure(v.operation.decideeLe) }}</strong>
+        <p>{{ i18n.t('controle.rienPublie') }}</p>
+      </div>
+    }
+    @default {
+      <div class="bandeau"><strong>{{ i18n.t('controle.close') }}</strong><p>{{ i18n.t('controle.rienPublie') }}</p></div>
+    }
+  }
+
+  <section class="vs-carte recapitulatif" aria-labelledby="recap-titre">
+    <h2 id="recap-titre">{{ i18n.t('controle.recapitulatif') }}</h2>
+    <dl class="lignes">
+      <div><dt>{{ i18n.t('revocation.certificat') }}</dt><dd><code>{{ serie(parametre('numero')) }}</code></dd></div>
+      <div><dt>{{ i18n.t('revocation.titulaire') }}</dt><dd>{{ certificat() ? nom(certificat()!.titulaire) : '—' }}</dd></div>
+      <div><dt>{{ i18n.t('revocation.emisPar') }}</dt><dd>{{ parametre('autorite') }}</dd></div>
+      <div><dt>{{ i18n.t('revocation.motif') }}</dt><dd>{{ ref.libelle('motif-revocation', parametre('motif')) }}</dd></div>
+      @if (parametre('dateCompromission')) {
+        <div><dt>{{ i18n.t('revocation.dateCompromission') }}</dt><dd>{{ dateHeure(parametre('dateCompromission')) }}</dd></div>
+      }
+      @if (v.operation.etat === 'proposee') {
+        <div><dt>{{ i18n.t('controle.expire') }}</dt><dd>{{ dateHeure(v.operation.expireLe) }}</dd></div>
+      }
+    </dl>
+  </section>
+
+  <p class="vs-actions">
+    @if (v.operation.etat === 'proposee' && !v.demandeeParMoi) {
+      <button type="button" class="danger" [disabled]="envoi()" (click)="confirmer()">{{ i18n.t('controle.confirmer') }}</button>
+      <button type="button" [disabled]="envoi()" (click)="rejeter()">{{ i18n.t('controle.rejeter') }}</button>
+    }
+    <a routerLink="/revocations">{{ i18n.t('controle.retour') }}</a>
+  </p>
+}

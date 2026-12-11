@@ -4,8 +4,10 @@ import { provideRouter } from '@angular/router';
 import { App } from './app';
 import { routes } from './app.routes';
 import { fournisseursDeTest } from '../../../commun/src/test-outils';
-import { CLIENT_OIDC } from './connexion/client-oidc';
-import { FauxClientOidc, utilisateur } from '../faux-client-oidc';
+import { CLIENT_OIDC } from '@vinasign/commun';
+import { FauxClientOidc, utilisateur } from '../../../commun/src/faux-client-oidc';
+import { Ancres } from './ancres/ancres';
+import { Horodatage } from './horodatage/horodatage';
 
 describe('App (portail)', () => {
   function cadre(client: FauxClientOidc | null): { el: HTMLElement; detecter: () => void } {
@@ -27,6 +29,8 @@ describe('App (portail)', () => {
     expect(el.querySelector('vs-liste-referentiel label')?.textContent).toBe('Langue');
     expect(el.querySelector('main#contenu')).not.toBeNull();
     expect(el.querySelector('.outils button')).toBeNull();
+    expect(el.querySelector('a[href="/confiance"]')?.textContent).withContext('page publique des ancres').toBe('nav.ancres');
+    expect(el.querySelector('a[href="/horodatage"]')).toBeNull();
   });
 
   it('offre la même aide au pied de chaque écran : l\'état du service', () => {
@@ -62,11 +66,18 @@ describe('App (portail)', () => {
     detecter();
     expect(el.querySelector('a[href="/facturation"]')?.textContent).toBe('Facturation');
     expect(el.querySelector('a[href="/fournisseurs"]')).not.toBeNull();
+    expect(el.querySelector('a[href="/horodatage"]')?.textContent).toBe('nav.horodatage');
     expect(el.querySelector('a[href="/cachets"]')).toBeNull();
     (el.querySelector('.outils button') as HTMLButtonElement).click();
     await Promise.resolve();
     detecter();
     expect(client.appels).toContain('deconnexion');
     expect(el.querySelector('.personne')).toBeNull();
+  });
+
+  it("charge à la demande les écrans des ancres de confiance et de l'horodatage", async () => {
+    const charger = (chemin: string) => routes.find((r) => r.path === chemin)?.loadComponent?.();
+    expect(await charger('confiance')).toBe(Ancres);
+    expect(await charger('horodatage')).toBe(Horodatage);
   });
 });

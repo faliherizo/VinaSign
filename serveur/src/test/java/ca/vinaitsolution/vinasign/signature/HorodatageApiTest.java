@@ -206,10 +206,36 @@ class HorodatageApiTest {
     }
 
     @Test
+    void l_usage_est_ventile_par_application_avec_son_nom_et_son_dernier_appel() throws Exception {
+        Application seconde = applications.enregistrer(app.organisation(), "horodatage");
+        java.time.Instant avant = java.time.Instant.now().minusSeconds(1);
+        assertEquals(200, horodater(jeton(app, "horodatage"), empreinte("v1")).getStatus());
+        assertEquals(200, horodater(jeton(app, "horodatage"), empreinte("v2")).getStatus());
+        assertEquals(200, horodater(jeton(seconde, "horodatage"), empreinte("v3")).getStatus());
+        JsonNode u = corps(usage(administrateur(app.organisation()), null));
+        assertEquals(3, u.get("horodatages").asLong());
+        JsonNode ventilation = u.get("applications");
+        assertEquals(2, ventilation.size());
+        assertEquals(app.clientId(), ventilation.get(0).get("client").asString(), "la plus consommatrice d'abord");
+        assertEquals("Application " + app.clientId(), ventilation.get(0).get("nom").asString());
+        assertEquals(2, ventilation.get(0).get("horodatages").asLong());
+        assertTrue(java.time.Instant.parse(ventilation.get(0).get("dernierAppel").asString()).isAfter(avant));
+        assertEquals(seconde.clientId(), ventilation.get(1).get("client").asString());
+        assertEquals(1, ventilation.get(1).get("horodatages").asLong());
+
+        Application ailleurs = applications.enregistrer("horodatage");
+        assertEquals(0, corps(usage(administrateur(ailleurs.organisation()), null)).get("applications").size(),
+                "la ventilation d'une organisation n'est jamais lue par une autre (RLS)");
+        assertEquals(0, corps(usage(jeton(app, "horodatage"), YearMonth.now(ZoneOffset.UTC).minusMonths(1).toString()))
+                .get("applications").size());
+    }
+
+    @Test
     void l_usage_est_propre_a_chaque_organisation_et_a_chaque_mois() throws Exception {
         Application autre = applications.enregistrer("horodatage");
         assertEquals(200, horodater(jeton(app, "horodatage"), empreinte("a")).getStatus());
         assertEquals(0, corps(usage(jeton(autre, "horodatage"), null)).get("horodatages").asLong());
+        assertEquals(0, corps(usage(jeton(autre, "horodatage"), null)).get("applications").size());
         assertEquals(0, corps(usage(jeton(app, "horodatage"), YearMonth.now(ZoneOffset.UTC).minusMonths(1).toString())).get("horodatages").asLong());
     }
 

@@ -1,8 +1,7 @@
 import { Component, effect, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { LangueService, ListeReferentiel, Referentiel, ReferentielService, TraductionService } from '@vinasign/commun';
+import { LangueService, ListeReferentiel, Referentiel, ReferentielService, TraductionService, SessionPortail } from '@vinasign/commun';
 import { EnveloppesService, ResumeEnveloppe } from './enveloppes.service';
-import { SessionPortail } from '../connexion/session-portail';
 
 /** Taille d'une page de la liste ; le serveur borne à 100. */
 export const TAILLE_PAGE = 25;

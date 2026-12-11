@@ -60,6 +60,14 @@ class ControleApplicationTest {
         }
 
         @Override
+        public List<OperationSensible> lister(Optional<EtatOperation> etat, Optional<String> nature, int limite) {
+            traces.add("lister " + limite);
+            return base.values().stream().filter(o -> etat.map(e -> e == o.etat()).orElse(true))
+                    .filter(o -> nature.map(n -> n.equals(o.nature().code())).orElse(true))
+                    .sorted(java.util.Comparator.comparing((OperationSensible o) -> o.proposition().le()).reversed()).toList();
+        }
+
+        @Override
         public void annuler(OperationSensible d) {
             OperationSensible o = base.get(d.id());
             base.put(d.id(), new OperationSensible(o.id(), o.nature(), o.objet(), o.parametres(), o.proposition(), EtatOperation.PROPOSEE, Optional.empty()));
@@ -197,5 +205,30 @@ class ControleApplicationTest {
         assertThatThrownBy(() -> c.approuver(UUID.randomUUID(), BOB)).isInstanceOf(OperationIntrouvable.class).hasMessage("Opération sensible introuvable.");
         assertThatThrownBy(() -> c.rejeter(UUID.randomUUID(), BOB)).isInstanceOf(OperationIntrouvable.class);
         assertThatThrownBy(() -> c.consulter(UUID.randomUUID())).isInstanceOf(OperationIntrouvable.class);
+    }
+
+    private OperationSensible enBase(int n, Duration age, EtatOperation etat) {
+        NatureOperation revocation = new NatureOperation("revocation", "officier", 2, Duration.ofHours(24));
+        Optional<OperationSensible.Decision> decision = etat == EtatOperation.PROPOSEE ? Optional.empty()
+                : Optional.of(new OperationSensible.Decision(BOB, T.minus(age).plusSeconds(60)));
+        OperationSensible o = new OperationSensible(new UUID(1, n), revocation, "certificat:" + n, Map.of("numero", "0" + n),
+                new OperationSensible.Proposition(ANA, T.minus(age)), etat, decision);
+        base.put(o.id(), o);
+        return o;
+    }
+
+    @Test
+    void la_liste_des_propositions_ouvertes_ecarte_les_expirees_mais_pas_les_autres_etats() {
+        OperationSensible recente = enBase(1, Duration.ofHours(1), EtatOperation.PROPOSEE);
+        OperationSensible expiree = enBase(2, Duration.ofHours(25), EtatOperation.PROPOSEE);
+        OperationSensible ancienne = enBase(3, Duration.ofHours(48), EtatOperation.APPROUVEE);
+        ControlerOperation c = controle();
+        assertThat(c.lister(Optional.of("proposee"), Optional.of("revocation"))).containsExactly(recente);
+        assertThat(c.lister(Optional.of("approuvee"), Optional.empty())).containsExactly(ancienne);
+        assertThat(c.lister(Optional.empty(), Optional.empty())).containsExactly(recente, expiree, ancienne);
+        assertThat(c.lister(Optional.of("proposee"), Optional.of("suspension"))).isEmpty();
+        assertThat(traces).containsOnly("lister " + ControlerOperation.LISTE_MAXIMALE);
+        assertThat(ControlerOperation.LISTE_MAXIMALE).isEqualTo(200);
+        assertThatThrownBy(() -> c.lister(Optional.of("inventee"), Optional.empty())).isInstanceOf(IllegalArgumentException.class);
     }
 }

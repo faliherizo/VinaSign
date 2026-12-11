@@ -7,6 +7,7 @@ import ca.vinaitsolution.vinasign.servicesconfiance.autorite.application.Revoque
 import java.math.BigInteger;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Optional;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoMoreInteractions;
@@ -61,9 +62,9 @@ class ExecuteurStatutTest {
         ExecuteurStatut.levee(statut).executer(operation);
         verify(statut).lever(cible, "operation:o1");
         ExecuteurStatut.revocation(statut).verifier(operation);
-        verify(statut).verifierRevocation(cible, "compromission-cle");
+        verify(statut).verifierRevocation(cible, "compromission-cle", Optional.empty());
         ExecuteurStatut.revocation(statut).executer(operation);
-        verify(statut).revoquer(cible, "compromission-cle", "operation:o1");
+        verify(statut).revoquer(cible, "compromission-cle", Optional.empty(), "operation:o1");
         verifyNoMoreInteractions(statut);
     }
 }

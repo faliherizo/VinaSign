@@ -106,4 +106,22 @@ public class EtapesPublication {
         assertThat(reponse.headers().firstValue("Content-Type")).hasValue("application/pdf");
         assertThat(new String(reponse.body(), 0, 5, StandardCharsets.US_ASCII)).isEqualTo("%PDF-");
     }
+
+    @Quand("un vérificateur consulte l'inventaire des politiques publiées")
+    public void inventaire() throws Exception {
+        reponse = telecharger("/politiques");
+    }
+
+    @Alors("la politique {string} y figure avec sa version et l'empreinte du PDF servi")
+    public void politiqueInventoriee(String code) throws Exception {
+        assertThat(reponse.statusCode()).isEqualTo(200);
+        List<Map<String, Object>> politiques = json.readValue(reponse.body(), new TypeReference<>() { });
+        byte[] pdf = telecharger("/politiques/" + code + ".pdf").body();
+        String empreinte = HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(pdf));
+        assertThat(politiques).filteredOn(p -> code.equals(p.get("code"))).singleElement().satisfies(p -> {
+            assertThat(p.get("version")).isNotNull();
+            assertThat(p.get("empreinteSha256")).isEqualTo(empreinte);
+            assertThat(p.get("taille")).isEqualTo(pdf.length);
+        });
+    }
 }

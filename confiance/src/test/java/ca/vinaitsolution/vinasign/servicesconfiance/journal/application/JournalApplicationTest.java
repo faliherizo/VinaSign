@@ -8,11 +8,14 @@ import ca.vinaitsolution.vinasign.servicesconfiance.journal.domain.CodeOperation
 import ca.vinaitsolution.vinasign.servicesconfiance.journal.domain.Details;
 import ca.vinaitsolution.vinasign.servicesconfiance.journal.domain.Empreinte;
 import ca.vinaitsolution.vinasign.servicesconfiance.journal.domain.Entree;
+import ca.vinaitsolution.vinasign.servicesconfiance.journal.domain.RechercheJournal;
 import ca.vinaitsolution.vinasign.servicesconfiance.journal.domain.Reference;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.ZoneOffset;
 import java.util.List;
+import java.util.Optional;
+import java.util.OptionalLong;
 import org.junit.jupiter.api.Test;
 
 class JournalApplicationTest {
@@ -108,5 +111,21 @@ class JournalApplicationTest {
         }
         assertThatThrownBy(() -> new ConsulterJournal(journal, 0)).isInstanceOf(IllegalArgumentException.class);
         assertThat(new ConsulterJournal(journal, 1).extrait(1, 1).entrees()).hasSize(1);
+    }
+
+    @Test
+    void la_recherche_lit_une_entree_de_plus_que_la_limite_pour_annoncer_la_suite() {
+        for (int i = 0; i < 3; i++) {
+            consigner();
+        }
+        var recherche = new RechercheJournal(Optional.of(new CodeOperation("certificat-emis")), RechercheJournal.Periode.TOUTE,
+                OptionalLong.empty(), 2);
+        var page = new ConsulterJournal(journal, 2).rechercher(recherche);
+        assertThat(page.entrees()).extracting(Entree::rang).containsExactly(3L, 2L);
+        assertThat(page.suivant()).hasValue(2);
+        var suite = new ConsulterJournal(journal, 2).rechercher(new RechercheJournal(Optional.empty(), RechercheJournal.Periode.TOUTE,
+                page.suivant(), 2));
+        assertThat(suite.entrees()).extracting(Entree::rang).containsExactly(1L);
+        assertThat(suite.suivant()).isEmpty();
     }
 }

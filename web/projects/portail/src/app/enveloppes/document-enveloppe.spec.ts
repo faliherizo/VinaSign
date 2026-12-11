@@ -1,10 +1,9 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { HttpTestingController } from '@angular/common/http/testing';
 import { Router, provideRouter } from '@angular/router';
-import { ChargeurPdf } from '@vinasign/commun';
+import { ChargeurPdf, CLIENT_OIDC } from '@vinasign/commun';
 import { fournisseursDeTest } from '../../../../commun/src/test-outils';
-import { CLIENT_OIDC } from '../connexion/client-oidc';
-import { FauxClientOidc, utilisateur } from '../../faux-client-oidc';
+import { FauxClientOidc, utilisateur } from '../../../../commun/src/faux-client-oidc';
 import { DocumentEnveloppe } from './document-enveloppe';
 import { ChargeurFactice } from './placement-zones.spec';
 import { zone } from './zones.spec';

@@ -59,6 +59,12 @@ vinasign:
         courante:
           etiquette: ${VINASIGN_CONFIANCE_TSA_ETIQUETTE}
           chaine: ${VINASIGN_CONFIANCE_TSA_CHAINE}
+          # Libellé affiché par la supervision (ex. « HSM site B, partition 4 ») : jamais la clé ni un PIN.
+          emplacement-cle: ${VINASIGN_CONFIANCE_TSA_EMPLACEMENT_CLE:Module PKCS#11 du site (emplacement non déclaré)}
+      # Latences de la TSA pour la supervision (VS-164) : p95 et volume sur une fenêtre glissante, en mémoire bornée.
+      latences:
+        fenetre: ${VINASIGN_CONFIANCE_TSA_LATENCES_FENETRE:PT1H}
+        capacite: ${VINASIGN_CONFIANCE_TSA_LATENCES_CAPACITE:100000}
       # Période d'usage d'une clé, depuis le début de validité de son certificat : plus courte que la validité
       # (profil tsa : P1095D), sinon le service refuse de démarrer.
       usage-cle: ${VINASIGN_CONFIANCE_TSA_USAGE_CLE:P365D}
@@ -72,9 +78,14 @@ vinasign:
         releve: ${VINASIGN_CONFIANCE_TSA_RELEVE:PT16S}
         fraicheur: ${VINASIGN_CONFIANCE_TSA_FRAICHEUR:PT1M}
         delai-commande: ${VINASIGN_CONFIANCE_TSA_DELAI_CHRONYC:PT5S}
+    # Supervision du site par la console d'exploitation (VS-164) : chaque instance est un site, désigné par ce code.
+    supervision:
+      site: ${VINASIGN_CONFIANCE_SITE:non-declare}
     # Hiérarchie d'AC Vina (VS-170). Les profils suivent RFC 5280 et ETSI EN 319 412 ; le domaine refuse un profil
     # incohérent au démarrage. Les AC en ligne (Signatures, Infrastructure) sont déclarées par l'environnement du
     # déploiement ; la racine, hors ligne, ne l'est jamais : sa clé n'est ouverte qu'en cérémonie (VS-154).
+    # Chaque AC en ligne peut déclarer « autorites.<code>.emplacement-cle » : libellé affiché par la supervision (ex. « HSM
+    # site A, partition 2 »), jamais la clé ni un PIN ; absent : « Module PKCS#11 du site (emplacement non déclaré) ».
     autorite:
       module-pkcs11: ${VINASIGN_CONFIANCE_AC_MODULE_PKCS11:}
       pin: ${VINASIGN_CONFIANCE_AC_PIN:}
@@ -135,7 +146,9 @@ vinasign:
       delai: ${VINASIGN_CONFIANCE_SONDES_DELAI:PT5S}
     # Publication des ancres (VS-175). Les certificats émis portent AIA et CDP dérivés de l'adresse publique :
     # <adresse>/ac/<code>.cer et <adresse>/crl/<code>.crl. Sans adresse, ils n'en portent pas. La racine hors ligne se
-    # publie sous « certificats.<code> » (fichier PEM) ; les politiques (PDF) sous « politiques.<code> ».
+    # publie sous « certificats.<code> » (fichier PEM) ; les politiques (PDF) sous « politiques.<code> ». L'emplacement
+    # de la clé d'une AC publiée seulement, affiché par la supervision, sous « emplacements.<code> » (ex. « Hors ligne
+    # (coffre) ») ; absent : « Hors ligne ».
     publication:
       adresse: ${VINASIGN_CONFIANCE_ADRESSE_PUBLIQUE:}
     # CRL des AC en ligne (VS-181) : chaque instance vérifie à l'intervalle donné si une CRL est due ; l'archive n'en

@@ -47,6 +47,11 @@
       "protection": "Lecture seule ; incidents de la plateforme seulement, aucune donnée d'organisation ni personnelle ; réponse en cache public d'une minute ; limitation de débit à la passerelle."
     },
     {
+      "motif": "^GET /api/v1/trust-anchors$",
+      "raison": "Ancres de confiance de l'ICP Vina (VS-175) : tout destinataire d'un document signé récupère et authentifie la racine VinaSign, les CRL et les politiques sans compte.",
+      "protection": "Lecture seule de ce que les services de confiance publient déjà sur leur connecteur public (empreintes, CRL, inventaire des politiques) ; aucune donnée d'organisation ni personnelle ; codes reçus vérifiés avant de composer un lien ; lecture côté serveur gardée en mémoire 5 min et sérialisée (pas d'amplification vers le service) ; réponse en cache public 5 min ; 503 sans adresse interne si le service ne répond pas ; limitation de débit à la passerelle."
+    },
+    {
       "motif": "^POST /api/v1/verification-identite/rappel$",
       "raison": "Rappel du fournisseur de vérification d'identité (VS-131) : un service externe, sans jeton de la plateforme, communique le résultat.",
       "protection": "Corps signé HMAC-SHA256 par un secret partagé (en-tête X-VinaSign-Signature), comparé en temps constant ; référence de 256 bits inconnue hors du fournisseur ; résultat conclu une seule fois, un résultat contraire est refusé ; limitation de débit à la passerelle."

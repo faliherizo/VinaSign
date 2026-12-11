@@ -64,6 +64,7 @@ class PublicationIntegreTest extends ServiceEssai {
         List<Map<String, String>> acs = json.readValue(reponse.body(), new TypeReference<>() { });
         String attendue = HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(premier("ac.pem").getEncoded()));
         assertThat(acs).extracting(ac -> ac.get("code")).containsExactly("racine", "signatures");
+        assertThat(json.readTree(reponse.body()).get(0).get("taille").asInt()).isEqualTo(premier("ac.pem").getEncoded().length);
         assertThat(acs.get(0)).containsEntry("empreinteSha256", attendue)
                 .containsEntry("sujet", premier("ac.pem").getSubjectX500Principal().getName())
                 .containsEntry("fin", premier("ac.pem").getNotAfter().toInstant().toString());
@@ -76,6 +77,18 @@ class PublicationIntegreTest extends ServiceEssai {
         assertThat(pc.headers().firstValue("Content-Type")).hasValue("application/pdf");
         assertThat(new String(pc.body(), StandardCharsets.US_ASCII)).isEqualTo(POLITIQUE_PDF);
         assertThat(public_("/politiques/dpc.pdf").statusCode()).isEqualTo(404);
+    }
+
+    @Test
+    void l_inventaire_des_politiques_annonce_version_date_empreinte_et_taille_sans_chemin() throws Exception {
+        HttpResponse<byte[]> reponse = public_("/politiques");
+        assertThat(reponse.statusCode()).isEqualTo(200);
+        List<Map<String, Object>> politiques = json.readValue(reponse.body(), new TypeReference<>() { });
+        byte[] pdf = POLITIQUE_PDF.getBytes(StandardCharsets.US_ASCII);
+        assertThat(politiques).singleElement().satisfies(p -> assertThat(p).containsOnly(Map.entry("code", "pc"),
+                Map.entry("version", POLITIQUE_VERSION), Map.entry("date", "2027-05-28"),
+                Map.entry("empreinteSha256", HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(pdf))),
+                Map.entry("taille", pdf.length)));
     }
 
     @Test

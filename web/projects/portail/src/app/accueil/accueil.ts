@@ -1,7 +1,6 @@
 import { Component, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { TraductionService } from '@vinasign/commun';
-import { SessionPortail } from '../connexion/session-portail';
+import { TraductionService, SessionPortail } from '@vinasign/commun';
 
 /** Étapes et atouts présentés : clés de traduction, dans l'ordre d'affichage. */
 const ETAPES = ['preparer', 'placer', 'signer', 'prouver'] as const;

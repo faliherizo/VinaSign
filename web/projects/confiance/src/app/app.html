@@ -1,0 +1,46 @@
+<a class="evitement" href="#contenu">{{ i18n.t('evitement') }}</a>
+<header class="entete">
+  <div class="barre">
+    <p class="marque">
+      <svg class="logo" viewBox="0 0 32 32" width="32" height="32" aria-hidden="true" focusable="false">
+        <rect width="32" height="32" rx="8" />
+        <path d="M8 17.5l5 5L24 10" />
+      </svg>
+      <span>{{ i18n.t('marque') }}</span>&ngsp;
+      @if (configuration.environnement; as env) {
+        <span class="vs-pastille alerte environnement">! {{ i18n.t('environnement.' + env) }}</span>
+      }
+    </p>
+    <div class="outils">
+      <vs-liste-referentiel [type]="configuration.referentielLangue" [valeur]="langues.langue()"
+                            (valeurChange)="langues.choisir($event)" [messageErreur]="i18n.t('langue.erreur')" />
+      @if (session.utilisateur(); as u) {
+        <p class="personne">{{ qui(u) }}</p>
+        <button type="button" (click)="session.deconnecter()">{{ i18n.t('connexion.deconnecter') }}</button>
+      }
+    </div>
+  </div>
+  @if (lecteur()) {
+    <nav class="navigation" [attr.aria-label]="i18n.t('nav.principale')">
+      <a routerLink="/supervision" routerLinkActive="actif" ariaCurrentWhenActive="page">{{ i18n.t('nav.supervision') }}</a>
+      @if (configuration.portailUrl && session.aLeRole(roles.operateur)) {
+        <a [href]="configuration.portailUrl + '/cachets'">{{ i18n.t('nav.demandes') }}</a>
+      }
+      @if (session.aLeRole(roles.officier)) {
+        <a routerLink="/revocations" routerLinkActive="actif" ariaCurrentWhenActive="page">{{ i18n.t('nav.revocations') }}</a>
+      }
+      @if (session.aLeRole(roles.officier) || session.aLeRole(roles.auditeur)) {
+        <a routerLink="/journal" routerLinkActive="actif" ariaCurrentWhenActive="page">{{ i18n.t('nav.journal') }}</a>
+      }
+      @if (configuration.portailUrl) {
+        <a [href]="configuration.portailUrl + '/confiance'">{{ i18n.t('nav.ancres') }}</a>
+      }
+    </nav>
+  }
+</header>
+<main id="contenu" tabindex="-1">
+  <router-outlet />
+</main>
+<footer class="pied">
+  <p class="aide">{{ i18n.t('pied.console') }}</p>
+</footer>

@@ -1,7 +1,7 @@
 package ca.vinaitsolution.vinasign.servicesconfiance.autorite.application.port;
 
+import ca.vinaitsolution.vinasign.servicesconfiance.autorite.domain.ChangementStatut;
 import java.math.BigInteger;
-import java.time.Instant;
 import java.util.OptionalInt;
 
 /**
@@ -11,7 +11,7 @@ import java.util.OptionalInt;
 public interface InscriptionRevocations {
 
     /** @param attendu valeur CRLReason actuelle (absente : en vigueur) */
-    void inscrire(String autorite, BigInteger numero, String motif, Instant le, OptionalInt attendu);
+    void inscrire(String autorite, BigInteger numero, ChangementStatut changement, OptionalInt attendu);
 
     /** Retire la suspension : le certificat revient en vigueur. */
     void lever(String autorite, BigInteger numero);

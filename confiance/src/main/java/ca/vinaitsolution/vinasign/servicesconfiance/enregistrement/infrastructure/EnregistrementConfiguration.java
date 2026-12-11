@@ -1,5 +1,6 @@
 package ca.vinaitsolution.vinasign.servicesconfiance.enregistrement.infrastructure;
 
+import ca.vinaitsolution.vinasign.servicesconfiance.enregistrement.infrastructure.jdbc.TitulairesDesDemandes;
 import ca.vinaitsolution.vinasign.servicesconfiance.autorite.application.EmettreCertificat;
 import ca.vinaitsolution.vinasign.servicesconfiance.enregistrement.application.ConsulterDemandes;
 import ca.vinaitsolution.vinasign.servicesconfiance.enregistrement.application.DeciderDemande;
@@ -21,6 +22,11 @@ public class EnregistrementConfiguration {
     @Bean
     DemandesCertificatJdbc demandesCertificat(JdbcClient jdbc) {
         return new DemandesCertificatJdbc(jdbc);
+    }
+
+    @Bean
+    TitulairesDesDemandes titulaires(JdbcClient jdbc) {
+        return new TitulairesDesDemandes(jdbc);
     }
 
     @Bean

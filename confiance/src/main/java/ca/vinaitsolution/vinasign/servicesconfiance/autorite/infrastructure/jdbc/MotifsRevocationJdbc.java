@@ -17,9 +17,10 @@ public class MotifsRevocationJdbc implements MotifsRevocation {
 
     @Override
     public Optional<MotifRevocation> actif(String code) {
-        return jdbc.sql("select code, code_crl from motif_revocation_certificat where code = :code and actif")
+        return jdbc.sql("select code, code_crl, exige_date_compromission from motif_revocation_certificat where code = :code and actif")
                 .param("code", code)
-                .query((r, ligne) -> new MotifRevocation(r.getString("code"), r.getInt("code_crl"))).optional();
+                .query((r, ligne) -> new MotifRevocation(r.getString("code"), r.getInt("code_crl"), r.getBoolean("exige_date_compromission")))
+                .optional();
     }
 
     @Override

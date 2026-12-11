@@ -25,7 +25,8 @@ import org.springframework.test.context.TestPropertySource;
         EtapesIntegrationWebhooks.Recepteur.class, EtapesFacturation.Prestataire.class,
         EtapesOrganisationInscription.Dns.class, EtapesSessionVerificationIdentite.Fournisseur.class,
         EtapesAccesBacASable.Plateforme.class, EtapesCachetOrganisation.Autorite.class, EtapesSignatureHorodatage.Autorite.class,
-        EtapesCertificatIndividuel.Module.class, EtapesCleDonnees.Coffre.class})
+        EtapesCertificatIndividuel.Module.class, EtapesCleDonnees.Coffre.class, EtapesAncresDeConfiance.Publication.class,
+        EtapesConsoleConfiance.Console.class})
 // Cachets d'organisation (VS-171) activés ici et non par EtapesCachetOrganisation.Autorite : la condition
 // d'activation est lue avant les propriétés dynamiques.
 @TestPropertySource(properties = {"vinasign.origines-autorisees=https://portail.exemple", "vinasign.confiance.cachets.actif=true",

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Déploie une version de VinaSign sur le VPS — appelé par .github/workflows/deployer-vinasign.yml, ou à la main.
 #
-#   deploy/ovh/deployer.sh <version>          # images vinasign/{serveur,web-portail,web-signataire,icp}:<version> chargées
+#   deploy/ovh/deployer.sh <version>          # images vinasign/{serveur,web-portail,web-signataire,web-confiance,icp}:<version> chargées
 #   deploy/ovh/deployer.sh --retour-arriere   # revient à la version précédente, base comprise
 #
 # 1. sauvegarde la base (pg_dump) — ~/sauvegardes/vinasign, les 10 dernières ;
@@ -30,7 +30,7 @@ UTILISATEUR_BASE="$(valeur VINASIGN_DB_UTILISATEUR)"
 composer() {
   VINASIGN_VERSION="$1" VINASIGN_AZURITE_CLE="$(valeur VINASIGN_AZURITE_CLE)" docker compose -p vinasign --env-file .env.vinasign -f docker-compose.yml "${@:2}"
 }
-for image in serveur web-portail web-signataire icp; do
+for image in serveur web-portail web-signataire web-confiance icp; do
   docker image inspect "vinasign/$image:$VERSION" >/dev/null 2>&1 || { echo "❌ image vinasign/$image:$VERSION absente (docker load)"; exit 2; }
 done
 
@@ -54,7 +54,8 @@ en_sante() {
   local fin=$((SECONDS + DELAI_SANTE_S))
   while [ $SECONDS -lt $fin ]; do
     if sain vinasign-serveur && docker exec vinasign-portail wget -qO /dev/null http://127.0.0.1:8080/api/v1/referentiels \
-      && docker exec vinasign-signataire wget -qO /dev/null http://127.0.0.1:8080/; then return 0; fi
+      && docker exec vinasign-signataire wget -qO /dev/null http://127.0.0.1:8080/ \
+      && docker exec vinasign-console wget -qO /dev/null http://127.0.0.1:8080/; then return 0; fi
     sleep 5
   done
   return 1

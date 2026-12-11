@@ -1,9 +1,8 @@
 import { Component, inject, signal } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Router } from '@angular/router';
-import { LangueService, ListeReferentiel, TraductionService } from '@vinasign/commun';
+import { LangueService, ListeReferentiel, TraductionService, SessionPortail } from '@vinasign/commun';
 import { ROLES } from '../app.routes';
-import { SessionPortail } from '../connexion/session-portail';
 import { CLE_IDEMPOTENCE } from '../enveloppes/nouvelle-enveloppe';
 import { EnveloppesService } from '../enveloppes/enveloppes.service';
 import { Observable, concatMap, map } from 'rxjs';

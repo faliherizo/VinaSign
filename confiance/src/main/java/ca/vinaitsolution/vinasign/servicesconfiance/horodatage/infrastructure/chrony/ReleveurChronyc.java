@@ -1,5 +1,8 @@
 package ca.vinaitsolution.vinasign.servicesconfiance.horodatage.infrastructure.chrony;
 
+import ca.vinaitsolution.vinasign.servicesconfiance.horodatage.application.port.ObservationSources;
+import ca.vinaitsolution.vinasign.servicesconfiance.horodatage.domain.SourceTemps;
+import java.util.List;
 import ca.vinaitsolution.vinasign.servicesconfiance.horodatage.application.port.ReleveurSynchronisation;
 import ca.vinaitsolution.vinasign.servicesconfiance.horodatage.domain.ReleveSynchronisation;
 import java.io.IOException;
@@ -16,7 +19,7 @@ import java.util.concurrent.TimeUnit;
  * {@code sources} et {@code authdata} pour compter les sources NTS retenues. Aucun interpréteur de commandes : le
  * programme et ses arguments sont passés tels quels, et une commande muette au-delà du délai est arrêtée.
  */
-public final class ReleveurChronyc implements ReleveurSynchronisation {
+public final class ReleveurChronyc implements ReleveurSynchronisation, ObservationSources {
 
     private final Path chronyc;
     private final Duration delai;
@@ -35,6 +38,12 @@ public final class ReleveurChronyc implements ReleveurSynchronisation {
         int sources = SortieChronyc.sourcesAuthentifiees(executer("sources"), executer("authdata"));
         return new ReleveSynchronisation(le, suivi.synchronisee(), suivi.decalage(), suivi.dispersionRacine(),
                 suivi.delaiRacine(), sources);
+    }
+
+    /** Détail par source, pour la supervision : deux commandes de plus, aucune écriture. */
+    @Override
+    public List<SourceTemps> sources() {
+        return SortieChronyc.sources(executer("sources"), executer("authdata"));
     }
 
     String executer(String commande) {

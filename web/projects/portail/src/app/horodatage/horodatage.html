@@ -1,0 +1,86 @@
+<header class="entete-ecran">
+  <h1>{{ i18n.t('horodatage.titre') }}</h1>
+  <p class="aide">{{ i18n.t('horodatage.intro') }}</p>
+</header>
+@if (erreur()) {
+  <p class="bandeau erreur" role="alert">{{ i18n.t('horodatage.erreur') }}</p>
+} @else if (!usage()) {
+  <p class="vs-chargement" role="status">{{ i18n.t('horodatage.chargement') }}</p>
+}
+@if (usage(); as u) {
+  <div class="grille">
+    <section class="vs-carte" aria-labelledby="horodatage-mois">
+      <h2 id="horodatage-mois">{{ mois(u) }}</h2>
+      <dl class="valeurs">
+        <div>
+          <dt>{{ i18n.t('horodatage.emis') }}</dt>
+          <dd>
+            {{ nombre(u.horodatages) }}
+            @if (u.quota !== null) {
+              {{ i18n.t('horodatage.sur') }} {{ nombre(u.quota) }} {{ i18n.t('horodatage.inclus') }}
+            } @else {
+              {{ i18n.t('horodatage.sansLimite') }}
+            }
+          </dd>
+        </div>
+        <div>
+          <dt>{{ i18n.t('horodatage.depassement') }}</dt>
+          <dd>
+            @if (depassement(u) === 0) { {{ i18n.t('horodatage.aucunDepassement') }} } @else { {{ nombre(depassement(u)) }} }
+          </dd>
+        </div>
+        <div>
+          <dt>{{ i18n.t('horodatage.portee') }}</dt>
+          <dd><code>{{ portee }}</code></dd>
+        </div>
+      </dl>
+    </section>
+    <section class="applications" aria-labelledby="horodatage-applications">
+      <h2 id="horodatage-applications" class="visuellement-masque">{{ i18n.t('horodatage.applications') }}</h2>
+      @if (u.applications.length === 0) {
+        <p class="vs-vide">{{ i18n.t('horodatage.aucuneApplication') }}</p>
+      } @else {
+        <div class="tableau">
+          <table>
+            <caption class="visuellement-masque">{{ i18n.t('horodatage.applications') }}</caption>
+            <thead>
+              <tr>
+                <th scope="col">{{ i18n.t('horodatage.application') }}</th>
+                <th scope="col">{{ i18n.t('horodatage.jetonsMois') }}</th>
+                <th scope="col">{{ i18n.t('horodatage.dernierAppel') }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (a of u.applications; track a.client) {
+                <tr>
+                  <th scope="row">{{ nom(a) }}</th>
+                  <td>{{ nombre(a.horodatages) }}</td>
+                  <td><time [attr.datetime]="a.dernierAppel" [attr.title]="instant(a.dernierAppel)">{{ depuis(a.dernierAppel) }}</time></td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+        <ul class="cartes">
+          @for (a of u.applications; track a.client) {
+            <li class="vs-carte">
+              <h3>{{ nom(a) }}</h3>
+              <dl class="valeurs">
+                <div><dt>{{ i18n.t('horodatage.jetonsMois') }}</dt><dd>{{ nombre(a.horodatages) }}</dd></div>
+                <div>
+                  <dt>{{ i18n.t('horodatage.dernierAppel') }}</dt>
+                  <dd><time [attr.datetime]="a.dernierAppel" [attr.title]="instant(a.dernierAppel)">{{ depuis(a.dernierAppel) }}</time></dd>
+                </div>
+              </dl>
+            </li>
+          }
+        </ul>
+      }
+    </section>
+  </div>
+}
+<section class="appel" aria-labelledby="horodatage-appel">
+  <h2 id="horodatage-appel">{{ i18n.t('horodatage.appel') }}</h2>
+  <p class="aide">{{ i18n.t('horodatage.appelAide') }}</p>
+  <pre class="code" tabindex="0" role="region" [attr.aria-label]="i18n.t('horodatage.exemple')"><code>{{ appel() }}</code></pre>
+</section>

@@ -31,6 +31,7 @@
     @if (session.aLeRole(roles.administrateur)) {
       <a routerLink="/facturation" routerLinkActive="actif" ariaCurrentWhenActive="page">{{ i18n.t('nav.facturation') }}</a>
       <a routerLink="/fournisseurs" routerLinkActive="actif" ariaCurrentWhenActive="page">{{ i18n.t('nav.fournisseurs') }}</a>
+      <a routerLink="/horodatage" routerLinkActive="actif" ariaCurrentWhenActive="page">{{ i18n.t('nav.horodatage') }}</a>
       <a routerLink="/marque" routerLinkActive="actif" ariaCurrentWhenActive="page">{{ i18n.t('nav.marque') }}</a>
       <a routerLink="/cle" routerLinkActive="actif" ariaCurrentWhenActive="page">{{ i18n.t('nav.cle') }}</a>
     }
@@ -38,6 +39,7 @@
       <a routerLink="/cachets" routerLinkActive="actif" ariaCurrentWhenActive="page">{{ i18n.t('nav.cachets') }}</a>
     }
     <a routerLink="/verifier" routerLinkActive="actif" ariaCurrentWhenActive="page">{{ i18n.t('nav.verifier') }}</a>
+    <a routerLink="/confiance" routerLinkActive="actif" ariaCurrentWhenActive="page">{{ i18n.t('nav.ancres') }}</a>
     <a routerLink="/etat" routerLinkActive="actif" ariaCurrentWhenActive="page">{{ i18n.t('nav.etat') }}</a>
     @if (!session.utilisateur()) {
       <a routerLink="/inscription" routerLinkActive="actif" ariaCurrentWhenActive="page">{{ i18n.t('nav.inscription') }}</a>

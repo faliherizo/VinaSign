@@ -39,6 +39,10 @@
     "Portail — vérification publique": {
       "chemin": "/verifier",
       "titre": "Vérifier un document signé|Verify a signed document"
+    },
+    "Portail — ancres de confiance": {
+      "chemin": "/confiance",
+      "titre": "Ancres de confiance VinaSign|VinaSign trust anchors"
     }
   },
   "cas": {

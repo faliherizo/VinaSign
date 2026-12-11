@@ -1,0 +1,194 @@
+<header class="entete-ecran">
+  <h1>{{ i18n.t('ancres.titre') }}</h1>
+  <p class="aide">{{ i18n.t('ancres.intro') }}</p>
+</header>
+@if (erreur()) {
+  <p class="bandeau erreur" role="alert">{{ i18n.t('ancres.erreur') }}</p>
+} @else if (!ancres()) {
+  <p class="vs-chargement" role="status">{{ i18n.t('ancres.chargement') }}</p>
+}
+@if (ancres(); as a) {
+  @if (!a.publiees) {
+    <p class="bandeau" role="status">{{ i18n.t('ancres.nonPubliees') }}</p>
+  } @else {
+    <section class="certificats" aria-labelledby="ancres-certificats">
+      <h2 id="ancres-certificats" class="visuellement-masque">{{ i18n.t('ancres.certificats') }}</h2>
+      <p class="consigne" id="ancres-consigne">{{ i18n.t('ancres.consigne') }}</p>
+      <p class="visuellement-masque" role="status" aria-live="polite">{{ copie() }}</p>
+      @if (a.certificats.length === 0) {
+        <p class="vs-vide">{{ i18n.t('ancres.aucunCertificat') }}</p>
+      } @else {
+        <div class="tableau">
+          <table aria-describedby="ancres-consigne">
+            <caption class="visuellement-masque">{{ i18n.t('ancres.certificats') }}</caption>
+            <thead>
+              <tr>
+                <th scope="col">{{ i18n.t('ancres.certificat') }}</th>
+                <th scope="col">{{ i18n.t('ancres.empreinte') }}</th>
+                <th scope="col">{{ i18n.t('ancres.fin') }}</th>
+                <th scope="col">{{ i18n.t('ancres.telecharger') }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (c of a.certificats; track c.code) {
+                <tr>
+                  <th scope="row">{{ c.nom }}</th>
+                  <td>
+                    <code class="empreinte">{{ empreinte(c.empreinteSha256) }}</code>
+                    <button type="button" class="copier" (click)="copier(c)">
+                      {{ i18n.t('ancres.copier') }}<span class="visuellement-masque"> {{ i18n.t('ancres.copierDe') }} {{ c.nom }}</span>
+                    </button>
+                  </td>
+                  <td>{{ date(c.fin) }}</td>
+                  <td>
+                    <a class="fichier" [href]="c.fichier.adresse" download>
+                      <span class="visuellement-masque">{{ i18n.t('ancres.telechargerCertificat') }} {{ c.nom }} : </span>{{ fichier(c.fichier.adresse) }}
+                      <span class="format">{{ format('ancres.formatCertificat', c.fichier) }}</span>
+                    </a>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+        <ul class="cartes">
+          @for (c of a.certificats; track c.code) {
+            <li class="vs-carte">
+              <h3>{{ c.nom }}</h3>
+              <dl class="valeurs">
+                <div>
+                  <dt>{{ i18n.t('ancres.empreinte') }}</dt>
+                  <dd>
+                    <code class="empreinte">{{ empreinte(c.empreinteSha256) }}</code>
+                    <button type="button" class="copier" (click)="copier(c)">
+                      {{ i18n.t('ancres.copier') }}<span class="visuellement-masque"> {{ i18n.t('ancres.copierDe') }} {{ c.nom }}</span>
+                    </button>
+                  </dd>
+                </div>
+                <div><dt>{{ i18n.t('ancres.fin') }}</dt><dd>{{ date(c.fin) }}</dd></div>
+                <div>
+                  <dt>{{ i18n.t('ancres.telecharger') }}</dt>
+                  <dd>
+                    <a class="fichier" [href]="c.fichier.adresse" download>
+                      <span class="visuellement-masque">{{ i18n.t('ancres.telechargerCertificat') }} {{ c.nom }} : </span>{{ fichier(c.fichier.adresse) }}
+                      <span class="format">{{ format('ancres.formatCertificat', c.fichier) }}</span>
+                    </a>
+                  </dd>
+                </div>
+              </dl>
+            </li>
+          }
+        </ul>
+      }
+    </section>
+
+    <div class="grille">
+      <section aria-labelledby="ancres-revocations">
+        <h2 id="ancres-revocations" class="visuellement-masque">{{ i18n.t('ancres.revocations') }}</h2>
+        @if (a.revocations.length === 0) {
+          <p class="vs-vide">{{ i18n.t('ancres.aucuneRevocation') }}</p>
+        } @else {
+          <div class="tableau">
+            <table>
+              <caption class="visuellement-masque">{{ i18n.t('ancres.revocations') }}</caption>
+              <thead>
+                <tr>
+                  <th scope="col">{{ i18n.t('ancres.revocation') }}</th>
+                  <th scope="col">{{ i18n.t('ancres.prochaine') }}</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (r of a.revocations; track r.autorite) {
+                  <tr>
+                    <th scope="row">
+                      <a class="fichier" [href]="r.fichier.adresse" download>
+                        <span class="visuellement-masque">{{ i18n.t('ancres.telechargerRevocation') }} </span>{{ fichier(r.fichier.adresse) }}
+                        <span class="format">{{ format('ancres.formatRevocation', r.fichier) }}</span>
+                      </a>
+                    </th>
+                    <td>{{ prochaine(r) }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+          <ul class="cartes">
+            @for (r of a.revocations; track r.autorite) {
+              <li class="vs-carte">
+                <h3>
+                  <a class="fichier" [href]="r.fichier.adresse" download>
+                    <span class="visuellement-masque">{{ i18n.t('ancres.telechargerRevocation') }} </span>{{ fichier(r.fichier.adresse) }}
+                    <span class="format">{{ format('ancres.formatRevocation', r.fichier) }}</span>
+                  </a>
+                </h3>
+                <dl class="valeurs"><div><dt>{{ i18n.t('ancres.prochaine') }}</dt><dd>{{ prochaine(r) }}</dd></div></dl>
+              </li>
+            }
+          </ul>
+        }
+      </section>
+
+      <section aria-labelledby="ancres-politiques">
+        <h2 id="ancres-politiques" class="visuellement-masque">{{ i18n.t('ancres.politiques') }}</h2>
+        @if (a.politiques.length === 0) {
+          <p class="vs-vide">{{ i18n.t('ancres.aucunePolitique') }}</p>
+        } @else {
+          <div class="tableau">
+            <table>
+              <caption class="visuellement-masque">{{ i18n.t('ancres.politiques') }}</caption>
+              <thead>
+                <tr>
+                  <th scope="col">{{ i18n.t('ancres.politique') }}</th>
+                  <th scope="col">{{ i18n.t('ancres.version') }}</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (p of a.politiques; track p.code) {
+                  <tr>
+                    <th scope="row">
+                      <a class="fichier" [href]="p.fichier.adresse" download>
+                        {{ libellePolitique(p.code) }} <span class="format">{{ format('ancres.formatPolitique', p.fichier) }}</span>
+                      </a>
+                    </th>
+                    <td>{{ version(p) }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+          <ul class="cartes">
+            @for (p of a.politiques; track p.code) {
+              <li class="vs-carte">
+                <h3>
+                  <a class="fichier" [href]="p.fichier.adresse" download>
+                    {{ libellePolitique(p.code) }} <span class="format">{{ format('ancres.formatPolitique', p.fichier) }}</span>
+                  </a>
+                </h3>
+                <dl class="valeurs"><div><dt>{{ i18n.t('ancres.version') }}</dt><dd>{{ version(p) }}</dd></div></dl>
+              </li>
+            }
+          </ul>
+        }
+      </section>
+    </div>
+
+    <details class="vs-carte installer">
+      <summary>{{ i18n.t('ancres.adobe.titre') }}</summary>
+      <ol>
+        <li>{{ i18n.t('ancres.adobe.telecharger') }}</li>
+        <li>
+          {{ i18n.t('ancres.adobe.comparer') }}
+          <ul class="commandes">
+            <li>{{ i18n.t('ancres.adobe.windows') }} <code>certutil -hashfile {{ i18n.t('ancres.adobe.fichier') }}.cer SHA256</code></li>
+            <li>{{ i18n.t('ancres.adobe.unix') }} <code>shasum -a 256 {{ i18n.t('ancres.adobe.fichier') }}.cer</code></li>
+          </ul>
+          <strong>{{ i18n.t('ancres.adobe.ecart') }}</strong>
+        </li>
+        <li>{{ i18n.t('ancres.adobe.preferences') }}</li>
+        <li>{{ i18n.t('ancres.adobe.importer') }}</li>
+        <li>{{ i18n.t('ancres.adobe.confiance') }}</li>
+        <li>{{ i18n.t('ancres.adobe.verifier') }}</li>
+      </ol>
+    </details>
+  }
+}

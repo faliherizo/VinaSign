@@ -36,10 +36,18 @@ public record HorodatageProprietes(@NotBlank String politique, @NotEmpty List<@N
                                    @NotNull Duration usageCle, @Positive @Max(65536) int tailleMaximaleDemande) {
 
     /**
-     * @param etiquette étiquette de la clé dans le module
-     * @param chaine    fichier PEM : certificat de l'unité, puis ses AC
+     * @param etiquette      étiquette de la clé dans le module
+     * @param chaine         fichier PEM : certificat de l'unité, puis ses AC
+     * @param emplacementCle libellé affiché par la supervision pour dire où est la clé (ex. « HSM site B, partition 4 ») ;
+     *                       jamais la clé ni un PIN. Absent : {@value #EMPLACEMENT_NON_DECLARE}
      */
-    public record Unite(@NotBlank String etiquette, @NotNull Path chaine) {
+    public record Unite(@NotBlank String etiquette, @NotNull Path chaine, String emplacementCle) {
+
+        public static final String EMPLACEMENT_NON_DECLARE = "Module PKCS#11 du site (emplacement non déclaré)";
+
+        public Unite {
+            emplacementCle = emplacementCle == null || emplacementCle.isBlank() ? EMPLACEMENT_NON_DECLARE : emplacementCle;
+        }
     }
 
     /** Sans le PIN : rien de secret dans une trace ou un rapport d'erreur de liaison. */

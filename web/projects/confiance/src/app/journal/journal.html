@@ -1,0 +1,78 @@
+<h1>{{ i18n.t('journal.titre') }}</h1>
+<p class="visuellement-masque" role="status">{{ annonce() }}</p>
+
+@if (verification(); as v) {
+  @if (v.integre) {
+    <div class="bandeau succes">
+      <strong>✓ {{ i18n.t('journal.integre') }} {{ v.entrees }} {{ i18n.t('journal.entreesVerifiees') }}</strong>
+      <p>
+        @if (v.dernierAncrage; as a) { {{ i18n.t('journal.ancrage') }} {{ dateHeure(a) }}. } @else { {{ i18n.t('journal.sansAncrage') }} }
+        {{ i18n.t('journal.verifieeChaqueFois') }}
+      </p>
+    </div>
+  } @else {
+    <div class="bandeau erreur" role="alert">
+      <strong>✕ {{ i18n.t('journal.rompue') }} {{ v.rupture }}</strong>
+      <p>{{ i18n.t('journal.rompueAide') }}</p>
+    </div>
+  }
+}
+@if (erreur()) {
+  <p class="bandeau erreur" role="alert">{{ i18n.t(erreur()) }}</p>
+}
+
+<form class="filtres" (submit)="appliquer($event)" novalidate>
+  <div>
+    <label for="operation">{{ i18n.t('journal.type') }}</label>
+    <select id="operation" (change)="modifier('operation', $event)">
+      <option value="" [selected]="saisie().operation === ''">{{ i18n.t('journal.toutes') }}</option>
+      @for (t of types(); track t.code) {
+        <option [value]="t.code" [selected]="saisie().operation === t.code">{{ ref.libelleDe(t) }}</option>
+      }
+    </select>
+  </div>
+  <div>
+    <label for="du">{{ i18n.t('journal.du') }}</label>
+    <input id="du" type="date" [value]="saisie().du" (change)="modifier('du', $event)" />
+  </div>
+  <div>
+    <label for="au">{{ i18n.t('journal.au') }}</label>
+    <input id="au" type="date" [value]="saisie().au" (change)="modifier('au', $event)" />
+  </div>
+  <div class="appliquer"><button type="submit" class="principal">{{ i18n.t('journal.appliquer') }}</button></div>
+</form>
+
+@if (entrees(); as liste) {
+  @if (liste.length === 0) {
+    <p class="vs-vide">{{ i18n.t('journal.vide') }}</p>
+  } @else {
+    <table class="cartes">
+      <caption class="visuellement-masque">{{ i18n.t('journal.titre') }}</caption>
+      <thead><tr>
+        <th scope="col">{{ i18n.t('journal.horodatage') }}</th><th scope="col">{{ i18n.t('journal.operation') }}</th>
+        <th scope="col">{{ i18n.t('journal.acteur') }}</th><th scope="col">{{ i18n.t('journal.objet') }}</th>
+        <th scope="col">{{ i18n.t('journal.empreinte') }}</th>
+      </tr></thead>
+      <tbody>
+        @for (e of liste; track e.rang) {
+          <tr>
+            <td [attr.data-libelle]="i18n.t('journal.horodatage')">{{ instant(e) }}</td>
+            <td [attr.data-libelle]="i18n.t('journal.operation')">{{ ref.libelle('type-operation-confiance', e.operation) }}</td>
+            <td [attr.data-libelle]="i18n.t('journal.acteur')">{{ acteur(e) }}</td>
+            <td [attr.data-libelle]="i18n.t('journal.objet')">{{ e.objet }}</td>
+            <td [attr.data-libelle]="i18n.t('journal.empreinte')">
+              <code><span aria-hidden="true">{{ abregee(e.empreinte) }}</span><span class="visuellement-masque">{{ e.empreinte }}</span></code></td>
+          </tr>
+        }
+      </tbody>
+    </table>
+    @let avant = suivant();
+    @if (avant !== null) {
+      <p class="suite"><button type="button" (click)="plusAnciennes(liste, avant)">{{ i18n.t('journal.plusAnciennes') }}</button></p>
+    }
+  }
+}
+
+<p class="vs-actions">
+  <button type="button" class="principal" (click)="exporter()">{{ i18n.t('journal.exporter') }}</button>
+</p>

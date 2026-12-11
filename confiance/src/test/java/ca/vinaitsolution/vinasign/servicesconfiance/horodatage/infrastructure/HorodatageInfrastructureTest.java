@@ -38,6 +38,10 @@ class HorodatageInfrastructureTest {
         var mesure = new HorlogeNonSurveillee(Clock.fixed(t, ZoneOffset.UTC)).mesurer();
         assertThat(mesure.instant()).isEqualTo(t);
         assertThat(mesure.ecart()).isEmpty();
+        var suivi = new HorlogeNonSurveillee(Clock.fixed(t, ZoneOffset.UTC));
+        assertThat(suivi.dernierReleve()).isEmpty();
+        assertThat(suivi.horsToleranceDepuis()).isEmpty();
+        assertThat(new HorodatageConfiguration().aucuneSource().sources()).as("sans chrony, aucune source").isEmpty();
     }
 
     @Test
@@ -59,7 +63,29 @@ class HorodatageInfrastructureTest {
     void les_proprietes_ne_divulguent_pas_le_pin() {
         var p = new HorodatageProprietes("1.2.3", java.util.List.of("2.16.840.1.101.3.4.2.1"), java.time.Duration.ofSeconds(1),
                 java.time.Duration.ofMillis(100), false, Path.of("m.cfg"), "pin-secret",
-                java.util.Map.of("courante", new HorodatageProprietes.Unite("tsa", Path.of("c.pem"))), java.time.Duration.ofDays(1), 4096);
+                java.util.Map.of("courante", new HorodatageProprietes.Unite("tsa", Path.of("c.pem"), null)), java.time.Duration.ofDays(1), 4096);
         assertThat(p.toString()).isEqualTo("HorodatageProprietes[politique=1.2.3, unites=[courante]]");
+    }
+
+    @Test
+    void les_unites_configurees_sont_lues_par_code_avec_leur_emplacement_declare_ou_le_libelle_par_defaut(@TempDir Path dossier)
+            throws Exception {
+        var certificats = new ca.vinaitsolution.vinasign.servicesconfiance.CertificatsDEssai();
+        certificats.ecrireChaine("tsa.pem", certificats.serveur.certificat(), certificats.ac.certificat());
+        Path chaine = certificats.fichier("tsa.pem");
+        var p = new HorodatageProprietes("1.2.3", java.util.List.of("2.16.840.1.101.3.4.2.1"), java.time.Duration.ofSeconds(1),
+                java.time.Duration.ofMillis(100), false, Path.of("m.cfg"), "pin",
+                java.util.Map.of("z-suivante", new HorodatageProprietes.Unite("b", chaine, " "),
+                        "courante", new HorodatageProprietes.Unite("a", chaine, "HSM salle B, partition 2")),
+                java.time.Duration.ofHours(1), 4096);
+        var unites = new UnitesConfigurees(p).unites();
+        assertThat(unites).extracting(u -> u.periode().unite()).containsExactly("courante", "z-suivante");
+        assertThat(unites.get(0).emplacementCle()).isEqualTo("HSM salle B, partition 2");
+        assertThat(unites.get(1).emplacementCle()).isEqualTo(HorodatageProprietes.Unite.EMPLACEMENT_NON_DECLARE);
+        var certificat = certificats.serveur.certificat();
+        assertThat(unites.get(0).sujet()).isEqualTo(certificat.getSubjectX500Principal().getName());
+        assertThat(unites.get(0).periode().debut()).isEqualTo(certificat.getNotBefore().toInstant());
+        assertThat(unites.get(0).periode().finUsage()).isEqualTo(certificat.getNotBefore().toInstant().plusSeconds(3600));
+        assertThat(unites.get(0).periode().finValidite()).isEqualTo(certificat.getNotAfter().toInstant());
     }
 }

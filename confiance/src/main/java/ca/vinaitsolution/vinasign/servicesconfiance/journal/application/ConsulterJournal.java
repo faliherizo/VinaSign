@@ -2,6 +2,7 @@ package ca.vinaitsolution.vinasign.servicesconfiance.journal.application;
 
 import ca.vinaitsolution.vinasign.servicesconfiance.journal.application.port.JournalOperations;
 import ca.vinaitsolution.vinasign.servicesconfiance.journal.domain.Entree;
+import ca.vinaitsolution.vinasign.servicesconfiance.journal.domain.RechercheJournal;
 import ca.vinaitsolution.vinasign.servicesconfiance.journal.domain.VerificationChaine;
 import java.util.List;
 
@@ -27,6 +28,11 @@ public class ConsulterJournal {
         }
         List<Entree> entrees = journal.lire(depuis, limite);
         return new Extrait(entrees, VerificationChaine.extrait(entrees));
+    }
+
+    /** Une page de la recherche, et le curseur de la suivante s'il en reste une. */
+    public RechercheJournal.Page rechercher(RechercheJournal recherche) {
+        return recherche.page(journal.rechercher(recherche, recherche.limite() + 1));
     }
 
     public VerificationChaine verifierTout() {

@@ -15,6 +15,9 @@ import ca.vinaitsolution.vinasign.servicesconfiance.autorite.application.Consult
 import ca.vinaitsolution.vinasign.servicesconfiance.autorite.application.EmettreCertificat;
 import ca.vinaitsolution.vinasign.servicesconfiance.autorite.application.LireCrl;
 import ca.vinaitsolution.vinasign.servicesconfiance.autorite.application.PublierCrl;
+import ca.vinaitsolution.vinasign.servicesconfiance.autorite.application.RechercherCertificat;
+import ca.vinaitsolution.vinasign.servicesconfiance.autorite.application.SuperviserAutorites;
+import ca.vinaitsolution.vinasign.servicesconfiance.autorite.application.port.Titulaires;
 import ca.vinaitsolution.vinasign.servicesconfiance.autorite.application.RevoquerCertificat;
 import ca.vinaitsolution.vinasign.servicesconfiance.autorite.infrastructure.jdbc.MotifsRevocationJdbc;
 import ca.vinaitsolution.vinasign.servicesconfiance.controle.application.port.ExecuteurOperation;
@@ -56,9 +59,24 @@ public class AutoriteConfiguration {
     }
 
     @Bean
-    ConsulterPublications consulterPublications(AutoriteProprietes p, PublicationProprietes publication) throws Exception {
-        return new ConsulterPublications(new CertificatsAcConfigures(publication.fichiersCertificats(p.autorites())),
-                new PolitiquesSurDisque(publication.politiques()));
+    CertificatsAcConfigures certificatsAc(AutoriteProprietes p, PublicationProprietes publication) throws Exception {
+        return new CertificatsAcConfigures(publication.fichiersCertificats(p.autorites()));
+    }
+
+    @Bean
+    ConsulterPublications consulterPublications(CertificatsAcConfigures certificats, PublicationProprietes publication) throws Exception {
+        return new ConsulterPublications(certificats, new PolitiquesSurDisque(publication.politiques()));
+    }
+
+    @Bean
+    SuperviserAutorites superviserAutorites(CertificatsAcConfigures certificats, AutoriteProprietes p, PublicationProprietes publication,
+                                            ArchiveCrlJdbc archive) {
+        return new SuperviserAutorites(new InventaireConfigure(certificats, p.autorites(), publication), archive);
+    }
+
+    @Bean
+    RechercherCertificat rechercherCertificat(RegistreCertificatsJdbc registre, Titulaires titulaires, Clock horloge) {
+        return new RechercherCertificat(registre, titulaires, horloge);
     }
 
     @Bean

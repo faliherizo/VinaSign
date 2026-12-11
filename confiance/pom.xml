@@ -251,6 +251,7 @@
                                 <param>ca.vinaitsolution.vinasign.servicesconfiance.enregistrement.infrastructure.EnregistrementConfiguration</param>
                                 <param>ca.vinaitsolution.vinasign.servicesconfiance.controle.infrastructure.ControleConfiguration</param>
                                 <param>ca.vinaitsolution.vinasign.servicesconfiance.exploitation.infrastructure.SondesConfiguration</param>
+                                <param>ca.vinaitsolution.vinasign.servicesconfiance.referentiel.infrastructure.ReferentielConfiguration</param>
                                 <!-- Même motif : chaînes de filtres déclaratives ; les refus (403, échec TLS, 404 public) sont
                                      prouvés par ExpositionTest et les scénarios BDD d'exposition. -->
                                 <param>ca.vinaitsolution.vinasign.servicesconfiance.commun.infrastructure.web.SecuriteConfiance</param>

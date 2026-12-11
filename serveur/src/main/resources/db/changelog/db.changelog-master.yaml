@@ -97,3 +97,9 @@ databaseChangeLog:
       file: db/changelog/changes/048-signature-personnelle.sql
   - include:
       file: db/changelog/changes/049-cle-donnees-organisation.sql
+  - include:
+      file: db/changelog/changes/050-horodatage-par-application.sql
+  - include:
+      file: db/changelog/changes/051-politiques-publiees.sql
+  - include:
+      file: db/changelog/changes/055-console-confiance.sql

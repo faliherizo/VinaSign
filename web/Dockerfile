@@ -1,4 +1,4 @@
-# Image d'une interface (VS-003) : APPLICATION=portail ou signataire. nginx non privilégié (port 8080) ; en-têtes et
+# Image d'une interface (VS-003) : APPLICATION=portail, signataire ou confiance (console). nginx non privilégié (port 8080) ; en-têtes et
 # frame-ancestors tirés de l'environnement au démarrage ; config.json monté par environnement.
 FROM node:22-alpine AS construction
 ARG APPLICATION

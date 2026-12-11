@@ -191,6 +191,24 @@ public class EtapesSignatureHorodatage {
         assertThat(api.corps().get("type").asString()).endsWith("/" + type);
     }
 
+    @Quand("l'administrateur de l'organisation de {string} consulte l'usage d'horodatage du mois")
+    public void usageAdministrateur(String nom) throws Exception {
+        UUID organisation = horodateurs.get(nom).organisation();
+        api.executer(get("/api/v1/timestamps/usage").with(jwt().jwt(j -> j.subject("admin-" + organisation)
+                .claim("org", organisation.toString())).authorities(new SimpleGrantedAuthority("ROLE_administrateur-organisation"))));
+    }
+
+    @Alors("l'usage attribue {int} horodatage à {string}, sous son nom, avec l'instant de son dernier appel")
+    public void ventilation(int attendu, String nom) throws Exception {
+        Application a = horodateurs.get(nom);
+        var applications = api.corps().get("applications");
+        assertThat(applications.size()).isEqualTo(1);
+        assertThat(applications.get(0).get("client").asString()).isEqualTo(a.clientId());
+        assertThat(applications.get(0).get("nom").asString()).isEqualTo("Application " + a.clientId());
+        assertThat(applications.get(0).get("horodatages").asLong()).isEqualTo(attendu);
+        assertThat(java.time.Instant.parse(applications.get(0).get("dernierAppel").asString())).isBeforeOrEqualTo(java.time.Instant.now());
+    }
+
     @Alors("l'usage du mois de {string} compte {int} horodatage")
     public void usage(String nom, int attendu) throws Exception {
         api.executer(get("/api/v1/timestamps/usage").with(jeton(nom, "horodatage")));

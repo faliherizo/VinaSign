@@ -42,6 +42,11 @@
       "protection": "Lecture seule : code, sujet, SHA-256 et fin de validité des certificats publiés ; rien d'autre."
     },
     {
+      "motif": "^GET /politiques$",
+      "raison": "Inventaire des politiques publiées : la page publique des ancres en donne la version avant le téléchargement.",
+      "protection": "Lecture seule de l'inventaire chargé au démarrage : code, version et date du manifeste de publication (retenues seulement si son empreinte est celle du PDF servi), SHA-256 et taille ; aucun chemin de fichier ; aucun paramètre."
+    },
+    {
       "motif": "^GET /politiques/[^/]+\\.pdf$",
       "raison": "Politiques de certification et d'horodatage publiées (RFC 3647, ETSI EN 319 421).",
       "protection": "Seuls les PDF déclarés à la configuration, chargés au démarrage (en-tête %PDF- exigé) ; aucun accès au système de fichiers par le chemin ; 404 sinon."

@@ -1,10 +1,9 @@
 import { TestBed } from '@angular/core/testing';
 import { HttpTestingController } from '@angular/common/http/testing';
 import { fournisseursDeTest } from '../../../../commun/src/test-outils';
-import { CLIENT_OIDC } from './client-oidc';
+import { CLIENT_OIDC, SessionPortail } from '@vinasign/commun';
 import { Connexion } from './connexion';
-import { SessionPortail } from './session-portail';
-import { FauxClientOidc, utilisateur } from '../../faux-client-oidc';
+import { FauxClientOidc, utilisateur } from '../../../../commun/src/faux-client-oidc';
 
 describe('Connexion (écran)', () => {
   function ecran(client: FauxClientOidc | null, entrees: Record<string, string> = {}, avant: () => void = () => undefined): HTMLElement {

@@ -1,0 +1,128 @@
+<h1>{{ i18n.t('supervision.titre') }}</h1>
+<p class="aide">
+  @if (lueA(); as le) { {{ i18n.t('supervision.lueA') }} {{ heure(le) }}. }
+  {{ i18n.t('supervision.rafraichi') }}
+</p>
+<p class="visuellement-masque" role="status">{{ annonce() }}</p>
+
+@if (erreur()) {
+  <p class="bandeau erreur" role="alert">{{ i18n.t(erreur()) }}</p>
+}
+@if (sites() === null && !erreur()) {
+  <p class="vs-chargement">{{ i18n.t('chargement') }}</p>
+}
+
+@for (s of suspendus(); track s.site) {
+  <div class="bandeau erreur" role="alert">
+    @if (!s.joignable) {
+      <strong>{{ i18n.t('supervision.injoignableTitre') }} {{ s.site }}</strong>
+      <p>{{ i18n.t('supervision.injoignable') }}</p>
+    } @else {
+      <strong>{{ i18n.t('supervision.suspenduTitre') }} {{ s.site }} : {{ i18n.t('supervision.suspendu') }}</strong>
+      <p>
+        {{ i18n.t('supervision.ecartDe') }} {{ ms(s.horodatage!.decalageMs) }}, {{ i18n.t('supervision.auDela') }} ± {{ ms(s.horodatage!.toleranceMs, false) }}
+        @if (s.horodatage!.horsToleranceDepuis; as d) { {{ i18n.t('supervision.depuis') }} {{ depuis(d, s) }}. }
+        {{ i18n.t('supervision.refuse') }}
+      </p>
+    }
+  </div>
+}
+
+@if (sites(); as liste) {
+  <div class="cartes">
+    @for (s of liste; track s.site) {
+      <section class="vs-carte site" [class]="s.joignable && s.horodatage ? ref.tonalite(s.horodatage.etat) : 'erreur'" [attr.aria-labelledby]="'site-' + s.site">
+        <h2 [id]="'site-' + s.site">{{ i18n.t('supervision.time') }} — {{ i18n.t('supervision.site') }} {{ s.site }}</h2>
+        <dl class="mesures">
+          <div><dt>{{ i18n.t('supervision.etat') }}</dt>
+            <dd>
+              @if (s.horodatage; as h) {
+                <span class="vs-pastille" [class]="ref.etat(h.etat).tonalite">{{ ref.etat(h.etat).texte }}</span>
+              } @else {
+                <span class="vs-pastille erreur">{{ ref.etat('injoignable').texte }}</span>
+              }
+            </dd></div>
+          @if (s.horodatage; as h) {
+            <div><dt>{{ i18n.t('supervision.ecart') }}</dt><dd>{{ ecart(h) }}</dd></div>
+            <div><dt>{{ i18n.t('supervision.sources') }}</dt><dd>{{ sources(h) }}</dd></div>
+            @if (h.horsToleranceDepuis; as d) {
+              <div><dt>{{ i18n.t('supervision.depuisLe') }}</dt><dd>{{ depuis(d, s) }}</dd></div>
+            } @else {
+              <div><dt>{{ i18n.t('supervision.p95') }} {{ h.fenetre ?? '' }}</dt><dd>{{ ms(h.p95Ms, false) }}</dd></div>
+            }
+          }
+        </dl>
+        @if (s.sources.length > 0 && s.horodatage && ref.tonalite(s.horodatage.etat) !== 'succes') {
+          <p class="vs-actions"><a routerLink="/supervision" [fragment]="'sources-' + s.site">{{ i18n.t('supervision.voirMesures') }}</a></p>
+        }
+      </section>
+    }
+    @if (reference(liste); as r) {
+      @if (r.statut; as statut) {
+        <section class="vs-carte site" [class]="ref.tonalite(statut.etat)" aria-labelledby="statut-titre">
+          <h2 id="statut-titre">{{ i18n.t('supervision.statut') }}</h2>
+          <dl class="mesures">
+            @for (sonde of statut.sondes; track sonde.autorite + sonde.service) {
+              <div><dt>{{ i18n.t('supervision.sonde.' + sonde.service) }} « {{ sonde.autorite }} »</dt>
+                <dd><span class="vs-pastille" [class]="ref.etat(sonde.etat).tonalite">{{ ref.etat(sonde.etat).texte }}</span>
+                  @if (sonde.le) { <span class="aide"> {{ dateHeure(sonde.le) }}</span> }</dd></div>
+            }
+            @for (crl of r.crl; track crl.autorite) {
+              <div><dt>{{ i18n.t('supervision.crl') }} « {{ crl.autorite }} »</dt>
+                <dd>{{ i18n.t('supervision.numero') }} {{ crl.numero }}@if (crl.prochaine) {, {{ i18n.t('supervision.prochaine') }} {{ dateHeure(crl.prochaine) }}}</dd></div>
+            }
+          </dl>
+        </section>
+      }
+    }
+  </div>
+
+  <div class="tableaux">
+    @if (reference(liste); as r) {
+      @if (r.autorites.length > 0) {
+        <section aria-labelledby="autorites-titre">
+          <h2 id="autorites-titre" class="intitule">{{ i18n.t('supervision.autorites') }}</h2>
+          <table class="cartes">
+            <thead><tr>
+              <th scope="col">{{ i18n.t('supervision.autorite') }}</th><th scope="col">{{ i18n.t('supervision.cle') }}</th>
+              <th scope="col">{{ i18n.t('supervision.validite') }}</th><th scope="col">{{ i18n.t('supervision.etat') }}</th>
+            </tr></thead>
+            <tbody>
+              @for (a of r.autorites; track a.code) {
+                <tr>
+                  <td [attr.data-libelle]="i18n.t('supervision.autorite')">{{ nom(a.sujet) }}</td>
+                  <td [attr.data-libelle]="i18n.t('supervision.cle')">{{ a.emplacementCle }}</td>
+                  <td [attr.data-libelle]="i18n.t('supervision.validite')">{{ date(a.fin) }}@if (a.usageJusquau) { ({{ i18n.t('supervision.usage') }} {{ date(a.usageJusquau) }})}</td>
+                  <td [attr.data-libelle]="i18n.t('supervision.etat')"><span class="vs-pastille" [class]="ref.etat(a.etat).tonalite">{{ ref.etat(a.etat).texte }}</span></td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </section>
+      }
+    }
+    @for (s of liste; track s.site) {
+      @if (s.sources.length > 0) {
+        <section [attr.aria-labelledby]="'sources-' + s.site">
+          <h2 [id]="'sources-' + s.site" class="intitule" tabindex="-1">{{ i18n.t('supervision.sourcesDuSite') }} {{ s.site }}</h2>
+          <table class="cartes">
+            <thead><tr>
+              <th scope="col">{{ i18n.t('supervision.source') }}</th><th scope="col">{{ i18n.t('supervision.protocole') }}</th>
+              <th scope="col">{{ i18n.t('supervision.ecartCourt') }}</th><th scope="col">{{ i18n.t('supervision.etat') }}</th>
+            </tr></thead>
+            <tbody>
+              @for (src of s.sources; track src.nom) {
+                <tr>
+                  <td [attr.data-libelle]="i18n.t('supervision.source')">{{ src.nom }}</td>
+                  <td [attr.data-libelle]="i18n.t('supervision.protocole')">{{ src.protocole }}</td>
+                  <td [attr.data-libelle]="i18n.t('supervision.ecartCourt')">{{ ms(src.ecartMs) }}</td>
+                  <td [attr.data-libelle]="i18n.t('supervision.etat')"><span class="vs-pastille" [class]="ref.etat(src.etat).tonalite">{{ ref.etat(src.etat).texte }}</span></td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </section>
+      }
+    }
+  </div>
+}

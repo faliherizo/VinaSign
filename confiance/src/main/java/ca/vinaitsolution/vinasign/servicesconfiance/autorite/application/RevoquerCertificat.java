@@ -3,11 +3,14 @@ package ca.vinaitsolution.vinasign.servicesconfiance.autorite.application;
 import ca.vinaitsolution.vinasign.servicesconfiance.autorite.application.port.InscriptionRevocations;
 import ca.vinaitsolution.vinasign.servicesconfiance.autorite.application.port.JournalDesRevocations;
 import ca.vinaitsolution.vinasign.servicesconfiance.autorite.application.port.MotifsRevocation;
+import ca.vinaitsolution.vinasign.servicesconfiance.autorite.domain.ChangementStatut;
 import ca.vinaitsolution.vinasign.servicesconfiance.autorite.domain.MotifRevocation;
 import ca.vinaitsolution.vinasign.servicesconfiance.autorite.domain.PolitiqueRevocation;
 import ca.vinaitsolution.vinasign.servicesconfiance.autorite.domain.RevocationRefusee;
 import java.math.BigInteger;
 import java.time.Clock;
+import java.time.Instant;
+import java.util.Optional;
 import java.util.OptionalInt;
 
 /**
@@ -37,9 +40,15 @@ public class RevoquerCertificat {
         this.suites = suites;
     }
 
-    /** Refuse, avant toute proposition, une révocation impossible (certificat inconnu, motif inactif, déjà révoqué). */
-    public void verifierRevocation(Cible cible, String motif) {
-        PolitiqueRevocation.exigerRevocable(actuel(cible), motif(motif));
+    /**
+     * Refuse, avant toute proposition, une révocation impossible : certificat inconnu, motif inactif, déjà révoqué, date
+     * de compromission manquante, superflue ou future.
+     */
+    public void verifierRevocation(Cible cible, String motif, Optional<Instant> compromission) {
+        OptionalInt actuel = actuel(cible);
+        MotifRevocation m = motif(motif);
+        PolitiqueRevocation.exigerRevocable(actuel, m);
+        PolitiqueRevocation.exigerDateCompromission(m, compromission, suites.horloge().instant());
     }
 
     public void verifierSuspension(Cible cible) {
@@ -50,32 +59,36 @@ public class RevoquerCertificat {
         PolitiqueRevocation.exigerSuspendu(actuel(cible));
     }
 
-    public void revoquer(Cible cible, String motif, String operation) {
+    public void revoquer(Cible cible, String motif, Optional<Instant> compromission, String operation) {
         OptionalInt actuel = actuel(cible);
         MotifRevocation m = motif(motif);
+        Instant maintenant = suites.horloge().instant();
         PolitiqueRevocation.exigerRevocable(actuel, m);
-        changer(cible, m.code(), operation, () -> inscription.inscrire(cible.autorite(), cible.numero(), m.code(), suites.horloge().instant(), actuel));
+        PolitiqueRevocation.exigerDateCompromission(m, compromission, maintenant);
+        ChangementStatut changement = new ChangementStatut(m.code(), maintenant, compromission);
+        changer(cible, changement, operation, () -> inscription.inscrire(cible.autorite(), cible.numero(), changement, actuel));
     }
 
     public void suspendre(Cible cible, String operation) {
         OptionalInt actuel = actuel(cible);
         PolitiqueRevocation.exigerSuspendable(actuel);
-        String code = motifs.suspension().code();
-        changer(cible, code, operation, () -> inscription.inscrire(cible.autorite(), cible.numero(), code, suites.horloge().instant(), actuel));
+        ChangementStatut changement = new ChangementStatut(motifs.suspension().code(), suites.horloge().instant(), Optional.empty());
+        changer(cible, changement, operation, () -> inscription.inscrire(cible.autorite(), cible.numero(), changement, actuel));
     }
 
     public void lever(Cible cible, String operation) {
         PolitiqueRevocation.exigerSuspendu(actuel(cible));
-        changer(cible, "levee-suspension", operation, () -> inscription.lever(cible.autorite(), cible.numero()));
+        ChangementStatut changement = new ChangementStatut("levee-suspension", suites.horloge().instant(), Optional.empty());
+        changer(cible, changement, operation, () -> inscription.lever(cible.autorite(), cible.numero()));
     }
 
     /**
      * Le changement inscrit et consigné est acquis : l'OCSP le répond déjà. Une CRL d'urgence qui échoue ne le défait pas
      * — la publication périodique le portera dans le délai de la politique — et son échec est consigné.
      */
-    private void changer(Cible cible, String motif, String operation, Runnable ecriture) {
+    private void changer(Cible cible, ChangementStatut changement, String operation, Runnable ecriture) {
         ecriture.run();
-        suites.journal().statutChange(cible.autorite(), cible.numero(), motif, operation);
+        suites.journal().statutChange(cible.autorite(), cible.numero(), changement, operation);
         try {
             suites.crl().publierEnUrgence(cible.autorite());
         } catch (RuntimeException echec) {

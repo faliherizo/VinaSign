@@ -49,21 +49,28 @@ reference auth-username-password-form amr-pwd pwd
 reference auth-otp-form amr-otp otp
 kc update "realms/$R" -s browserFlow=$FLUX
 
-# Client du portail : public, code d'autorisation avec PKCE S256, aucune autre méthode.
-if ! contient "$(kc get clients -r $R -q clientId=vinasign-portail --fields id)" '"id"'; then
-  kc create clients -r $R -s clientId=vinasign-portail -s name="Portail VinaSign" -s publicClient=true >/dev/null
-fi
-CLIENT="$(kc get clients -r $R -q clientId=vinasign-portail --fields id | python3 -c 'import json,sys; print(json.load(sys.stdin)[0]["id"])')"
-kc update "clients/$CLIENT" -r $R -s publicClient=true -s standardFlowEnabled=true -s implicitFlowEnabled=false \
-  -s directAccessGrantsEnabled=false -s serviceAccountsEnabled=false -s frontchannelLogout=true \
-  -s "redirectUris=[\"$PORTAIL/connexion/retour\",\"$PORTAIL/connexion-silencieuse.html\"]" -s "webOrigins=[\"$PORTAIL\"]" \
-  -s 'attributes."pkce.code.challenge.method"=S256' -s "attributes.\"post.logout.redirect.uris\"=$PORTAIL/"
-mappeur() { # $1 nom, puis réglages
-  contient "$(kc get "clients/$CLIENT/protocol-mappers/models" -r $R --fields name)" "\"$1\"" && return 0
-  kc create "clients/$CLIENT/protocol-mappers/models" -r $R -s name="$1" -s protocol=openid-connect "${@:2}" >/dev/null
+# Clients publics (portail, console de la confiance) : code d'autorisation avec PKCE S256, aucune autre méthode ; le
+# jeton porte l'AMR (MFA exigée par les rôles de la plateforme) et l'audience de l'API.
+client_public() { # $1 clientId, $2 nom affiché, $3 origine de l'interface
+  local ORIGINE="$3" CLIENT
+  if ! contient "$(kc get clients -r $R -q clientId="$1" --fields id)" '"id"'; then
+    kc create clients -r $R -s clientId="$1" -s name="$2" -s publicClient=true >/dev/null
+  fi
+  CLIENT="$(kc get clients -r $R -q clientId="$1" --fields id | python3 -c 'import json,sys; print(json.load(sys.stdin)[0]["id"])')"
+  kc update "clients/$CLIENT" -r $R -s publicClient=true -s standardFlowEnabled=true -s implicitFlowEnabled=false \
+    -s directAccessGrantsEnabled=false -s serviceAccountsEnabled=false -s frontchannelLogout=true \
+    -s "redirectUris=[\"$ORIGINE/connexion/retour\",\"$ORIGINE/connexion-silencieuse.html\"]" -s "webOrigins=[\"$ORIGINE\"]" \
+    -s 'attributes."pkce.code.challenge.method"=S256' -s "attributes.\"post.logout.redirect.uris\"=$ORIGINE/"
+  mappeur() { # $1 nom, puis réglages
+    contient "$(kc get "clients/$CLIENT/protocol-mappers/models" -r $R --fields name)" "\"$1\"" && return 0
+    kc create "clients/$CLIENT/protocol-mappers/models" -r $R -s name="$1" -s protocol=openid-connect "${@:2}" >/dev/null
+  }
+  mappeur amr -s protocolMapper=oidc-amr-mapper -s 'config."access.token.claim"=true' -s 'config."id.token.claim"=true' \
+    -s 'config."introspection.token.claim"=true'
+  mappeur audience-api -s protocolMapper=oidc-audience-mapper -s 'config."included.custom.audience"=api://vinasign' \
+    -s 'config."access.token.claim"=true' -s 'config."id.token.claim"=false'
 }
-mappeur amr -s protocolMapper=oidc-amr-mapper -s 'config."access.token.claim"=true' -s 'config."id.token.claim"=true' \
-  -s 'config."introspection.token.claim"=true'
-mappeur audience-api -s protocolMapper=oidc-audience-mapper -s 'config."included.custom.audience"=api://vinasign' \
-  -s 'config."access.token.claim"=true' -s 'config."id.token.claim"=false'
-echo "✓ Keycloak : royaume $R, parcours AMR, client vinasign-portail"
+client_public vinasign-portail "Portail VinaSign" "$PORTAIL"
+# Console : jamais publiée ; ouverte par un tunnel SSH vers 127.0.0.1:8302 (réseau d'administration seulement).
+client_public vinasign-console "VinaSign Confiance (console)" "${CONSOLE:-http://localhost:8302}"
+echo "✓ Keycloak : royaume $R, parcours AMR, clients vinasign-portail et vinasign-console"

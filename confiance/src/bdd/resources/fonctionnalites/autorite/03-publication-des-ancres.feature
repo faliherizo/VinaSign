@@ -15,3 +15,7 @@ Fonctionnalité: Publication des ancres Vina
   Scénario: Les politiques publiées sont servies en PDF
     Quand un vérificateur télécharge la politique "pc"
     Alors il reçoit un document PDF
+
+  Scénario: L'inventaire des politiques annonce la version de chaque document avant son téléchargement
+    Quand un vérificateur consulte l'inventaire des politiques publiées
+    Alors la politique "pc" y figure avec sa version et l'empreinte du PDF servi

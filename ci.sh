@@ -25,8 +25,8 @@ etape "1c. Validation conforme : indications EN 319 102-1 de VinaSign comparées
 JAVA_HOME="$JAVA21" conformite/oracle-dss/comparer.sh
 
 etape "2. Interfaces : tests et couverture par fichier, constructions de production"
-(cd web && npm ci --silent && for p in commun portail signataire; do npx ng test "$p" --watch=false; done \
-  && npx ng build portail && npx ng build signataire)
+(cd web && npm ci --silent && for p in commun portail signataire confiance; do npx ng test "$p" --watch=false; done \
+  && npx ng build portail && npx ng build signataire && npx ng build confiance)
 (cd sdk/ts/embed && npm test)
 (cd sdk/ts/client && npm ci --silent && npm test)
 # SDK Java (VS-092) : contrat Java 17, éprouvé sous 17 et 21 ; client généré depuis serveur/contrat/openapi-v1.json.

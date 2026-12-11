@@ -8,6 +8,9 @@ import ca.vinaitsolution.vinasign.servicesconfiance.autorite.application.Consult
 import ca.vinaitsolution.vinasign.servicesconfiance.autorite.application.EmettreCertificat;
 import ca.vinaitsolution.vinasign.servicesconfiance.autorite.application.LireCrl;
 import io.cucumber.java.fr.Alors;
+import org.bouncycastle.asn1.ASN1GeneralizedTime;
+import org.bouncycastle.asn1.ASN1OctetString;
+import org.bouncycastle.asn1.x509.Extension;
 import io.cucumber.java.fr.Etantdonné;
 import io.cucumber.java.fr.Quand;
 import java.io.ByteArrayInputStream;
@@ -15,6 +18,9 @@ import java.math.BigInteger;
 import java.security.cert.CertificateFactory;
 import java.security.cert.X509CRL;
 import java.security.cert.X509Certificate;
+import java.time.Duration;
+import java.time.Instant;
+import java.time.temporal.ChronoUnit;
 import java.util.HashMap;
 import java.util.Map;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -45,19 +51,27 @@ public class EtapesControle {
     private BigInteger numero;
     private String operation;
     private Reponse reponse;
+    private Instant compromission;
 
     private EnregistrementDEssai client() throws Exception {
         return new EnregistrementDEssai(portInterne);
     }
 
     private void proposer(String nature, String proposeur, String motif) throws Exception {
+        tenter(nature, proposeur, motif, null);
+        assertThat(reponse.statut()).isEqualTo(201);
+        operation = reponse.texte("id");
+    }
+
+    private void tenter(String nature, String proposeur, String motif, Instant dateCompromission) throws Exception {
         Map<String, String> parametres = new HashMap<>(Map.of("autorite", autorite, "numero", numero.toString(16)));
         if (motif != null) {
             parametres.put("motif", motif);
         }
+        if (dateCompromission != null) {
+            parametres.put("dateCompromission", dateCompromission.toString());
+        }
         reponse = client().poster(OPERATIONS, Map.of("nature", nature, "parametres", parametres, "proposeur", proposeur));
-        assertThat(reponse.statut()).isEqualTo(201);
-        operation = reponse.texte("id");
     }
 
     private boolean dansLaCrl() throws Exception {
@@ -83,6 +97,54 @@ public class EtapesControle {
     @Quand("{string} propose la révocation de ce certificat pour le motif {string}")
     public void revocation(String proposeur, String motif) throws Exception {
         proposer("revocation-certificat", proposeur, motif);
+    }
+
+    @Quand("{string} propose la révocation de ce certificat pour le motif {string}, compromis depuis {int} heure(s)")
+    public void revocationCompromise(String proposeur, String motif, int heures) throws Exception {
+        compromission = Instant.now().minus(Duration.ofHours(heures)).truncatedTo(ChronoUnit.SECONDS);
+        tenter("revocation-certificat", proposeur, motif, compromission);
+        assertThat(reponse.statut()).isEqualTo(201);
+        operation = reponse.texte("id");
+    }
+
+    @Quand("{string} tente de proposer la révocation de ce certificat pour le motif {string} sans date de compromission")
+    public void revocationSansDate(String proposeur, String motif) throws Exception {
+        tenter("revocation-certificat", proposeur, motif, null);
+    }
+
+    @Quand("{string} tente de proposer la révocation de ce certificat pour le motif {string}, compromis dans {int} heure(s)")
+    public void revocationFuture(String proposeur, String motif, int heures) throws Exception {
+        tenter("revocation-certificat", proposeur, motif, Instant.now().plus(Duration.ofHours(heures)));
+    }
+
+    @Alors("la proposition est refusée avec le statut {int} et le code {string}")
+    public void propositionRefusee(int statut, String code) {
+        assertThat(reponse.statut()).isEqualTo(statut);
+        assertThat(reponse.texte("code")).isEqualTo(code);
+    }
+
+    @Alors("la CRL courante de l'AC {string} porte la date de compromission de ce certificat")
+    public void dateDansLaCrl(String ac) throws Exception {
+        assertThat(ac).isEqualTo(autorite);
+        X509CRL courante = (X509CRL) CertificateFactory.getInstance("X.509")
+                .generateCRL(new ByteArrayInputStream(crl.courante(autorite).orElseThrow()));
+        byte[] extension = courante.getRevokedCertificate(numero).getExtensionValue(Extension.invalidityDate.getId());
+        assertThat(ASN1GeneralizedTime.getInstance(ASN1OctetString.getInstance(extension).getOctets()).getDate().toInstant())
+                .isEqualTo(compromission);
+    }
+
+    @Alors("la liste des opérations {string} de nature {string} donne cette opération en tête")
+    public void enTeteDeListe(String etat, String nature) throws Exception {
+        Reponse liste = client().lire(OPERATIONS + "?etat=" + etat + "&nature=" + nature);
+        assertThat(liste.statut()).isEqualTo(200);
+        assertThat(liste.corps().get(0).path("id").asString()).isEqualTo(operation);
+        liste.corps().forEach(o -> assertThat(o.path("etat").asString()).isEqualTo(etat));
+    }
+
+    @Alors("la liste des opérations {string} de nature {string} ne contient pas cette opération")
+    public void horsDeListe(String etat, String nature) throws Exception {
+        Reponse liste = client().lire(OPERATIONS + "?etat=" + etat + "&nature=" + nature);
+        liste.corps().forEach(o -> assertThat(o.path("id").asString()).isNotEqualTo(operation));
     }
 
     @Quand("{string} suspend d'urgence ce certificat")

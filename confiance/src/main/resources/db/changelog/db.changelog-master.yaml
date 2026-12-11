@@ -302,3 +302,93 @@ databaseChangeLog:
       comment: VS-173 — certificat individuel éphémère émis sur identité vérifiée, consigné au journal des opérations (VS-ADR-012).
       changes:
         - insert: { tableName: type_operation_confiance, columns: [ { column: { name: code, value: certificat-individuel-emis } }, { column: { name: libelle_fr, value: "Certificat individuel émis sur identité vérifiée" } }, { column: { name: libelle_en, value: "Individual certificate issued on verified identity" } }, { column: { name: ordre, valueNumeric: 170 } } ] }
+  # Console d'exploitation (VS-161, VS-164, VS-182) : libellés des états affichés par la supervision et la recherche de
+  # certificat. Une table par référentiel, comme les autres référentiels du service (clé étrangère possible, mêmes
+  # colonnes) ; « tonalite » dit à l'interface quelle pastille porter (succes, alerte, erreur, neutre), jamais seule.
+  - changeSet:
+      id: 012-etat-service-confiance
+      author: vinasign
+      changes:
+        - createTable:
+            tableName: etat_service_confiance
+            remarks: "Référentiel des états affichés par la console d'exploitation (horodatage, sources, sondes, AC, certificats)"
+            columns:
+              - column: { name: code, type: varchar(60), constraints: { primaryKey: true } }
+              - column: { name: libelle_fr, type: varchar(200), constraints: { nullable: false } }
+              - column: { name: libelle_en, type: varchar(200), constraints: { nullable: false } }
+              - column: { name: tonalite, type: varchar(20), constraints: { nullable: false } }
+              - column: { name: ordre, type: int, constraints: { nullable: false } }
+              - column: { name: actif, type: boolean, defaultValueBoolean: true, constraints: { nullable: false } }
+        - sql:
+            sql: "ALTER TABLE etat_service_confiance ADD CONSTRAINT ck_etat_service_tonalite CHECK (tonalite IN ('succes', 'alerte', 'erreur', 'neutre'))"
+        - insert: { tableName: etat_service_confiance, columns: [ { column: { name: code, value: emet } }, { column: { name: libelle_fr, value: "Émet des jetons" } }, { column: { name: libelle_en, value: "Issuing tokens" } }, { column: { name: tonalite, value: succes } }, { column: { name: ordre, valueNumeric: 10 } } ] }
+        - insert: { tableName: etat_service_confiance, columns: [ { column: { name: code, value: refuse } }, { column: { name: libelle_fr, value: "Refuse d'émettre" } }, { column: { name: libelle_en, value: "Refusing to issue" } }, { column: { name: tonalite, value: erreur } }, { column: { name: ordre, valueNumeric: 20 } } ] }
+        - insert: { tableName: etat_service_confiance, columns: [ { column: { name: code, value: inconnu } }, { column: { name: libelle_fr, value: "Inconnu" } }, { column: { name: libelle_en, value: "Unknown" } }, { column: { name: tonalite, value: neutre } }, { column: { name: ordre, valueNumeric: 30 } } ] }
+        - insert: { tableName: etat_service_confiance, columns: [ { column: { name: code, value: en-service } }, { column: { name: libelle_fr, value: "En service" } }, { column: { name: libelle_en, value: "In service" } }, { column: { name: tonalite, value: succes } }, { column: { name: ordre, valueNumeric: 40 } } ] }
+        - insert: { tableName: etat_service_confiance, columns: [ { column: { name: code, value: hors-ligne } }, { column: { name: libelle_fr, value: "Hors ligne" } }, { column: { name: libelle_en, value: "Offline" } }, { column: { name: tonalite, value: neutre } }, { column: { name: ordre, valueNumeric: 50 } } ] }
+        - insert: { tableName: etat_service_confiance, columns: [ { column: { name: code, value: retenue } }, { column: { name: libelle_fr, value: "Retenue" } }, { column: { name: libelle_en, value: "Selected" } }, { column: { name: tonalite, value: succes } }, { column: { name: ordre, valueNumeric: 60 } } ] }
+        - insert: { tableName: etat_service_confiance, columns: [ { column: { name: code, value: candidate } }, { column: { name: libelle_fr, value: "Candidate" } }, { column: { name: libelle_en, value: "Candidate" } }, { column: { name: tonalite, value: neutre } }, { column: { name: ordre, valueNumeric: 70 } } ] }
+        - insert: { tableName: etat_service_confiance, columns: [ { column: { name: code, value: injoignable } }, { column: { name: libelle_fr, value: "Injoignable" } }, { column: { name: libelle_en, value: "Unreachable" } }, { column: { name: tonalite, value: erreur } }, { column: { name: ordre, valueNumeric: 80 } } ] }
+        - insert: { tableName: etat_service_confiance, columns: [ { column: { name: code, value: ecartee } }, { column: { name: libelle_fr, value: "Écartée" } }, { column: { name: libelle_en, value: "Excluded" } }, { column: { name: tonalite, value: alerte } }, { column: { name: ordre, valueNumeric: 90 } } ] }
+        - insert: { tableName: etat_service_confiance, columns: [ { column: { name: code, value: sain } }, { column: { name: libelle_fr, value: "Sain" } }, { column: { name: libelle_en, value: "Healthy" } }, { column: { name: tonalite, value: succes } }, { column: { name: ordre, valueNumeric: 100 } } ] }
+        - insert: { tableName: etat_service_confiance, columns: [ { column: { name: code, value: alerte } }, { column: { name: libelle_fr, value: "Alerte" } }, { column: { name: libelle_en, value: "Alert" } }, { column: { name: tonalite, value: alerte } }, { column: { name: ordre, valueNumeric: 110 } } ] }
+        - insert: { tableName: etat_service_confiance, columns: [ { column: { name: code, value: a-echeance } }, { column: { name: libelle_fr, value: "Proche de l'échéance" } }, { column: { name: libelle_en, value: "Nearing expiry" } }, { column: { name: tonalite, value: alerte } }, { column: { name: ordre, valueNumeric: 120 } } ] }
+        - insert: { tableName: etat_service_confiance, columns: [ { column: { name: code, value: expire } }, { column: { name: libelle_fr, value: "Expiré" } }, { column: { name: libelle_en, value: "Expired" } }, { column: { name: tonalite, value: erreur } }, { column: { name: ordre, valueNumeric: 130 } } ] }
+        - insert: { tableName: etat_service_confiance, columns: [ { column: { name: code, value: echec } }, { column: { name: libelle_fr, value: "Échec" } }, { column: { name: libelle_en, value: "Failure" } }, { column: { name: tonalite, value: erreur } }, { column: { name: ordre, valueNumeric: 140 } } ] }
+        - insert: { tableName: etat_service_confiance, columns: [ { column: { name: code, value: valide } }, { column: { name: libelle_fr, value: "Valide" } }, { column: { name: libelle_en, value: "Valid" } }, { column: { name: tonalite, value: succes } }, { column: { name: ordre, valueNumeric: 150 } } ] }
+        - insert: { tableName: etat_service_confiance, columns: [ { column: { name: code, value: revoque } }, { column: { name: libelle_fr, value: "Révoqué" } }, { column: { name: libelle_en, value: "Revoked" } }, { column: { name: tonalite, value: erreur } }, { column: { name: ordre, valueNumeric: 160 } } ] }
+        - insert: { tableName: etat_service_confiance, columns: [ { column: { name: code, value: suspendu } }, { column: { name: libelle_fr, value: "Suspendu" } }, { column: { name: libelle_en, value: "On hold" } }, { column: { name: tonalite, value: alerte } }, { column: { name: ordre, valueNumeric: 170 } } ] }
+
+  # VS-174 : description de chaque motif par langue (console, maquette 03) et date de compromission exigée pour les
+  # motifs de compromission ; elle est portée par l'extension invalidityDate de l'entrée de CRL (RFC 5280 § 5.3.2).
+  - changeSet:
+      id: 013-motif-revocation-compromission
+      author: vinasign
+      changes:
+        - addColumn:
+            tableName: motif_revocation_certificat
+            columns:
+              - column: { name: description_fr, type: varchar(500) }
+              - column: { name: description_en, type: varchar(500) }
+              - column: { name: exige_date_compromission, type: boolean, defaultValueBoolean: false, constraints: { nullable: false } }
+        - update: { tableName: motif_revocation_certificat, where: "code = 'non-specifie'", columns: [ { column: { name: description_fr, value: "Aucun motif particulier n'est déclaré." } }, { column: { name: description_en, value: "No specific reason is given." } } ] }
+        - update: { tableName: motif_revocation_certificat, where: "code = 'compromission-cle'", columns: [ { column: { name: description_fr, value: "La clé privée est, ou pourrait être, connue d'un tiers." } }, { column: { name: description_en, value: "The private key is, or may be, known to a third party." } }, { column: { name: exige_date_compromission, valueBoolean: true } } ] }
+        - update: { tableName: motif_revocation_certificat, where: "code = 'compromission-ac'", columns: [ { column: { name: description_fr, value: "La clé de l'autorité émettrice est, ou pourrait être, compromise." } }, { column: { name: description_en, value: "The issuing authority's key is, or may be, compromised." } }, { column: { name: exige_date_compromission, valueBoolean: true } } ] }
+        - update: { tableName: motif_revocation_certificat, where: "code = 'changement-affiliation'", columns: [ { column: { name: description_fr, value: "Le titulaire a changé de nom ou d'organisation." } }, { column: { name: description_en, value: "The subject's name or organisation has changed." } } ] }
+        - update: { tableName: motif_revocation_certificat, where: "code = 'remplace'", columns: [ { column: { name: description_fr, value: "Un nouveau certificat remplace celui-ci." } }, { column: { name: description_en, value: "A new certificate replaces this one." } } ] }
+        - update: { tableName: motif_revocation_certificat, where: "code = 'cessation-activite'", columns: [ { column: { name: description_fr, value: "L'organisation n'utilise plus ce certificat." } }, { column: { name: description_en, value: "The organisation no longer uses this certificate." } } ] }
+        - update: { tableName: motif_revocation_certificat, where: "code = 'suspension'", columns: [ { column: { name: description_fr, value: "Le certificat est suspendu temporairement ; la suspension peut être levée." } }, { column: { name: description_en, value: "The certificate is temporarily on hold; the hold can be released." } } ] }
+        - update: { tableName: motif_revocation_certificat, where: "code = 'privilege-retire'", columns: [ { column: { name: description_fr, value: "Un privilège attesté par le certificat a été retiré." } }, { column: { name: description_en, value: "A privilege asserted by the certificate has been withdrawn." } } ] }
+        - addNotNullConstraint: { tableName: motif_revocation_certificat, columnName: description_fr, columnDataType: varchar(500) }
+        - addNotNullConstraint: { tableName: motif_revocation_certificat, columnName: description_en, columnDataType: varchar(500) }
+        - addColumn:
+            tableName: certificat_emis
+            columns:
+              - column: { name: compromission_le, type: "timestamp(6) with time zone", remarks: "Date de compromission présumée (invalidityDate)" }
+        - sql:
+            sql: >-
+              ALTER TABLE certificat_emis ADD CONSTRAINT ck_certificat_compromission
+              CHECK (compromission_le IS NULL OR (revoque_le IS NOT NULL AND compromission_le <= revoque_le))
+        - createIndex:
+            tableName: certificat_emis
+            indexName: ix_certificat_emis_numero
+            columns:
+              - column: { name: numero }
+
+  # Console d'exploitation : liste des opérations sensibles par état et nature, plus récentes d'abord.
+  - changeSet:
+      id: 014-operation-sensible-liste
+      author: vinasign
+      changes:
+        - createIndex:
+            tableName: operation_sensible
+            indexName: ix_operation_sensible_etat
+            columns:
+              - column: { name: etat }
+              - column: { name: proposee_le, descending: true }
+        - createIndex:
+            tableName: demande_certificat
+            indexName: ix_demande_certificat_numero
+            columns:
+              - column: { name: autorite }
+              - column: { name: numero_certificat }

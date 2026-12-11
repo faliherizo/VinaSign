@@ -1,7 +1,6 @@
 import { Component, inject } from '@angular/core';
 import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
-import { CONFIGURATION, LangueService, ListeReferentiel, TraductionService } from '@vinasign/commun';
-import { SessionPortail } from './connexion/session-portail';
+import { CONFIGURATION, LangueService, ListeReferentiel, TraductionService, SessionPortail } from '@vinasign/commun';
 import { ROLES } from './app.routes';
 
 /** Cadre du portail : lien d'évitement, en-tête (langue, personne connectée), navigation selon les rôles, contenu. */

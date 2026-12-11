@@ -1,0 +1,14 @@
+:host { display: block; }
+h1 { margin-bottom: var(--vs-espace-1); }
+.bandeau { margin-block: var(--vs-espace-4); }
+.cartes { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); gap: var(--vs-espace-4); margin-block: var(--vs-espace-5); }
+.site { border-top: 6px solid var(--vs-texte-doux); min-width: 0; }
+.site.succes { border-top-color: var(--vs-succes); }
+.site.erreur { border-top-color: var(--vs-erreur); }
+.site.alerte { border-top-color: var(--vs-alerte); }
+.site h2 { font-size: var(--vs-taille-m); margin-top: 0; }
+.site .vs-actions { margin: var(--vs-espace-4) 0 0; }
+.tableaux { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 26rem), 1fr)); gap: var(--vs-espace-5); align-items: start; }
+.tableaux section { min-width: 0; }
+.intitule { font-size: var(--vs-taille-m); font-weight: 600; color: var(--vs-texte-doux); margin-bottom: var(--vs-espace-2); }
+.intitule:focus { outline: none; }
