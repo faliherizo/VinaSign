@@ -26,6 +26,10 @@ export function mesurerCouverture(csv) {
 
 /** Score de mutation (MSI) : mutants tués ou en dépassement de délai sur l'ensemble des mutants. */
 export function mesurerMutation(xml) {
+  // Une passe PIT interrompue laisse un rapport tronqué : le mesurer donnerait un score faux, qui passerait le cliquet.
+  if (!/<\/mutations>\s*$|<mutations\s*\/>\s*$/.test(xml)) {
+    throw new Error('Rapport PIT incomplet (passe interrompue) : relancer mvn -Pmutation verify.');
+  }
   const statuts = [...xml.matchAll(/status=['"]([A-Z_]+)['"]/g)].map((m) => m[1]);
   const tues = statuts.filter((s) => s === 'KILLED' || s === 'TIMED_OUT').length;
   return { mutation: ratio(tues, statuts.length - tues) };

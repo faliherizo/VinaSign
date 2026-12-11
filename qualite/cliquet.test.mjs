@@ -14,7 +14,7 @@ test('agrège lignes et branches de toutes les classes', () => {
 });
 
 test('le MSI compte les mutants tués et en dépassement de délai', () => {
-  const xml = `<m status='KILLED'/><m status='TIMED_OUT'/><m status='SURVIVED'/><m status="NO_COVERAGE"/>`;
+  const xml = `<mutations><m status='KILLED'/><m status='TIMED_OUT'/><m status='SURVIVED'/><m status="NO_COVERAGE"/></mutations>`;
   assert.deepEqual(mesurerMutation(xml), { mutation: 0.5 });
 });
 
@@ -71,7 +71,11 @@ test('conforme sans --relever : rend 0 et ne réécrit rien', () => {
 });
 
 test('conforme avec --relever : planchers remontés, mutation comprise', () => {
-  const e = espace({ lignes: 0.9 }, { pit: "<m status='KILLED'/>" });
+  const e = espace({ lignes: 0.9 }, { pit: "<mutations><m status='KILLED'/></mutations>" });
   assert.equal(executer({ ...e, doitRelever: true }), 0);
   assert.deepEqual(JSON.parse(readFileSync(e.planchers, 'utf8')), { lignes: 0.95, branches: 0.875, mutation: 1 });
+});
+
+test('un rapport PIT tronqué par une passe interrompue est refusé plutôt que mesuré', () => {
+  assert.throws(() => mesurerMutation("<mutations><mutation status='KILLED'/><mutation status='SURV"), /incomplet/);
 });
