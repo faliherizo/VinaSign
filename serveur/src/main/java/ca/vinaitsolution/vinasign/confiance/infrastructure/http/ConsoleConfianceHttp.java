@@ -5,6 +5,8 @@ import ca.vinaitsolution.vinasign.confiance.application.exploitation.FiltreJourn
 import ca.vinaitsolution.vinasign.confiance.application.exploitation.OperationControlee;
 import ca.vinaitsolution.vinasign.confiance.application.exploitation.PageJournal;
 import ca.vinaitsolution.vinasign.confiance.application.exploitation.ValeurReferentielConfiance;
+import ca.vinaitsolution.vinasign.confiance.application.exploitation.VerdictExportJournal;
+import org.springframework.http.HttpStatus;
 import ca.vinaitsolution.vinasign.confiance.application.exploitation.VerificationJournal;
 import ca.vinaitsolution.vinasign.confiance.application.port.ControleConfiance;
 import ca.vinaitsolution.vinasign.confiance.application.port.JournalConfiance;
@@ -122,11 +124,20 @@ public class ConsoleConfianceHttp implements RegistreConfiance, ControleConfianc
                 .onStatus(HttpStatusCode::is4xxClientError, REFUS).body(VerificationJournal.class), "Vérification du journal sans réponse.");
     }
 
+    /** Un 503 dit que VinaSign Time n'a pas scellé l'export : son code est traduit comme un refus. */
     @Override
     public byte[] exporter(long depuis, int limite) {
         byte[] export = client.get().uri(u -> u.path(JOURNAL).queryParam("depuis", depuis).queryParam("limite", limite).build())
-                .accept(MediaType.APPLICATION_JSON).retrieve().onStatus(HttpStatusCode::is4xxClientError, REFUS).body(byte[].class);
+                .accept(MediaType.APPLICATION_JSON).retrieve()
+                .onStatus(s -> s.is4xxClientError() || s.isSameCodeAs(HttpStatus.SERVICE_UNAVAILABLE), REFUS).body(byte[].class);
         return export == null ? new byte[0] : export;
+    }
+
+    @Override
+    public VerdictExportJournal verifierExport(byte[] export) {
+        return Objects.requireNonNull(client.post().uri(JOURNAL + "/export/verification").contentType(MediaType.APPLICATION_JSON)
+                .accept(MediaType.APPLICATION_JSON).body(export).retrieve()
+                .onStatus(HttpStatusCode::is4xxClientError, REFUS).body(VerdictExportJournal.class), "Vérification de l'export sans réponse.");
     }
 
     @Override

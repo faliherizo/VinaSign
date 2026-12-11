@@ -90,6 +90,15 @@ class ModifierListeDeConfianceTest {
         assertThat(new ConsulterListeDeConfiance(historique).courantes()).containsExactly(RACINE.certificat(), AUTRE.certificat());
     }
 
+    /** VS-191 : le rapport de vérification cite la version de la liste contre laquelle il a vérifié. */
+    @Test
+    void la_version_courante_est_celle_de_la_derniere_modification() {
+        assertThat(new ConsulterListeDeConfiance(historique).version()).isZero();
+        modifier.ajouter(new byte[] { 'a' }, "nouvelle-ac");
+        modifier.ajouter(new byte[] { 'b' }, "nouvelle-ac");
+        assertThat(new ConsulterListeDeConfiance(historique).version()).isEqualTo(2);
+    }
+
     @Test
     void un_motif_d_une_autre_operation_ou_hors_referentiel_est_refuse_sans_rien_consigner() {
         assertThatThrownBy(() -> modifier.ajouter(new byte[] { 'a' }, "fin-de-vie")).isInstanceOf(ModificationRefusee.MotifInapplicable.class);

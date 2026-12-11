@@ -17,3 +17,13 @@ Fonctionnalité: Socle — VinaSign Verify, vérification publique d'un document
     Alors je vois "Ce document ne contient aucune signature électronique."
     Et je vois "Rapport technique"
     Et l'écran est accessible à 390, 768, 1280 et 1680 px de large
+
+  @VS-191
+  Scénario: Après un résultat, le rapport PDF se télécharge, et l'écran reste accessible
+    Quand j'ouvre l'écran "Portail — vérification publique"
+    Et je joins un document PDF dans le champ "Choisir un fichier PDF"
+    Alors je vois "Ce document ne contient aucune signature électronique."
+    Quand je télécharge le rapport par le bouton "Télécharger le rapport"
+    Alors le rapport téléchargé est un PDF balisé en "fr", nommé "rapport-verification.pdf"
+    Et je vois "Le rapport PDF est téléchargé."
+    Et l'écran est accessible à 390, 768, 1280 et 1680 px de large

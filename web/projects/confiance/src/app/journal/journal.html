@@ -76,3 +76,66 @@
 <p class="vs-actions">
   <button type="button" class="principal" (click)="exporter()">{{ i18n.t('journal.exporter') }}</button>
 </p>
+
+<section class="verification vs-carte" aria-labelledby="titre-verification">
+  <h2 id="titre-verification">{{ i18n.t('journal.verifier.titre') }}</h2>
+  <p>{{ i18n.t('journal.verifier.aide') }}</p>
+  <form (submit)="verifier($event)" novalidate>
+    <label for="fichier-export">{{ i18n.t('journal.verifier.fichier') }}</label>
+    <input id="fichier-export" type="file" accept=".json,application/json"
+      [attr.aria-describedby]="erreurControle() ? 'erreur-verification' : null" (change)="choisir($event)" />
+    <p class="vs-actions"><button type="submit">{{ i18n.t('journal.verifier.bouton') }}</button></p>
+  </form>
+  @if (erreurControle()) {
+    <p id="erreur-verification" class="bandeau erreur" role="alert">{{ i18n.t(erreurControle()) }}</p>
+  }
+  @if (controle(); as c) {
+    @if (c.verdict === 'integre') {
+      <div class="bandeau succes" role="status">
+        <strong>✓ {{ i18n.t('journal.verdict.integre') }} {{ c.entrees }} {{ i18n.t('journal.controle.entrees') }}</strong>
+        @if (c.premierRang !== null) {
+          <p>{{ i18n.t('journal.controle.du') }} {{ c.premierRang }} {{ i18n.t('journal.controle.au') }} {{ c.dernierRang }}.</p>
+        }
+        @if (c.scelle) {
+          <p>{{ ancragesValides(c) }} {{ i18n.t('journal.controle.ancragesValides') }}
+            {{ i18n.t('journal.controle.sceau') }} {{ dateHeure(c.sceau?.instant ?? null) }}.</p>
+        } @else {
+          <p>{{ i18n.t('journal.controle.nonScelle') }}</p>
+        }
+      </div>
+    } @else {
+      <div class="bandeau erreur" role="alert">
+        <strong>✕ {{ i18n.t('journal.verdict.' + c.verdict) }} {{ rangFautif(c) }}</strong>
+        @if (motifFautif(c); as m) {
+          <p>{{ i18n.t('journal.controle.motif') }} {{ i18n.t('journal.motif.' + m) }}</p>
+        }
+        <p>{{ i18n.t('journal.verdictAide.' + c.verdict) }}</p>
+      </div>
+    }
+    @if (c.ancrages.length > 0) {
+      <table class="cartes ancrages">
+        <caption>{{ i18n.t('journal.controle.ancrages') }}</caption>
+        <thead><tr>
+          <th scope="col">{{ i18n.t('journal.controle.rang') }}</th><th scope="col">{{ i18n.t('journal.controle.resultat') }}</th>
+          <th scope="col">{{ i18n.t('journal.horodatage') }}</th><th scope="col">{{ i18n.t('journal.controle.motif') }}</th>
+        </tr></thead>
+        <tbody>
+          @for (a of c.ancrages; track $index) {
+            <tr>
+              <td [attr.data-libelle]="i18n.t('journal.controle.rang')">{{ a.rang }}</td>
+              <td [attr.data-libelle]="i18n.t('journal.controle.resultat')">
+                @if (a.valide) {
+                  <span class="succes"><span aria-hidden="true">✓ </span>{{ i18n.t('journal.controle.valide') }}</span>
+                } @else {
+                  <span class="erreur"><span aria-hidden="true">✕ </span>{{ i18n.t('journal.controle.invalide') }}</span>
+                }
+              </td>
+              <td [attr.data-libelle]="i18n.t('journal.horodatage')">{{ utc(a.instant) }}</td>
+              <td [attr.data-libelle]="i18n.t('journal.controle.motif')">{{ a.motif === null ? '—' : i18n.t('journal.motif.' + a.motif) }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    }
+  }
+</section>

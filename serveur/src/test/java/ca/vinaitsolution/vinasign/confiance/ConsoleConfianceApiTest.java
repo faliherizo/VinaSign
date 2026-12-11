@@ -62,7 +62,8 @@ class ConsoleConfianceApiTest {
         return List.of(get(CONSOLE + "/supervision"), get(CONSOLE + "/referentials/motif-revocation"), get(CONSOLE + "/certificates/4f2a"),
                 get(CONSOLE + "/revocations"), get(CONSOLE + "/revocations/" + id), demande(DEMANDE),
                 post(CONSOLE + "/revocations/" + id + "/confirmation"), post(CONSOLE + "/revocations/" + id + "/rejection"),
-                get(CONSOLE + "/journal"), get(CONSOLE + "/journal/verification"), get(CONSOLE + "/journal/export"));
+                get(CONSOLE + "/journal"), get(CONSOLE + "/journal/verification"), get(CONSOLE + "/journal/export"),
+                post(CONSOLE + "/journal/export/verification").contentType(MediaType.APPLICATION_JSON).content("{}"));
     }
 
     @Test
@@ -86,6 +87,8 @@ class ConsoleConfianceApiTest {
         assertThat(statut(demande(DEMANDE), AUDITEUR)).isEqualTo(403);
         assertThat(statut(get(CONSOLE + "/journal"), OPERATEUR)).as("journal réservé à l'officier et à l'auditeur").isEqualTo(403);
         assertThat(statut(get(CONSOLE + "/journal"), AUDITEUR)).isEqualTo(404);
+        assertThat(statut(post(CONSOLE + "/journal/export/verification").contentType(MediaType.APPLICATION_JSON).content("{}"), OPERATEUR))
+                .as("vérification d'un export réservée comme le journal").isEqualTo(403);
     }
 
     @Test

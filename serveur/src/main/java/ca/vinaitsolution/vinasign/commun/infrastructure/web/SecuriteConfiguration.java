@@ -55,7 +55,7 @@ public class SecuriteConfiguration {
                         .requestMatchers(HttpMethod.PUT, "/api/v1/depots/*").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/v1/signataire/ouverture").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/v1/signataire/integration/ancetres").permitAll()
-                        .requestMatchers(HttpMethod.POST, "/api/v1/verifications").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/api/v1/verifications", "/api/v1/verifications/rapport").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/v1/availability").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/v1/trust-anchors").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/v1/verification-identite/rappel").permitAll()

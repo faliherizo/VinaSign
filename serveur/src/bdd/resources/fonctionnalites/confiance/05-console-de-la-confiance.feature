@@ -55,6 +55,26 @@ Fonctionnalité: Console d'exploitation de la confiance
     Et le journal cite cette personne sous le nom "Alex Tremblay"
 
   @VS-155
+  Scénario: L'auditeur exporte le journal signé puis fait vérifier ce même fichier
+    Étant donné "Lou Bélanger" est auditeur-interne de la plateforme
+    Quand "Lou Bélanger" exporte le journal de la confiance
+    Alors la réponse a le statut 200
+    Et l'export est au format "vinasign-journal-confiance/2"
+    Quand "Lou Bélanger" dépose cet export pour vérification
+    Alors la réponse a le statut 200
+    Et le verdict de l'export est "integre"
+
+  @VS-155
+  Scénario: Un export vide est refusé et un opérateur d'enregistrement ne vérifie pas d'export
+    Étant donné "Lou Bélanger" est auditeur-interne de la plateforme
+    Et "Noé Gagnon" est operateur-enregistrement de la plateforme
+    Quand "Lou Bélanger" dépose un export vide pour vérification
+    Alors la réponse a le statut 422
+    Et le problème rendu est de type "export-journal-illisible"
+    Quand "Noé Gagnon" dépose un export vide pour vérification
+    Alors la réponse a le statut 403
+
+  @VS-155
   Scénario: L'auditeur interne ne révoque pas
     Étant donné "Lou Bélanger" est auditeur-interne de la plateforme
     Quand "Lou Bélanger" demande la révocation du certificat "4f2a91" de "signatures" pour le motif "remplace"

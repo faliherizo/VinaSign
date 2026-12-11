@@ -107,10 +107,9 @@ class JournalConsoleIntegreTest extends ServiceEssai {
     }
 
     @Test
-    void la_verification_annonce_l_absence_d_ancrage_par_une_valeur_nulle() throws Exception {
+    void la_verification_annonce_toujours_le_champ_du_dernier_ancrage() throws Exception {
         JsonNode verification = json.readTree(interne("/interne/v1/journal/verification").body());
-        assertThat(verification.has("dernierAncrage")).isTrue();
-        assertThat(verification.get("dernierAncrage").isNull()).isTrue();
+        assertThat(verification.has("dernierAncrage")).as("nul tant qu'aucun ancrage, instant ensuite (AncrageIntegreTest)").isTrue();
         assertThat(verification.get("integre").asBoolean()).isTrue();
     }
 }

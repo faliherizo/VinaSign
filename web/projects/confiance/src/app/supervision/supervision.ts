@@ -31,7 +31,7 @@ export class Supervision {
 
   /** Sites qui ne servent plus de jetons : injoignables ou d'état de tonalité « erreur ». */
   protected readonly suspendus = computed(() => (this.sites() ?? []).filter((s) => !s.joignable
-    || (s.horodatage !== null && this.ref.tonalite(s.horodatage.etat) === 'erreur')));
+    || (s.horodatage != null && this.ref.tonalite(s.horodatage.etat) === 'erreur')));
 
   constructor() {
     this.ref.valeurs('etat-service-confiance');
@@ -56,7 +56,7 @@ export class Supervision {
     });
   }
 
-  protected ms(valeur: number | null, signe = true): string {
+  protected ms(valeur: number | null | undefined, signe = true): string {
     return millisecondes(valeur, this.langues.langue(), signe);
   }
 
@@ -70,7 +70,8 @@ export class Supervision {
   }
 
   protected sources(h: Horodatage): string {
-    if (h.sourcesRetenues === null || h.sourcesTotal === null) {
+    // Horloge non surveillée : le serveur omet les champs nuls, ils arrivent absents.
+    if (h.sourcesRetenues == null || h.sourcesTotal == null) {
       return '—';
     }
     return `${h.sourcesRetenues} ${this.i18n.t('supervision.sur')} ${h.sourcesTotal} ${this.i18n.t('supervision.synchronisees')}`;

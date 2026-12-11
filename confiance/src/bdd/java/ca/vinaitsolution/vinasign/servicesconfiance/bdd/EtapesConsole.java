@@ -45,6 +45,9 @@ public class EtapesConsole {
     @Autowired
     ConnecteurPublic connecteurPublic;
 
+    @Autowired
+    ca.vinaitsolution.vinasign.servicesconfiance.journal.application.port.AncragesJournal ancrages;
+
     @Value("${local.server.port}")
     int portInterne;
 
@@ -255,10 +258,10 @@ public class EtapesConsole {
         reponse = client().lire("/interne/v1/journal/verification");
     }
 
-    @Alors("le journal est intègre et son dernier ancrage est nul")
-    public void sansAncrage() {
+    @Alors("le journal est intègre et son dernier ancrage est l'instant du dernier jeton conservé")
+    public void dernierAncrage() {
         assertThat(reponse.corps().get("integre").asBoolean()).isTrue();
-        assertThat(reponse.corps().has("dernierAncrage")).isTrue();
-        assertThat(reponse.corps().get("dernierAncrage").isNull()).isTrue();
+        assertThat(java.time.Instant.parse(reponse.corps().get("dernierAncrage").asString()))
+                .isEqualTo(ancrages.dernier().orElseThrow().jeton().instant());
     }
 }

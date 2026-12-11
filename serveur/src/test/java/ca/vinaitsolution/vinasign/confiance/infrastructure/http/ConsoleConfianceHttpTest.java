@@ -156,6 +156,49 @@ class ConsoleConfianceHttpTest {
     }
 
     @Test
+    void un_export_signe_impossible_faute_d_horodatage_devient_un_conflit_metier() {
+        serveur.expect(requestTo(BASE + "/journal?depuis=1&limite=1000")).andRespond(withStatus(HttpStatus.SERVICE_UNAVAILABLE)
+                .contentType(MediaType.APPLICATION_JSON).body("{\"erreur\":\"détail interne\",\"code\":\"horodatage-indisponible\"}"));
+        serveur.expect(requestTo(BASE + "/journal?depuis=1&limite=1000")).andRespond(withStatus(HttpStatus.BAD_GATEWAY));
+        OperationConfianceRefusee refus = assertThrows(OperationConfianceRefusee.class, () -> http.exporter(1, 1000));
+        assertThat(refus.type()).isEqualTo("horodatage-indisponible");
+        assertThat(refus.getMessage()).doesNotContain("détail interne");
+        assertThrows(RuntimeException.class, () -> http.exporter(1, 1000));
+    }
+
+    @Test
+    void l_export_depose_est_transmis_tel_quel_et_le_verdict_relu() {
+        serveur.expect(requestTo(BASE + "/journal/export/verification")).andExpect(method(HttpMethod.POST))
+                .andExpect(content().contentType(MediaType.APPLICATION_JSON)).andExpect(content().string("{\"format\":\"x\"}"))
+                .andRespond(withSuccess("""
+                        {"format":"vinasign-journal-confiance/2","verdict":"jeton-invalide","entrees":2,"premierRang":1,"dernierRang":2,
+                         "rupture":null,"rangJetonInvalide":2,"scelle":true,"sceau":{"valide":true,"instant":"2027-03-10T05:00:00Z","motif":null},
+                         "ancrages":[{"rang":2,"valide":false,"instant":null,"motif":"empreinte-differente"}]}""", MediaType.APPLICATION_JSON));
+        var verdict = http.verifierExport("{\"format\":\"x\"}".getBytes(StandardCharsets.UTF_8));
+        assertThat(verdict.verdict()).isEqualTo("jeton-invalide");
+        assertThat(verdict.rangJetonInvalide()).isEqualTo(2L);
+        assertThat(verdict.sceau().instant()).isEqualTo(Instant.parse("2027-03-10T05:00:00Z"));
+        assertThat(verdict.ancrages()).singleElement().satisfies(a -> assertThat(a.motif()).isEqualTo("empreinte-differente"));
+        serveur.verify();
+    }
+
+    @ParameterizedTest(name = "{0} {1} → {2}")
+    @CsvSource({"BAD_REQUEST, export-illisible, export-journal-illisible", "PAYLOAD_TOO_LARGE, export-trop-volumineux, export-journal-trop-volumineux"})
+    void un_export_refuse_par_les_services_devient_une_erreur_metier_sans_recopier_leur_reponse(HttpStatus statut, String code, String type) {
+        serveur.expect(requestTo(BASE + "/journal/export/verification")).andRespond(withStatus(statut)
+                .contentType(MediaType.APPLICATION_JSON).body("{\"erreur\":\"détail interne\",\"code\":\"" + code + "\"}"));
+        OperationConfianceRefusee refus = assertThrows(OperationConfianceRefusee.class, () -> http.verifierExport(new byte[] {'{', '}'}));
+        assertThat(refus.type()).isEqualTo(type);
+        assertThat(refus.getMessage()).doesNotContain("détail interne");
+    }
+
+    @Test
+    void une_verification_d_export_sans_reponse_est_une_erreur() {
+        serveur.expect(requestTo(BASE + "/journal/export/verification")).andRespond(withSuccess("", MediaType.APPLICATION_JSON));
+        assertThrows(NullPointerException.class, () -> http.verifierExport(new byte[] {'{', '}'}));
+    }
+
+    @Test
     void les_referentiels_portent_libelles_et_attributs() {
         serveur.expect(requestTo(BASE + "/referentiels/motif-revocation")).andRespond(withSuccess("""
                 [{"code":"compromission-cle","libelles":{"fr":"Compromission de la clé","en":"Key compromise"},

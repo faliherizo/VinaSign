@@ -181,6 +181,19 @@ public class SignatureConfiguration {
         return new VerifierDocument(new VerificateurPades(ancres, horloge), env.getRequiredProperty("vinasign.enveloppes.taille-max", Long.class));
     }
 
+    /** VS-191 : rapport PDF de la vérification publique, rédigé depuis les référentiels et mis en page par PDFBox. */
+    @Bean
+    ca.vinaitsolution.vinasign.signature.application.ProduireRapportVerification produireRapportVerification(VerifierDocument verification,
+            ca.vinaitsolution.vinasign.commun.application.port.VersionListeDeConfiance liste, Clock horloge,
+            ca.vinaitsolution.vinasign.referentiel.application.ConsulterReferentiel referentiels,
+            ca.vinaitsolution.vinasign.commun.infrastructure.VinaSignProprietes proprietes,
+            ca.vinaitsolution.vinasign.signature.application.port.RenduRapportVerification rendu) {
+        return new ca.vinaitsolution.vinasign.signature.application.ProduireRapportVerification(
+                new ca.vinaitsolution.vinasign.signature.application.ProduireRapportVerification.Sources(verification, liste, horloge),
+                new ca.vinaitsolution.vinasign.signature.application.ProduireRapportVerification.Fabrication(referentiels,
+                        new ca.vinaitsolution.vinasign.commun.domain.CodeLangue(proprietes.languePrincipale()), rendu));
+    }
+
     static List<X509Certificate> certificats(String pem) {
         if (pem == null || pem.isBlank()) {
             return List.of();

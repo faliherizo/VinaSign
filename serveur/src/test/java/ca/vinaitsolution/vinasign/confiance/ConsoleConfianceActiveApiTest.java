@@ -35,6 +35,7 @@ import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.mock.web.MockHttpServletResponse;
 import org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.JwtRequestPostProcessor;
@@ -133,8 +134,26 @@ class ConsoleConfianceActiveApiTest {
         assertThat(lu(executer(get(CONSOLE + "/journal/verification"), AUDITEUR)).get("integre").asBoolean()).isTrue();
         MockHttpServletResponse export = executer(get(CONSOLE + "/journal/export?depuis=1"), AUDITEUR);
         assertThat(export.getHeader(HttpHeaders.CONTENT_DISPOSITION)).contains("journal-confiance.json");
-        assertThat(export.getContentAsString(StandardCharsets.UTF_8)).contains("vinasign-journal-confiance/1");
+        assertThat(export.getContentAsString(StandardCharsets.UTF_8)).contains("vinasign-journal-confiance/2");
         assertThat(executer(get(CONSOLE + "/journal?limite=500"), AUDITEUR).getStatus()).as("page bornée").isEqualTo(400);
+    }
+
+    @Test
+    void l_auditeur_depose_un_export_et_lit_le_verdict_un_corps_vide_ou_trop_volumineux_est_refuse() throws Exception {
+        JsonNode verdict = lu(executer(verification("{\"format\":\"vinasign-journal-confiance/2\"}".getBytes(StandardCharsets.UTF_8)), AUDITEUR));
+        assertThat(verdict.get("verdict").asString()).isEqualTo("integre");
+        assertThat(verdict.get("ancrages").get(0).get("rang").asLong()).isEqualTo(1);
+        assertThat(lu(executer(verification("{}".getBytes(StandardCharsets.UTF_8)), OFFICIER_A)).get("rupture").asLong()).isEqualTo(2);
+        MockHttpServletResponse vide = executer(verification(new byte[0]), AUDITEUR);
+        assertThat(vide.getStatus()).isEqualTo(422);
+        assertThat(vide.getContentAsString(StandardCharsets.UTF_8)).contains("export-journal-illisible");
+        MockHttpServletResponse trop = executer(verification(new byte[ConsulterJournalConfiance.TAILLE_MAXIMALE_EXPORT + 1]), AUDITEUR);
+        assertThat(trop.getStatus()).isEqualTo(422);
+        assertThat(trop.getContentAsString(StandardCharsets.UTF_8)).contains("export-journal-trop-volumineux");
+    }
+
+    private static MockHttpServletRequestBuilder verification(byte[] corps) {
+        return post(CONSOLE + "/journal/export/verification").contentType(MediaType.APPLICATION_JSON).content(corps);
     }
 
     @Test

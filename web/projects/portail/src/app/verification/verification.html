@@ -83,7 +83,24 @@
         </table>
       </div>
     </details>
-    <button type="button" class="principal" (click)="recommencer()">{{ i18n.t('verification.autre') }}</button>
+    <div class="actions">
+      <button type="button" class="telecharger" (click)="telechargerRapport()" [attr.aria-disabled]="preparation() || null"
+              aria-describedby="aide-rapport">{{ i18n.t('verification.telecharger') }}</button>
+      <button type="button" class="principal" (click)="recommencer()">{{ i18n.t('verification.autre') }}</button>
+    </div>
+    <p id="aide-rapport" class="aide">{{ i18n.t('verification.aideRapport') }}</p>
+    <!-- Région annoncée présente dès l'affichage du résultat : son contenu change, elle n'apparaît pas avec lui. -->
+    <div class="etat-rapport" role="status">
+      @if (preparation()) {
+        <p class="vs-chargement">{{ i18n.t('verification.rapportEnCours') }}</p>
+      }
+      @if (telecharge()) {
+        <p class="bandeau succes">{{ i18n.t('verification.rapportTelecharge') }}</p>
+      }
+    </div>
+    @if (erreurRapport(); as e) {
+      <p class="bandeau erreur" role="alert">{{ i18n.t(e) }}</p>
+    }
   </section>
 }
 <p class="confidentialite">{{ i18n.t('verification.confidentialite') }}</p>

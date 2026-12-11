@@ -159,6 +159,16 @@ describe('Révocations (écran 03, saisie)', () => {
     expect(texte(e.el.querySelector('#numero-erreur'))).toBe('revocation.dejaRevoque');
   });
 
+  it('un certificat dont le serveur omet « revoqueLe » (nul non sérialisé) se révoque', () => {
+    const e = ecran();
+    const { revoqueLe: _omis, ...sansDate } = CERTIFICAT as typeof CERTIFICAT & { revoqueLe?: unknown };
+    rechercher(e, [sansDate as typeof CERTIFICAT]);
+    e.motif('remplace');
+    e.soumettre(1);
+    expect(e.el.querySelector('#numero-erreur')).toBeNull();
+    e.http.expectOne({ method: 'POST', url: `${CONSOLE}/revocations` });
+  });
+
   it('traduit le refus du service et rouvre le bouton ; « Annuler » vide le formulaire', () => {
     const e = ecran();
     rechercher(e, [CERTIFICAT]);

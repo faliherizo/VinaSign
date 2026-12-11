@@ -4,3 +4,10 @@
   margin-block: var(--vs-espace-5); }
 .filtres > div { display: flex; flex-direction: column; min-width: 0; }
 .vs-actions { margin-top: var(--vs-espace-5); }
+.verification { margin-top: var(--vs-espace-5); min-width: 0; overflow-wrap: anywhere; }
+.verification h2 { margin-top: 0; }
+.verification form { display: flex; flex-direction: column; align-items: flex-start; gap: var(--vs-espace-2); }
+.verification input[type=file] { width: 100%; }
+.verification .vs-actions { margin: var(--vs-espace-2) 0 0; }
+.verification .bandeau, .verification .ancrages { margin-top: var(--vs-espace-4); }
+.ancrages caption { text-align: start; font-weight: 700; padding-block: var(--vs-espace-2); }

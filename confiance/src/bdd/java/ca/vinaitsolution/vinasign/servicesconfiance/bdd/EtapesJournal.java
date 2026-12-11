@@ -4,7 +4,12 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.catchThrowable;
 
 import ca.vinaitsolution.vinasign.servicesconfiance.ServiceEssai;
+import ca.vinaitsolution.vinasign.servicesconfiance.journal.application.AncrerJournal;
 import ca.vinaitsolution.vinasign.servicesconfiance.journal.application.ConsignerOperation;
+import ca.vinaitsolution.vinasign.servicesconfiance.journal.application.port.AncragesJournal;
+import ca.vinaitsolution.vinasign.servicesconfiance.journal.domain.Ancrage;
+import ca.vinaitsolution.vinasign.servicesconfiance.journal.infrastructure.VerificateurIndependant;
+import java.util.Optional;
 import ca.vinaitsolution.vinasign.servicesconfiance.journal.application.ConsulterJournal;
 import ca.vinaitsolution.vinasign.servicesconfiance.journal.application.port.JournalOperations;
 import ca.vinaitsolution.vinasign.servicesconfiance.journal.application.port.JournalOperations.OperationInconnue;
@@ -57,6 +62,15 @@ public class EtapesJournal {
     private Throwable echec;
     private VerificationChaine verification;
     private JsonNode export;
+    private JsonNode verdict;
+    private Ancrage ancrage;
+    private Optional<Ancrage> nouvelAncrage;
+
+    @Autowired
+    AncrerJournal ancrer;
+
+    @Autowired
+    AncragesJournal ancrages;
 
     @Etantdonné("la tête actuelle du journal")
     public void teteActuelle() {
@@ -151,6 +165,77 @@ public class EtapesJournal {
     public void consignee() {
         assertThat(echec).isNull();
         assertThat(journal.lire(entree.rang(), 1)).containsExactly(entree);
+    }
+
+    @Etantdonné("la tête du journal est ancrée par VinaSign Time")
+    public void ancrer() {
+        ancrage = ancrer.ancrer().orElseThrow();
+    }
+
+    @Quand("le service tente un nouvel ancrage")
+    public void nouvelAncrage() {
+        nouvelAncrage = ancrer.ancrer();
+    }
+
+    @Alors("aucun jeton n'est ajouté et le dernier ancrage reste celui de la tête")
+    public void aucunJeton() {
+        assertThat(nouvelAncrage).isEmpty();
+        assertThat(ancrages.dernier()).hasValue(ancrage);
+        assertThat(ancrage.tete()).isEqualTo(entree.empreinte());
+    }
+
+    @Quand("l'auditeur exporte le journal signé depuis cette entrée")
+    public void exporterSigne() throws Exception {
+        consigner.consigner(new CodeOperation("certificat-emis"), new Reference("systeme"), new Reference("certificat:0f"),
+                new Details(Map.of("source", "bdd")));
+        export = new ObjectMapper().readTree(interne("/interne/v1/journal?depuis=" + entree.rang() + "&limite=10", null));
+    }
+
+    @Alors("chaque jeton d'ancrage et le sceau se vérifient sans VinaSign")
+    public void verificationHorsLigne() throws Exception {
+        assertThat(export.get("format").asString()).isEqualTo("vinasign-journal-confiance/2");
+        JsonNode a = export.get("ancrages").get(0);
+        assertThat(a.get("rang").asLong()).isEqualTo(entree.rang());
+        VerificateurIndependant.verifierJeton(a.get("jeton").asString(), entree.empreinte().hex(), export.get("certificatsTsa"),
+                ServiceEssai.CERTIFICATS.ac.certificat());
+        String sceau = VerificateurIndependant.sha256(VerificateurIndependant.formeSceau(export));
+        VerificateurIndependant.verifierJeton(export.get("sceau").get("jeton").asString(), sceau, export.get("certificatsTsa"),
+                ServiceEssai.CERTIFICATS.ac.certificat());
+    }
+
+    @Quand("l'auditeur dépose cet export pour vérification")
+    public void deposer() throws Exception {
+        verdict = new ObjectMapper().readTree(interne("/interne/v1/journal/export/verification", export.toString()));
+    }
+
+    @Quand("l'auditeur dépose cet export après avoir altéré l'entrée consignée")
+    public void deposerAltere() throws Exception {
+        verdict = new ObjectMapper().readTree(interne("/interne/v1/journal/export/verification",
+                export.toString().replace("\"objet\":\"" + entree.objet().valeur() + "\"", "\"objet\":\"certificat:ff\"")));
+    }
+
+    @Alors("le verdict est {string}")
+    public void verdict(String attendu) {
+        assertThat(verdict.get("verdict").asString()).isEqualTo(attendu);
+        assertThat(verdict.get("ancrages")).isNotEmpty().allSatisfy(c -> assertThat(c.get("valide").asBoolean()).isTrue());
+    }
+
+    @Alors("le verdict est une rupture au rang de cette entrée")
+    public void verdictRupture() {
+        assertThat(verdict.get("verdict").asString()).isEqualTo("rupture");
+        assertThat(verdict.get("rupture").asLong()).isEqualTo(entree.rang());
+    }
+
+    /** GET si {@code corps} est nul, sinon POST JSON, sur le connecteur interne avec le certificat de la plateforme. */
+    private String interne(String chemin, String corps) throws Exception {
+        HttpRequest.Builder requete = HttpRequest.newBuilder(URI.create("https://localhost:" + portInterne + chemin));
+        if (corps != null) {
+            requete.header("Content-Type", "application/json").POST(HttpRequest.BodyPublishers.ofString(corps));
+        }
+        HttpResponse<String> reponse = ServiceEssai.CERTIFICATS.client(ServiceEssai.CERTIFICATS.autorise).send(requete.build(),
+                HttpResponse.BodyHandlers.ofString());
+        assertThat(reponse.statusCode()).as(reponse.body()).isEqualTo(200);
+        return reponse.body();
     }
 
     @Alors("l'opération est refusée sans recopier la valeur {string}")

@@ -76,7 +76,7 @@ export class Revocations {
     const erreurs: Record<string, string> = {};
     if (c === null) {
       erreurs['numero'] = this.trouves() === null ? 'revocation.chercherDabord' : 'revocation.choisirCertificat';
-    } else if (c.revoqueLe !== null) {
+    } else if (c.revoqueLe != null) { // absent quand le serveur omet les nuls : non révoqué
       erreurs['numero'] = 'revocation.dejaRevoque';
     }
     if (this.motif() === '') {

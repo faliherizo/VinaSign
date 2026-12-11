@@ -40,8 +40,9 @@ export function verdict(r: RapportVerification): Verdict {
 
 /**
  * VinaSign Verify (VS-191) : page publique, sans connexion. Le PDF choisi est envoyé tel quel à l'API, qui le vérifie en
- * mémoire et ne le conserve pas ; la page ne le garde pas non plus après la réponse. Le verdict en langage clair vient
- * d'abord, le rapport technique est replié.
+ * mémoire et ne le conserve pas. La page ne le garde qu'en mémoire, le temps que le résultat est affiché, pour en demander
+ * le rapport PDF : il n'est jamais enregistré par le navigateur et il est oublié dès qu'on vérifie un autre document,
+ * qu'on recommence ou qu'on quitte la page. Le verdict en langage clair vient d'abord, le rapport technique est replié.
  */
 @Component({
   selector: 'app-verification',
@@ -59,6 +60,12 @@ export class Verification {
   protected readonly fichier = signal('');
   protected readonly erreur = signal<string | null>(null);
   protected readonly occupe = signal(false);
+  /** Rapport PDF : en préparation, téléchargé, ou motif de l'échec (clé de traduction). */
+  protected readonly preparation = signal(false);
+  protected readonly telecharge = signal(false);
+  protected readonly erreurRapport = signal<string | null>(null);
+  /** Le document vérifié, en mémoire seulement, pour en demander le rapport. */
+  private document: File | null = null;
   protected readonly verdict = computed(() => {
     const r = this.rapport();
     return r ? verdict(r) : null;
@@ -106,31 +113,66 @@ export class Verification {
   }
 
   verifier(document: File): void {
-    this.rapport.set(null);
-    this.erreur.set(null);
+    this.oublier();
     this.fichier.set(document.name);
     this.occupe.set(true);
     this.http.post<RapportVerification>(`${this.configuration.apiUrl}/api/v1/verifications`, document,
       { headers: { 'Content-Type': 'application/pdf' } }).subscribe({
-      next: (r) => { this.rapport.set(r); this.occupe.set(false); },
-      error: (e: HttpErrorResponse) => { this.erreur.set(this.motif(e.status)); this.occupe.set(false); },
+      next: (r) => { this.document = document; this.rapport.set(r); this.occupe.set(false); },
+      error: (e: HttpErrorResponse) => { this.erreur.set(this.motif(e.status, 'verification.erreurService')); this.occupe.set(false); },
     });
   }
 
+  /**
+   * Rapport PDF (POST /api/v1/verifications/rapport) du document que l'on vient de vérifier, dans la langue de la page.
+   * Le bouton reste focalisable pendant la préparation (aria-disabled) : un second clic est simplement ignoré.
+   */
+  protected telechargerRapport(): void {
+    if (this.preparation()) {
+      return;
+    }
+    this.preparation.set(true);
+    this.telecharge.set(false);
+    this.erreurRapport.set(null);
+    this.http.post(`${this.configuration.apiUrl}/api/v1/verifications/rapport`, this.document,
+      { headers: { 'Content-Type': 'application/pdf', Accept: 'application/pdf' }, params: { langue: this.langues.langue() }, responseType: 'blob' })
+      .subscribe({
+        next: (pdf) => { this.enregistrer(pdf); this.preparation.set(false); this.telecharge.set(true); },
+        error: (e: HttpErrorResponse) => { this.erreurRapport.set(this.motif(e.status, 'verification.erreurRapport')); this.preparation.set(false); },
+      });
+  }
+
+  /** Remet le PDF reçu au navigateur comme un téléchargement ; l'adresse temporaire est libérée aussitôt. */
+  private enregistrer(pdf: Blob): void {
+    const adresse = URL.createObjectURL(pdf);
+    const lien = document.createElement('a');
+    lien.href = adresse;
+    lien.download = this.i18n.t('verification.nomRapport');
+    lien.click();
+    URL.revokeObjectURL(adresse);
+  }
+
   protected recommencer(): void {
-    this.rapport.set(null);
-    this.erreur.set(null);
+    this.oublier();
     this.fichier.set('');
   }
 
-  private motif(statut: number): string {
+  private oublier(): void {
+    this.document = null;
+    this.rapport.set(null);
+    this.erreur.set(null);
+    this.telecharge.set(false);
+    this.erreurRapport.set(null);
+  }
+
+  private motif(statut: number, repli: string): string {
     if (statut === 413) {
       return 'verification.erreurTaille';
     }
     if (statut === 400 || statut === 415 || statut === 422) {
       return 'verification.erreurIllisible';
     }
-    return statut === 429 ? 'verification.erreurDebit' : 'verification.erreurService';
+    return statut === 429 ? 'verification.erreurDebit' : repli;
   }
 
   /** Date et heure dans la langue choisie, avec le fuseau du lecteur nommé. */

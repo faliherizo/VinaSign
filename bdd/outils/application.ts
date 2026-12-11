@@ -1,4 +1,4 @@
-import { createSign, generateKeyPairSync, randomUUID, KeyObject } from 'crypto'
+import { createHash, createSign, generateKeyPairSync, randomUUID, KeyObject } from 'crypto'
 import pg from 'pg'
 
 /**
@@ -102,8 +102,7 @@ export async function jetonPortail(courriel: string, mfa: boolean): Promise<stri
 }
 
 /** Utilisateur de la plateforme (sans organisation) avec ce rôle, créé par l'exploitation : aucune API ne le crée. Rend son courriel. */
-export async function utilisateurPlateforme(role: string): Promise<string> {
-  const courriel = `plateforme-${randomUUID()}@exemple.ca`
+export async function utilisateurPlateforme(role: string, courriel = `plateforme-${randomUUID()}@exemple.ca`): Promise<string> {
   const db = await base()
   try {
     await db.query(`INSERT INTO utilisateur_portail (id, courriel, roles) VALUES ($1, $2, ARRAY[$3])`, [randomUUID(), courriel, role])
@@ -136,12 +135,12 @@ export function jwks(noms: string): string {
   return JSON.stringify({ keys: noms.split('+').map((n) => cleNommee(n).publique) })
 }
 
-/** Demande de jeton d'une application avec la clé nommée ; rend le statut et, en cas de succès, le jeton. */
-export async function demanderJeton(serveur: string, client: string, cle: string): Promise<{ statut: number; jeton?: string }> {
+/** Demande de jeton d'une application avec la clé nommée (portées demandées, facultatives) ; rend le statut et, en cas de succès, le jeton. */
+export async function demanderJeton(serveur: string, client: string, cle: string, portees: string[] = []): Promise<{ statut: number; jeton?: string }> {
   const r = await fetch(`${serveur}/oauth2/token`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-    body: new URLSearchParams({ grant_type: 'client_credentials', client_id: client,
+    body: new URLSearchParams({ grant_type: 'client_credentials', client_id: client, ...(portees.length ? { scope: portees.join(' ') } : {}),
       client_assertion_type: 'urn:ietf:params:oauth:client-assertion-type:jwt-bearer',
       client_assertion: assertion({ clientId: client, organisation: '', cle: cleNommee(cle).privee }, requis('VINASIGN_JETONS_EMETTEUR')) }),
   })
@@ -151,4 +150,35 @@ export async function demanderJeton(serveur: string, client: string, cle: string
 /** Chaque cas commence avec un trousseau vide : une clé n'appartient qu'à une application (VS-011). */
 export function viderTrousseau(): void {
   trousseau.clear()
+}
+
+/**
+ * Habilitation d'une personne de la plateforme auprès des services de confiance du poste (infra/demarrer-confiance.sh) :
+ * l'autorité finale sur les rôles reste celle des services (VS-ADR-016), qui ne connaissent la personne que par
+ * l'identifiant opaque transmis par la plateforme (IdentifiantOperateur : empreinte de la référence « utilisateur:<id> »).
+ * Base « <VINASIGN_DB_NOM>_confiance » du PostgreSQL de développement, mêmes identifiants que la plateforme.
+ */
+export async function habiliterConfiance(courriel: string, role: string): Promise<void> {
+  const db = await base()
+  let id: string
+  try {
+    id = (await db.query('SELECT id FROM utilisateur_portail WHERE courriel = $1', [courriel])).rows[0].id
+  } finally {
+    await db.end()
+  }
+  // Référence de l'acteur au portail (AuthentificationUtilisateur) : « utilisateur:<id> », non conforme, donc son empreinte.
+  const operateur = `acteur-${createHash('sha256').update(`utilisateur:${id}`, 'utf8').digest('hex').slice(0, 40)}`
+  const c = new pg.Client({
+    host: process.env.VINASIGN_DB_HOTE ?? 'localhost',
+    port: Number(process.env.VINASIGN_DB_PORT ?? 55432),
+    database: `${requis('VINASIGN_DB_NOM')}_confiance`,
+    user: requis('VINASIGN_DB_UTILISATEUR'),
+    password: requis('VINASIGN_DB_MDP'),
+  })
+  await c.connect()
+  try {
+    await c.query('INSERT INTO confiance.habilitation_operateur (operateur, role) VALUES ($1, $2) ON CONFLICT DO NOTHING', [operateur, role])
+  } finally {
+    await c.end()
+  }
 }

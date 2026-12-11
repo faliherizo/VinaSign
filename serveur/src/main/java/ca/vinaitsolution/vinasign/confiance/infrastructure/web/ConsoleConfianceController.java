@@ -9,6 +9,11 @@ import ca.vinaitsolution.vinasign.confiance.application.exploitation.RevocationS
 import ca.vinaitsolution.vinasign.confiance.application.exploitation.SupervisionSite;
 import ca.vinaitsolution.vinasign.confiance.application.exploitation.ValeurReferentielConfiance;
 import ca.vinaitsolution.vinasign.confiance.application.exploitation.VerificationJournal;
+import ca.vinaitsolution.vinasign.confiance.application.exploitation.ConsulterJournalConfiance;
+import ca.vinaitsolution.vinasign.confiance.application.exploitation.VerdictExportJournal;
+import jakarta.servlet.http.HttpServletRequest;
+import java.io.IOException;
+import java.io.InputStream;
 import ca.vinaitsolution.vinasign.confiance.domain.OperationConfianceRefusee;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
@@ -131,6 +136,19 @@ public class ConsoleConfianceController {
     @PreAuthorize(JOURNAL)
     public VerificationJournal verification() {
         return console().journal().verifier();
+    }
+
+    /**
+     * Vérifie un export du journal déposé (le fichier produit par l'export signé, tel quel). Le corps est lu borné : au-delà
+     * de la taille admise, refus sans le lire davantage ; son contenu n'est ni conservé ni journalisé.
+     */
+    @PostMapping(path = "/journal/export/verification", consumes = MediaType.APPLICATION_JSON_VALUE)
+    @PreAuthorize(JOURNAL)
+    public VerdictExportJournal verifierExport(HttpServletRequest requete) throws IOException {
+        ExploitationConfiance c = console();
+        try (InputStream corps = requete.getInputStream()) {
+            return c.journal().verifierExport(corps.readNBytes(ConsulterJournalConfiance.TAILLE_MAXIMALE_EXPORT + 1));
+        }
     }
 
     @GetMapping("/journal/export")

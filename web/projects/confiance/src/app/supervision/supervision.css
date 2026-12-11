@@ -1,7 +1,8 @@
 :host { display: block; }
 h1 { margin-bottom: var(--vs-espace-1); }
 .bandeau { margin-block: var(--vs-espace-4); }
-.cartes { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); gap: var(--vs-espace-4); margin-block: var(--vs-espace-5); }
+/* div seulement : les tableaux « cartes » (styles.css) ne doivent pas devenir une grille de colonnes. */
+div.cartes { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); gap: var(--vs-espace-4); margin-block: var(--vs-espace-5); }
 .site { border-top: 6px solid var(--vs-texte-doux); min-width: 0; }
 .site.succes { border-top-color: var(--vs-succes); }
 .site.erreur { border-top-color: var(--vs-erreur); }

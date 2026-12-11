@@ -33,12 +33,12 @@ technique est replié.
 
 ## Données
 
-| Zone | Source (proposée) |
+| Zone | Source (livrée ; l'OpenAPI fait foi) |
 |---|---|
-| Vérification | `POST /api/v1/verification` (multipart, public, limité en débit) ; route motivée dans `surface-publique.json` |
+| Vérification | `POST /api/v1/verifications` (corps `application/pdf`, ou empreinte et CMS en JSON ; public, limité en débit) ; route motivée dans `surface-publique.json` |
 | Ancres | Liste de confiance VinaSign versionnée, jamais le magasin de la JVM |
-| Libellés des contrôles et des résultats | Référentiels `controle-validation` et `resultat-validation` |
-| Rapport PDF | `POST /api/v1/verification/rapport` |
+| Libellés des résultats de contrôle | Référentiels `indication-validation` et `sous-indication-validation` (VS-192) |
+| Rapport PDF | `POST /api/v1/verifications/rapport?langue=` (même corps PDF, même vérification, réponse `application/pdf`) ; textes fixes du rapport : référentiel `texte-rapport-verification` |
 
 Le document n'est jamais écrit sur disque ni journalisé : il est traité en mémoire, puis oublié. Un test le prouve.
 

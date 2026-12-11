@@ -12,6 +12,9 @@ export const MESSAGES_REFUS: Readonly<Record<string, string>> = {
   'parametres-confiance-invalides': 'refus.parametres',
   'confiance-introuvable': 'refus.introuvable',
   'console-confiance-inactive': 'console.inactive',
+  'horodatage-indisponible': 'refus.horodatageIndisponible',
+  'export-journal-illisible': 'refus.exportIllisible',
+  'export-journal-trop-volumineux': 'refus.exportTropVolumineux',
 };
 
 export function messageRefus(erreur: unknown, defaut: string): string {

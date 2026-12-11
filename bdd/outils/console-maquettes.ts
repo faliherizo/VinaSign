@@ -73,6 +73,23 @@ const journal = {
   acteurs: { 'officier-a': 'A. Tremblay', 'officier-b': 'M. Roy', systeme: 'Système' },
 }
 
+const ANCRAGE = new Date(Date.now() - 3_600_000).toISOString().replace(/\.\d+Z$/, 'Z')
+
+/**
+ * Fichier d'export soumis à « Vérifier un export » : la forme d'un export signé (vinasign-journal-confiance/2) ; la
+ * maquette ne le relit pas, le verdict vient de l'état demandé, comme les autres réponses des services de confiance.
+ */
+export const EXPORT_JOURNAL = JSON.stringify({ format: 'vinasign-journal-confiance/2', entrees: journal.page.entrees,
+  ancrages: [{ rang: 18410, jeton: 'MIIB' }], sceau: { jeton: 'MIIC' } })
+
+/** Verdict de la plateforme sur l'export soumis : intègre et scellé, ou altéré au rang 18410 (état « export-altere »). */
+function verdictExport(etat: string) {
+  const altere = etat === 'export-altere'
+  return { format: 'vinasign-journal-confiance/2', verdict: altere ? 'rupture' : 'integre', entrees: 4, premierRang: 18409, dernierRang: 18412,
+    rupture: altere ? 18410 : null, rangJetonInvalide: null, scelle: true, sceau: { valide: true, instant: ANCRAGE, motif: null },
+    ancrages: [{ rang: 18410, valide: true, instant: ANCRAGE, motif: null }, { rang: 18412, valide: true, instant: ANCRAGE, motif: null }] }
+}
+
 /** Réponse de la maquette pour une route de la console ; undefined : route sans réponse de maquette (404). */
 export function reponseMaquette(etat: string, methode: string, chemin: string): unknown {
   const routes: [RegExp, () => unknown][] = [
@@ -86,7 +103,8 @@ export function reponseMaquette(etat: string, methode: string, chemin: string): 
     [/^GET \/revocations\/[^/]+$/, () => revocation('proposee')],
     [/^POST \/revocations\/[^/]+\/confirmation$/, () => revocation('approuvee')],
     [/^POST \/revocations\/[^/]+\/rejection$/, () => revocation('rejetee')],
-    [/^GET \/journal\/verification$/, () => ({ integre: true, entrees: 18412, rupture: null, tete: 'ab'.repeat(32), dernierAncrage: null })],
+    [/^GET \/journal\/verification$/, () => ({ integre: true, entrees: 18412, rupture: null, tete: 'ab'.repeat(32), dernierAncrage: ANCRAGE })],
+    [/^POST \/journal\/export\/verification$/, () => verdictExport(etat)],
     [/^GET \/journal$/, () => journal],
   ]
   return routes.find(([motif]) => motif.test(`${methode} ${chemin}`))?.[1]()

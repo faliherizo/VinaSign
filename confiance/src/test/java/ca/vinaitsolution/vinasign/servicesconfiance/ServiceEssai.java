@@ -98,6 +98,9 @@ public abstract class ServiceEssai {
                 () -> CERTIFICATS.fichier("ocsp-signatures.pem").toString());
         // CRL : la vérification planifiée ne passe jamais pendant les essais, qui publient eux-mêmes (CrlDEssai).
         registre.add("vinasign.confiance.crl.verification", () -> "P1D");
+        // Ancrage du journal (VS-155) : jamais planifié pendant les essais, qui ancrent eux-mêmes (AncrerJournal).
+        registre.add("vinasign.confiance.journal.ancrage.periode", () -> "P1D");
+        registre.add("vinasign.confiance.journal.ancrage.premier", () -> "P1D");
         // Sondes du statut (VS-182) : jamais planifiées pendant les essais, qui les passent eux-mêmes.
         registre.add("vinasign.confiance.sondes.intervalle", () -> "P1D");
         registre.add("vinasign.confiance.sondes.premier", () -> "P1D");

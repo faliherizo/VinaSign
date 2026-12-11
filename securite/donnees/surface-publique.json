@@ -42,6 +42,11 @@
       "protection": "Limitation de débit par adresse (VS-015) ; taille bornée à la lecture ; aucun contenu conservé ni journalisé ; rapport sans donnée d'organisation."
     },
     {
+      "motif": "^POST /api/v1/verifications/rapport$",
+      "raison": "Rapport PDF de VinaSign Verify (VS-191) : le destinataire d'un document signé conserve le résultat de la vérification publique, sans compte.",
+      "protection": "Même vérification et mêmes limites que POST /api/v1/verifications : limitation de débit par adresse (VS-015), taille bornée à la lecture, PDF seul ; document traité en mémoire, ni écrit sur disque ni journalisé, seule son empreinte figure au rapport ; Cache-Control no-store ; aucune donnée d'organisation."
+    },
+    {
       "motif": "^GET /api/v1/availability$",
       "raison": "Page d'état (VS-124) : l'état du service et l'historique des incidents sont publics par nature, y compris quand l'authentification est elle-même touchée.",
       "protection": "Lecture seule ; incidents de la plateforme seulement, aucune donnée d'organisation ni personnelle ; réponse en cache public d'une minute ; limitation de débit à la passerelle."

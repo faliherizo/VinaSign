@@ -1,8 +1,8 @@
 # Démonstration de VinaSign : comptes, tutoriel et vidéo
 
 > Pour qui présente ou essaie VinaSign sur <https://vinasign.vinaitsolution.com>. Tout ce qui est montré est réel — vrai
-> contrat PDF, vrais scellement et horodatage — mais l'autorité de certification est **de démonstration** (non reconnue
-> par Adobe Reader) et les courriels sont **capturés**, pas délivrés.
+> contrat PDF, vrais scellement et horodatage — mais l'autorité de certification est **de démonstration** (absente des listes de confiance
+> d'Adobe Reader) et les courriels sont **capturés**, pas délivrés.
 
 ## 1. Adresses
 
@@ -99,25 +99,91 @@ Les signataires, eux, n'ont **pas de compte** : ils signent par le lien personne
 
 ## 4. La vidéo de la vitrine
 
-La vidéo est **tournée par un test de bout en bout** : [`bdd/demo/demonstration.spec.ts`](../../bdd/demo/demonstration.spec.ts),
-avec les données de [`bdd/donnees/demonstration.json`](../../bdd/donnees/demonstration.json) et un vrai contrat de deux
-pages ([`bdd/donnees/fichiers/contrat-services.pdf`](../../bdd/donnees/fichiers/contrat-services.pdf), produit par
-Gotenberg depuis `contrat-services.html`). Chaque geste est suivi d'une vérification — jusqu'au scellement PAdES-B-LTA et à
-la vérification publique du document final : la vidéo ne montre que ce que le test a constaté. Narration en français
-(voix macOS « Amélie »), sous-titres WebVTT, transcription en texte sur la vitrine.
+La vidéo présente **toute la solution, de A à Z, à vitesse réelle**. Elle est **tournée par un test de bout en bout** :
+[`bdd/demo/demonstration.spec.ts`](../../bdd/demo/demonstration.spec.ts), données, textes et narration dans
+[`bdd/donnees/demonstration.json`](../../bdd/donnees/demonstration.json). Chaque geste est suivi d'une vérification :
+la vidéo ne montre que ce que le test a constaté. Aucune réponse n'est simulée : la console montre les vrais services de
+confiance du poste (section 5). Narration en français (voix macOS « Amélie »), sous-titres et chapitres WebVTT.
 
-Régénérer, une fois la plateforme démarrée comme pour la BDD (`ci.sh` étape 3, reprise par
-[`infra/demarrer-plateforme.sh`](../../infra/demarrer-plateforme.sh) : base, bacs à sable, serveur sur `VINASIGN_PORT`) :
+### Contenu (onze chapitres, chacun ouvert par un carton narré)
+
+| # | Chapitre | Ce qui est montré |
+|---|---|---|
+| 1 | Découvrir VinaSign | vitrine, « Comment ça marche », état du service, référentiels ; la langue passe à l'anglais et revient, sans rechargement |
+| 2 | Créer son organisation | `/inscription` remplie au clavier, courriel de confirmation ouvert dans la boîte du bac à sable, organisation créée |
+| 3 | Administrer l'organisation | connexion avec MFA ; facturation ; utilisateurs et rôles par l'API (refus sans MFA, préparatrice invitée) ; application cliente enregistrée (JWKS, portées, origine), jeton par assertion signée, destination de webhooks ; marque (couleur refusée pour contraste, puis enregistrée, sous-domaine) ; clé de l'organisation ; fournisseur de confiance ; horodatage |
+| 4 | Modèles d'enveloppe | modèle « fournisseur » à identité renforcée, enveloppe créée à partir du modèle (Word), envoyée |
+| 5 | Préparer une enveloppe | contrat **Word** converti en PDF/A, deux signataires dans l'ordre, zones placées à la souris, envoi |
+| 6 | Signer | invitation ouverte dans la boîte, consentement, lecture, signature **dessinée** ; second signataire **au clavier** ; fournisseur avec **code à usage unique** reçu par courriel ; **signature intégrée** dans la page de l'application (iframe, avis `ready`, `signed`) |
+| 7 | Suivi et document final | scellement PAdES-B-LTA et horodatage vérifiés par le test ; enveloppes terminées, document final page par page |
+| 8 | Vérifier, sans compte | `/verifier` avec le PDF final : verdict, rapport technique ; `/confiance` : certificats, CRL, politiques, Adobe Reader |
+| 9 | Autorité d'enregistrement | l'opérateur approuve le cachet demandé à l'inscription (« qui demande n'approuve pas ») ; certificat émis |
+| 10 | Console de la confiance | supervision réelle (TSA, OCSP, CRL, autorités) ; journal chaîné ; révocation de ce cachet demandée par un officier, refusée à lui-même, confirmée par un second |
+| 11 | Intégration | livraisons de webhooks et horodatage d'une empreinte par l'API ; consommation par application à l'écran Horodatage |
+
+Durée du dernier tournage (10 décembre 2026) : 985 s, soit environ 16 min 25 s, cartons d'ouverture et de fin compris, en 11 chapitres. Le tournage dure 975,0 s pour une durée murale du test de 966,0 s, soit un écart de 0,93 %. Le message de `monter` donne ces valeurs à chaque tournage.
+
+### Vitesse réelle, et comment elle est prouvée
+
+- **Au tournage** (`bdd/demo/camera.ts`, `bdd/playwright.demo.config.ts`) : chaque action d'entrée est espacée de
+  220 ms (`slowMo`, `DEMO_RALENTI_MS`) ; la saisie se fait caractère par caractère (95 ms) ; la souris se déplace par
+  petits pas jusqu'à sa cible ; un **curseur visible** et un halo de clic sont dessinés dans chaque page (Playwright ne
+  filme pas le pointeur) ; défilements doux ; pause de lecture de 1,8 s après chaque écran (3,5 s s'il est dense) ;
+  chaque narration est dite en entier avant le geste suivant.
+- **Au montage** (`bdd/outils/video.mjs monter`) : le tournage est gardé à sa cadence d'origine (25 i/s) — aucun
+  `setpts`, `atempo` ni `-r`. `monter` compare la durée de la vidéo du tournage à la durée murale du test et **échoue si
+  l'écart dépasse 2 %**.
+
+### Refaire la vidéo
 
 ```bash
-./infra/demarrer-plateforme.sh   # serveur en arrière-plan ; arrêt : kill "$(cat serveur/target/serveur.pid)"
-./infra/video-demonstration.sh publier   # les quatre étapes ci-dessous, avec le .env chargé (le test crée ses utilisateurs en base)
+./infra/demarrer-plateforme.sh --avec-confiance   # base, bacs à sable, services de confiance, serveur relié
+./infra/video-demonstration.sh                    # voix, tournage, montage → bdd/medias/demo/ (ajouter « publier » pour l'envoyer)
 # ou une à une, .env chargé :
 cd bdd
 node outils/video.mjs voix       # clips de narration (cache medias/.voix)
-node outils/video.mjs tourner    # le test, filmé
-node outils/video.mjs monter     # medias/demo/vinasign-demo.{mp4,vtt,jpg}
+node outils/video.mjs tourner    # le test, filmé (démarre au besoin ng serve portail, signataire, confiance)
+node outils/video.mjs monter     # medias/demo/vinasign-demo.{mp4,vtt,chapitres.vtt,jpg}
 node outils/video.mjs publier    # envoi vers ~/projets/VinaSign/deploy/ovh/medias/demo, monté dans le portail
 ```
 
-Les médias ne sont pas versionnés ; sans eux, la vitrine affiche un message à la place du lecteur et garde la transcription.
+Le contrat Word est produit par `python3 bdd/outils/contrat-word.py` (python-docx), à partir du même texte que
+`contrat-services.html`. Les médias ne sont pas versionnés ; sans eux, la vitrine affiche un message à la place du
+lecteur et garde la transcription.
+
+## 5. Console avec les services de confiance en local
+
+Sur un poste, la console d'exploitation (`web/projects/confiance`), la page publique `/confiance` et les demandes de
+cachet ne montrent de vraies données que si les services de confiance (`confiance/`) tournent et que le serveur y est
+relié. Rien n'est simulé : vraie TSA, vraie AC en ligne « signatures » et vrai répondeur OCSP, clés dans SoftHSM2.
+
+```bash
+./infra/demarrer-plateforme.sh --avec-confiance   # démarre confiance (infra/demarrer-confiance.sh), puis le serveur relié
+cd web && npx ng serve confiance                  # console sur http://localhost:4302
+```
+
+- **Ce que génère `infra/demarrer-confiance.sh`** au premier lancement, dans `infra/confiance-locale/etat/` (ignoré par
+  git, jamais commité) : un jeton SoftHSM2 propre au dossier (`softhsm2.conf`, PIN tiré au hasard dans `pin`), la
+  racine de **développement** (publiée comme AC hors ligne), la clé et le certificat de l'unité d'horodatage, de l'AC
+  « signatures » et de son délégué OCSP (générés dans le jeton par `infra/confiance-locale/GenererConfianceLocale.java`),
+  le lien mTLS (AC des clients, certificat `localhost` du connecteur interne, certificat client `plateforme-locale` du
+  serveur), les politiques du dépôt mises en PDF (`docs/conformite/politiques/publier.sh`, si pandoc est présent), et
+  `plateforme.env` : les variables qui relient le serveur (console active, connecteur interne, paquet SSL
+  `confiancelocale`, connecteur public pour `/confiance`, cachets d'organisation actifs avec un second jeton).
+  `--regenerer` repart de zéro.
+- **Origine de la console** : `--avec-confiance` ajoute `http://localhost:4302` (`VINASIGN_CONSOLE_PORT`) à
+  `VINASIGN_ORIGINES_AUTORISEES` ; sans elle, toute écriture de la console (demande, confirmation de révocation) est
+  refusée par le serveur (« Invalid CORS request »).
+- **Base** : `<VINASIGN_DB_NOM>_confiance` (schéma `confiance`) dans le PostgreSQL de `infra/docker-compose.dev.yml`.
+- **Ports** : connecteur interne `https://localhost:8343` (mTLS), connecteur public `http://localhost:8381`
+  (`VINASIGN_CONFIANCE_PORT_INTERNE`, `VINASIGN_CONFIANCE_PORT_PUBLIC`).
+- **Limites honnêtes du poste** : l'horloge n'est pas surveillée par chrony (la TSA l'admet en laboratoire seulement) ;
+  les certificats émis portent l'adresse de publication `http://pki.vinasign.test`, non résolue (le domaine refuse un
+  hôte de poste).
+- **Habilitations** : les services ne connaissent un officier que par l'identifiant opaque que transmet la plateforme ;
+  sans habilitation, une révocation est refusée (« Votre habilitation… »). `habiliterConfiance(courriel, role)`
+  (`bdd/outils/application.ts`) l'inscrit pour un utilisateur créé par `utilisateurPlateforme`.
+- **Un certificat à révoquer** : une inscription en bac à sable (`/inscription`, courriel confirmé) demande le cachet de
+  l'organisation ; la tâche le dépose à l'AC en 20 s, l'opérateur d'enregistrement l'approuve dans « Demandes de
+  cachet », et le certificat émis apparaît au journal ; deux officiers peuvent alors le révoquer depuis la console.
+- **Arrêt** : `kill "$(cat serveur/target/serveur.pid)" "$(cat confiance/target/confiance.pid)"`.

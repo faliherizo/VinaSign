@@ -42,7 +42,7 @@ export type Etape = {
   courriel?: LectureCourriel
   profil?: string
   /** Demande de jeton d'une application avec une clé du trousseau ; capture le jeton s'il est émis. */
-  jeton?: { client: string; cle: string; statut?: number; capturer?: string }
+  jeton?: { client: string; cle: string; statut?: number; capturer?: string; portees?: string[] }
   /** Traitement asynchrone (finalisation, webhooks) : l'appel est répété jusqu'à n secondes tant que statut ou vérifications échouent. */
   attendre?: number
   /** Attestation (VS-044) d'un utilisateur, signée par l'application du profil ; capturée dans une variable. */
@@ -79,6 +79,16 @@ export type Contexte = {
   derniere?: { statut: number; corps: unknown; texte: string }
   /** Fichiers conservés par les étapes `conserver` du scénario. */
   fichiers?: Record<string, Buffer>
+  /** Appels faits, dans l'ordre (méthode, chemin sans paramètres, statut, note de l'étape) : montrés par la démonstration. */
+  journal?: { appel: string; statut: number; note?: string }[]
+  /** Garde les clés des applications d'un cas à l'autre (démonstration : une même application tout au long du film). */
+  garderTrousseau?: boolean
+}
+
+/** Chemin affichable : sans paramètres de requête (une URL présignée porte sa signature dans la requête). */
+function cheminAffiche(chemin: string): string {
+  const sansRequete = chemin.split('?')[0]
+  return sansRequete.startsWith('http') ? new URL(sansRequete).pathname : sansRequete
 }
 
 /**
@@ -254,7 +264,7 @@ async function lireCourriel(playwright: Playwright, l: LectureCourriel, ou: stri
 
 /** Exécute un cas ; un statut inattendu arrête le cas, les vérifications de contenu sont toutes relevées. */
 export async function executer(playwright: Playwright, baseURL: string, profilParDefaut: string, nom: string, cas: Cas, ctx: Contexte) {
-  viderTrousseau()
+  if (!ctx.garderTrousseau) viderTrousseau()
   for (const [i, brute] of cas.etapes.entries()) {
     const e = substituer(brute, ctx.variables)
     if (e.courriel) {
@@ -270,9 +280,10 @@ export async function executer(playwright: Playwright, baseURL: string, profilPa
       continue
     }
     if (e.jeton) {
-      const r = await demanderJeton(serveur(), e.jeton.client, e.jeton.cle)
+      const r = await demanderJeton(serveur(), e.jeton.client, e.jeton.cle, e.jeton.portees)
       expect(r.statut, `cas « ${nom} », étape ${i + 1} : jeton de ${e.jeton.client} avec la clé ${e.jeton.cle}`).toBe(e.jeton.statut ?? 200)
       if (e.jeton.capturer && r.jeton) ctx.variables[e.jeton.capturer] = r.jeton
+      ctx.journal?.push({ appel: 'POST /oauth2/token', statut: r.statut, note: e.note })
       continue
     }
     const [methode, chemin] = e.appel!.split(' ')
@@ -306,6 +317,7 @@ export async function executer(playwright: Playwright, baseURL: string, profilPa
       texte = await r.text()
     }
     ctx.derniere = { statut: r.status(), corps, texte }
+    ctx.journal?.push({ appel: `${methode} ${cheminAffiche(chemin)}`, statut: r.status(), note: e.note })
     if (e.conserver) ctx.fichiers = { ...ctx.fichiers, [e.conserver]: await r.body() }
     expect(attendus, `cas « ${nom} », étape ${i + 1} (${e.appel}) : statut ${r.status()} — ${texte.slice(0, 300)}`).toContain(r.status())
     for (const [variable, capture] of Object.entries(e.capturer ?? {})) {

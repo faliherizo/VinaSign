@@ -79,6 +79,8 @@ describe('Verification (VinaSign Verify, VS-191)', () => {
     expect(verdict({ ...SIGNE, integre: false, surListeDeConfiance: false })).toBe('modifie');
     expect(verdict({ ...SIGNE, surListeDeConfiance: false })).toBe('hors-liste');
     expect(verdict(SIGNE)).toBe('valide');
+    const composant = fixture.componentInstance as unknown as Record<string, () => unknown>;
+    expect(composant['verdict']()).withContext('aucun rapport encore affiché').toBeNull();
   });
 
   it('annonce un document valide, sa preuve autonome, chaque signature, et replie le rapport technique', () => {
@@ -133,6 +135,81 @@ describe('Verification (VinaSign Verify, VS-191)', () => {
       expect((el().querySelector('input[type=file]') as HTMLInputElement).disabled).toBeFalse();
     });
   }
+
+  describe('rapport PDF', () => {
+    const bouton = () => el().querySelector('button.telecharger') as HTMLButtonElement;
+    const statut = () => el().querySelector('.etat-rapport[role=status]')!.textContent!.trim();
+    let lien: HTMLAnchorElement | null;
+
+    beforeEach(() => {
+      lien = null;
+      spyOn(URL, 'createObjectURL').and.returnValue('blob:rapport');
+      spyOn(URL, 'revokeObjectURL');
+      spyOn(HTMLAnchorElement.prototype, 'click').and.callFake(function (this: HTMLAnchorElement) { lien = this; });
+    });
+
+    function demander(): ReturnType<HttpTestingController['expectOne']> {
+      bouton().click();
+      fixture.detectChanges();
+      return http.expectOne((r) => r.url.endsWith('/api/v1/verifications/rapport'));
+    }
+
+    it('renvoie le même fichier dans la langue de la page, annonce l\'attente puis le téléchargement', () => {
+      verifier(SIGNE);
+      expect(bouton().textContent).toContain('verification.telecharger');
+      expect(bouton().getAttribute('aria-describedby')).toBe('aide-rapport');
+      expect(bouton().hasAttribute('aria-disabled')).toBeFalse();
+      expect(statut()).toBe('');
+      const requete = demander();
+      expect(requete.request.method).toBe('POST');
+      expect((requete.request.body as File).name).toBe('contrat.pdf');
+      expect(requete.request.headers.get('Content-Type')).toBe('application/pdf');
+      expect(requete.request.headers.get('Accept')).toBe('application/pdf');
+      expect(requete.request.params.get('langue')).toBe('fr');
+      expect(requete.request.responseType).toBe('blob');
+      expect(statut()).toContain('verification.rapportEnCours');
+      expect(bouton().getAttribute('aria-disabled')).toBe('true');
+      bouton().click();
+      http.expectNone((r) => r.url.endsWith('/api/v1/verifications/rapport'));
+      const pdf = new Blob(['%PDF-1.7'], { type: 'application/pdf' });
+      requete.flush(pdf);
+      fixture.detectChanges();
+      expect(URL.createObjectURL).toHaveBeenCalledWith(pdf);
+      expect(lien!.href).toBe('blob:rapport');
+      expect(lien!.download).toBe('verification.nomRapport');
+      expect(URL.revokeObjectURL).toHaveBeenCalledWith('blob:rapport');
+      expect(statut()).toContain('verification.rapportTelecharge');
+      expect(statut()).not.toContain('verification.rapportEnCours');
+      expect(bouton().hasAttribute('aria-disabled')).toBeFalse();
+    });
+
+    for (const [code, cle] of [[413, 'erreurTaille'], [400, 'erreurIllisible'], [429, 'erreurDebit'], [503, 'erreurRapport'], [0, 'erreurRapport']] as const) {
+      it(`un refus ${code} du rapport est expliqué, et l'on peut réessayer`, () => {
+        verifier(SIGNE);
+        demander().flush(new Blob(), { status: code, statusText: 'x' });
+        fixture.detectChanges();
+        expect(el().querySelector('.bandeau.erreur[role=alert]')!.textContent).toContain('verification.' + cle);
+        expect(el().querySelector('.verdict.valide')).not.toBeNull();
+        expect(bouton().hasAttribute('aria-disabled')).toBeFalse();
+        demander().flush(new Blob(['%PDF']));
+        fixture.detectChanges();
+        expect(el().querySelector('.bandeau.erreur')).toBeNull();
+        expect(statut()).toContain('verification.rapportTelecharge');
+      });
+    }
+
+    it('recommencer oublie le document, le résultat et l\'état du rapport', () => {
+      verifier(SIGNE);
+      demander().flush(new Blob(['%PDF']));
+      fixture.detectChanges();
+      (el().querySelector('button.principal') as HTMLButtonElement).click();
+      fixture.detectChanges();
+      expect(el().querySelector('button.telecharger')).toBeNull();
+      expect(fixture.componentInstance['document' as keyof Verification]).toBeNull();
+      verifier(SIGNE);
+      expect(statut()).toBe('');
+    });
+  });
 
   it('sans référentiel, le code de validation s\'affiche tel quel', () => {
     referentiels(true);

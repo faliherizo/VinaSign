@@ -67,13 +67,39 @@ Fonctionnalité: Confiance — console d'exploitation (supervision, révocation 
     Et l'écran est accessible, sans débordement ni superposition
 
   @VS-155
-  Scénario: Journal chaîné, filtrable et exportable, accessible à toutes les largeurs
+  Scénario: Journal chaîné, ancré, filtrable et exportable signé, accessible à toutes les largeurs
     Étant donné les services de confiance répondent comme la maquette "journal"
     Quand je me connecte à la console avec MFA en tant que "${officier}"
     Et j'ouvre la console sur "/journal"
     Alors je vois "Chaîne intègre"
-    Et je vois "Aucun ancrage par un jeton VinaSign Time n'est encore enregistré"
-    Et je vois le bouton "Exporter (JSON chaîné)"
+    Et je vois "Dernier ancrage par un jeton VinaSign Time"
+    Et je vois le bouton "Exporter (JSON signé)"
+    Et je vois "Vérifier un export"
+    Et l'écran est accessible à 390, 768, 1280 et 1680 px de large
+
+  @VS-155
+  Scénario: Vérifier un export intègre : le verdict est annoncé, avec le sceau et les jetons d'ancrage contrôlés
+    Étant donné les services de confiance répondent comme la maquette "export-integre"
+    Quand je me connecte à la console avec MFA en tant que "${officier}"
+    Et j'ouvre la console sur "/journal"
+    Et je clique sur "Vérifier l'export"
+    Alors je vois "Aucun fichier choisi"
+    Quand je joins l'export du journal "journal-confiance.json" dans le champ "Fichier d'export"
+    Et je clique sur "Vérifier l'export"
+    Alors je vois "Export intègre"
+    Et je vois "Export scellé par VinaSign Time"
+    Et je vois "Jetons d'ancrage contrôlés"
+    Et l'écran est accessible à 390, 768, 1280 et 1680 px de large
+
+  @VS-155
+  Scénario: Vérifier un export altéré : une alerte nomme l'entrée rompue et dit quoi faire
+    Étant donné les services de confiance répondent comme la maquette "export-altere"
+    Quand je me connecte à la console avec MFA en tant que "${officier}"
+    Et j'ouvre la console sur "/journal"
+    Et je joins l'export du journal "journal-confiance.json" dans le champ "Fichier d'export"
+    Et je clique sur "Vérifier l'export"
+    Alors je vois "Export altéré : chaîne rompue à l'entrée n° 18410"
+    Et je vois "réexportez le journal depuis la console et ouvrez un incident de sécurité"
     Et l'écran est accessible à 390, 768, 1280 et 1680 px de large
 
   @VS-155

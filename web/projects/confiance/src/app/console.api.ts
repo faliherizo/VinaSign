@@ -130,6 +130,34 @@ export interface VerificationJournal {
   readonly dernierAncrage: string | null;
 }
 
+/** Contrôle d'un jeton VinaSign Time de l'export : le sceau, ou un ancrage de la chaîne ; motif à null s'il est valide. */
+export interface ControleJeton {
+  readonly valide: boolean;
+  readonly instant: string | null;
+  readonly motif: string | null;
+}
+
+export interface ControleAncrage {
+  readonly rang: number;
+  readonly valide: boolean;
+  readonly instant: string | null;
+  readonly motif: string | null;
+}
+
+/** Verdict d'un export du journal soumis à la plateforme ; un ancien export (format /1) n'est pas scellé. */
+export interface VerdictExportJournal {
+  readonly format: string;
+  readonly verdict: string;
+  readonly entrees: number;
+  readonly premierRang: number | null;
+  readonly dernierRang: number | null;
+  readonly rupture: number | null;
+  readonly rangJetonInvalide: number | null;
+  readonly scelle: boolean;
+  readonly sceau: ControleJeton | null;
+  readonly ancrages: readonly ControleAncrage[];
+}
+
 export interface FiltreJournal {
   readonly operation?: string;
   readonly du?: string;
@@ -191,6 +219,12 @@ export class ConsoleApi {
 
   exporter(): Observable<Blob> {
     return this.http.get(`${this.racine}/journal/export`, { responseType: 'blob' });
+  }
+
+  /** Soumet le contenu brut d'un fichier d'export, tel quel : la plateforme le relit et rend son verdict. */
+  verifierExport(contenu: string): Observable<VerdictExportJournal> {
+    return this.http.post<VerdictExportJournal>(`${this.racine}/journal/export/verification`, contenu,
+      { headers: { 'Content-Type': 'application/json' } });
   }
 }
 

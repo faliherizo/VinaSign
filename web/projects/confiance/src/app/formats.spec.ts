@@ -7,11 +7,14 @@ describe('formats de la console', () => {
     expect(millisecondes(100, 'fr', false)).toBe('100 ms');
     expect(millisecondes(0, 'fr')).toBe('0 ms');
     expect(millisecondes(null, 'fr')).toBe('—');
+    expect(millisecondes(undefined, 'fr')).toBe('—');
   });
 
   it('écrit dates et heures dans la langue, un tiret pour une date absente', () => {
     expect(date('2046-12-18T00:00:00Z', 'fr')).toContain('2046');
     expect(date(null, 'fr')).toBe('—');
+    expect(date(undefined, 'fr')).toBe('—');
+    expect(dateHeure(undefined, 'fr')).toBe('—');
     expect(dateHeure('2027-03-10T09:31:00Z', 'en')).toContain('2027');
     expect(dateHeure(null, 'fr')).toBe('—');
     expect(heure('2027-03-10T09:31:00Z', 'fr')).toMatch(/\d{2}:\d{2}:\d{2}/);

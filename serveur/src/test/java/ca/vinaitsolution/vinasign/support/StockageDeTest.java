@@ -42,6 +42,11 @@ public class StockageDeTest {
 
     /** Rapport JSON de veraPDF (profil PDF/A-2b) pour ce PDF ; « compliant » dit s'il est conforme. */
     public static String rapportPdfA2b(byte[] pdf) throws Exception {
+        return rapportVeraPdf(pdf, "2b");
+    }
+
+    /** Rapport JSON de veraPDF pour un profil donné (« 2b » pour PDF/A-2b, « ua1 » pour PDF/UA-1). */
+    public static String rapportVeraPdf(byte[] pdf, String profil) throws Exception {
         var http = java.net.http.HttpClient.newHttpClient();
         String limite = "vs-essai";
         var corps = new java.io.ByteArrayOutputStream();
@@ -50,11 +55,16 @@ public class StockageDeTest {
         corps.write(pdf);
         corps.write(("\r\n--" + limite + "--\r\n").getBytes(java.nio.charset.StandardCharsets.UTF_8));
         return http.send(java.net.http.HttpRequest.newBuilder(java.net.URI.create("http://" + VERAPDF.getHost() + ":" + VERAPDF.getMappedPort(8080)
-                        + "/api/validate/2b")).header("Accept", "application/json").header("Content-Type", "multipart/form-data; boundary=" + limite)
+                        + "/api/validate/" + profil)).header("Accept", "application/json").header("Content-Type", "multipart/form-data; boundary=" + limite)
                 .POST(java.net.http.HttpRequest.BodyPublishers.ofByteArray(corps.toByteArray())).build(), java.net.http.HttpResponse.BodyHandlers.ofString()).body();
     }
 
     public static boolean conformePdfA2b(String rapport) {
+        return conforme(rapport);
+    }
+
+    /** Verdict d'un rapport veraPDF, quel que soit le profil validé. */
+    public static boolean conforme(String rapport) {
         return rapport.contains("\"compliant\" : true") || rapport.contains("\"compliant\":true");
     }
 

@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 /**
- * Vidéo de démonstration de VinaSign, tournée à partir du test demo/demonstration.spec.ts (vrai contrat PDF, données de
- * donnees/demonstration.json) : ce que la vidéo montre, le test l'a vérifié. Narration en français (voix macOS
+ * Vidéo de démonstration de VinaSign, de A à Z, tournée à partir du test demo/demonstration.spec.ts (données et
+ * narration de donnees/demonstration.json) : ce que la vidéo montre, le test l'a vérifié. Vitesse réelle : le tournage
+ * est gardé tel quel (aucun setpts, atempo ni changement de cadence) et sa durée est comparée à la durée murale du test. Narration en français (voix macOS
  * « Amélie »), sous-titres WebVTT, cartons de titre rendus par Chromium (l'ffmpeg de macOS n'a pas toujours drawtext).
  *
  *   node outils/video.mjs voix       clips de narration et leurs durées (cache : medias/.voix/)
@@ -24,7 +25,7 @@ const DUREES = join(VOIX, 'durees.json')
 const DONNEES = JSON.parse(readFileSync(join(BDD, 'donnees/demonstration.json'), 'utf8'))
 const VOIX_MACOS = process.env.VOIX || 'Amélie'
 const CARTONS = [
-  { titre: DONNEES.film.titre, sous: 'Plateforme de signature électronique opérée par Vina IT Solution', voix: 'Signer un contrat électroniquement, de bout en bout, avec VinaSign.' },
+  { titre: DONNEES.film.titre, sous: 'Plateforme de signature électronique opérée par Vina IT Solution', voix: 'VinaSign, de A à Z : de la création d\'une organisation à la preuve, en temps réel.' },
   { titre: 'Préparer · signer · sceller · prouver', sous: 'vinasign.vinaitsolution.com', voix: 'VinaSign, par Vina I T Solution.' },
 ]
 
@@ -49,7 +50,7 @@ function clip(texte, durees) {
 function voix() {
   mkdirSync(VOIX, { recursive: true })
   const durees = existsSync(DUREES) ? lire(DUREES) : {}
-  for (const t of [...Object.values(DONNEES.narration), ...CARTONS.map((c) => c.voix)]) clip(t, durees)
+  for (const t of [...Object.values(DONNEES.narration), ...DONNEES.chapitres.map((c) => c.voix), ...CARTONS.map((c) => c.voix)]) clip(t, durees)
   writeFileSync(DUREES, JSON.stringify(durees, null, 1))
   console.log(`✓ narration : ${Object.keys(durees).length} clip(s)`)
 }
@@ -71,7 +72,8 @@ async function carton(navigateur, c, durees, sortie) {
     <div style="font-size:22px;letter-spacing:.3em;color:#bcd6ee;margin-bottom:28px">VINASIGN</div>
     <h1 style="font-size:46px;max-width:1080px;margin:0 0 22px;line-height:1.25">${html(c.titre)}</h1>
     <p style="font-size:26px;color:#dbe8f5;margin:0">${html(c.sous)}</p></body>`)
-  await page.screenshot({ path: png })
+  // Chromium refuse parfois la première capture d'une page neuve (« Unable to capture screenshot ») : un second essai.
+  await page.screenshot({ path: png }).catch(() => page.waitForTimeout(500).then(() => page.screenshot({ path: png })))
   await page.close()
   ffmpeg('-loop', '1', '-framerate', '25', '-i', png, '-i', clip(c.voix, durees), '-filter_complex', `[1:a]apad=whole_dur=${d}[a]`,
     '-map', '0:v', '-map', '[a]', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '24', '-pix_fmt', 'yuv420p', '-r', '25',
@@ -85,6 +87,10 @@ async function monter() {
   const durees = lire(DUREES)
   const travail = join(VOIX, 'montage'); mkdirSync(travail, { recursive: true })
   const total = Math.round(duree(t.video) * 1000)
+  // Vitesse réelle, prouvée : la vidéo du tournage dure ce qu'a duré le test (écart toléré : 2 %).
+  const ecart = Math.abs(total - t.murale) / t.murale
+  console.log(`… tournage ${(total / 1000).toFixed(1)} s, durée murale du test ${(t.murale / 1000).toFixed(1)} s, écart ${(ecart * 100).toFixed(2)} %`)
+  if (ecart > 0.02) throw new Error('La vidéo du tournage ne dure pas ce qu\'a duré le test : vitesse non garantie')
   // Voix posée à chaque instant de la chronologie, sur un silence de la durée du tournage.
   const voixTournage = join(travail, 'voix.wav')
   const entrees = t.chronologie.flatMap((m) => ['-i', clip(m.voix, durees)])
@@ -92,8 +98,9 @@ async function monter() {
   ffmpeg(...entrees, '-filter_complex', `${filtres};${t.chronologie.map((_, i) => `[a${i}]`).join('')}amix=inputs=${t.chronologie.length}:normalize=0,apad=whole_dur=${total / 1000}[s]`,
     '-map', '[s]', '-ac', '1', '-ar', '48000', voixTournage)
   const tournage = join(travail, 'tournage.mp4')
+  // Cadence d'origine du tournage (25 i/s, celle des cartons) : ni -r, ni setpts, ni atempo.
   ffmpeg('-i', t.video, '-i', voixTournage, '-map', '0:v', '-map', '1:a', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '24', '-pix_fmt', 'yuv420p',
-    '-r', '25', '-c:a', 'aac', '-b:a', '96k', '-ar', '48000', '-ac', '1', tournage)
+    '-c:a', 'aac', '-b:a', '96k', '-ar', '48000', '-ac', '1', tournage)
   const { chromium } = await import('@playwright/test')
   const navigateur = await chromium.launch()
   const debut = join(travail, 'debut.mp4'), fin = join(travail, 'fin.mp4')
@@ -114,12 +121,16 @@ async function monter() {
   })
   lignes.push(`${hms(decalage + total)} --> ${hms(decalage + total + dFin * 1000)}\n${CARTONS[1].voix}`)
   writeFileSync(sortie.replace(/\.mp4$/, '.vtt'), `WEBVTT\n\n${lignes.join('\n\n')}\n`)
-  // Affiche : les signatures sur la page 2 du contrat final, juste avant la conclusion (sinon, au milieu du tournage).
-  const conclusion = t.chronologie.find((m) => m.texte === DONNEES.narration.fin)
-  const instant = (decalage + (conclusion ? conclusion.t - 300 : total / 2)) / 1000
+  // Chapitres (WebVTT kind="chapters") : un par carton de chapitre du tournage.
+  const chapitres = t.chronologie.filter((m) => m.chapitre)
+  writeFileSync(sortie.replace(/\.mp4$/, '.chapitres.vtt'), `WEBVTT\n\n${chapitres.map((m, i) =>
+    `${hms(m.t + decalage)} --> ${hms((i + 1 < chapitres.length ? chapitres[i + 1].t : total) + decalage)}\n${m.chapitre}`).join('\n\n')}\n`)
+  // Affiche : les signatures sur la page 2 du contrat final (sinon, au milieu du tournage).
+  const resultat = t.chronologie.find((m) => m.texte === DONNEES.narration.resultat)
+  const instant = (decalage + (resultat ? resultat.t + 6000 : total / 2)) / 1000
   ffmpeg('-ss', String(instant), '-i', sortie, '-frames:v', '1', '-q:v', '3', sortie.replace(/\.mp4$/, '.jpg'))
   rmSync(travail, { recursive: true, force: true })
-  console.log(`✓ ${sortie} : ${Math.round(duree(sortie))} s, sous-titres et affiche`)
+  console.log(`✓ ${sortie} : ${Math.round(duree(sortie))} s (${chapitres.length} chapitres), sous-titres, chapitres et affiche`)
 }
 
 function publier() {

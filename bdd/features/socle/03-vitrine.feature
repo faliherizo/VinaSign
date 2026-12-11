@@ -8,7 +8,7 @@ Fonctionnalité: Vitrine du portail
   Scénario: La vitrine présente la démonstration et reste accessible du téléphone au grand écran
     Quand j'ouvre l'écran "Portail — vitrine"
     Alors je vois "Comment ça marche"
-    Et je vois "Démonstration : un contrat signé de bout en bout"
+    Et je vois "Démonstration : VinaSign de A à Z"
     Et je vois le bouton "Se connecter au portail"
     Et je vois le lien "Créer une organisation"
     Et l'écran est accessible à 390, 768, 1280 et 1680 px de large

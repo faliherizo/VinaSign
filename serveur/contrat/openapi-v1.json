@@ -266,6 +266,40 @@
         "required" : [ "message", "phase" ],
         "type" : "object"
       },
+      "ControleAncrage" : {
+        "properties" : {
+          "instant" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "motif" : {
+            "type" : "string"
+          },
+          "rang" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "valide" : {
+            "type" : "boolean"
+          }
+        },
+        "type" : "object"
+      },
+      "ControleJeton" : {
+        "properties" : {
+          "instant" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "motif" : {
+            "type" : "string"
+          },
+          "valide" : {
+            "type" : "boolean"
+          }
+        },
+        "type" : "object"
+      },
       "CrlPubliee" : {
         "properties" : {
           "autorite" : {
@@ -1407,6 +1441,49 @@
               "type" : "string"
             },
             "type" : "object"
+          }
+        },
+        "type" : "object"
+      },
+      "VerdictExportJournal" : {
+        "properties" : {
+          "ancrages" : {
+            "items" : {
+              "$ref" : "#/components/schemas/ControleAncrage"
+            },
+            "type" : "array"
+          },
+          "dernierRang" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "entrees" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "format" : {
+            "type" : "string"
+          },
+          "premierRang" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "rangJetonInvalide" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "rupture" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "sceau" : {
+            "$ref" : "#/components/schemas/ControleJeton"
+          },
+          "scelle" : {
+            "type" : "boolean"
+          },
+          "verdict" : {
+            "type" : "string"
           }
         },
         "type" : "object"
@@ -7979,6 +8056,95 @@
         "x-roles" : [ "auditeur-interne", "officier-securite" ]
       }
     },
+    "/api/v1/platform/trust/journal/export/verification" : {
+      "post" : {
+        "operationId" : "consoleConfianceVerifierExport",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/VerdictExportJournal"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "400" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Probleme"
+                }
+              }
+            },
+            "description" : "Requête mal formée"
+          },
+          "401" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Probleme"
+                }
+              }
+            },
+            "description" : "Authentification requise"
+          },
+          "403" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Probleme"
+                }
+              }
+            },
+            "description" : "Accès refusé"
+          },
+          "404" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Probleme"
+                }
+              }
+            },
+            "description" : "Introuvable"
+          },
+          "409" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Probleme"
+                }
+              }
+            },
+            "description" : "Conflit d'état"
+          },
+          "422" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Probleme"
+                }
+              }
+            },
+            "description" : "Données invalides"
+          },
+          "429" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Probleme"
+                }
+              }
+            },
+            "description" : "Débit dépassé"
+          }
+        },
+        "tags" : [ "console-confiance-controller" ],
+        "x-roles" : [ "auditeur-interne", "officier-securite" ]
+      }
+    },
     "/api/v1/platform/trust/journal/verification" : {
       "get" : {
         "operationId" : "consoleConfianceVerification",
@@ -12626,6 +12792,116 @@
           }
         },
         "tags" : [ "verification-controller" ]
+      }
+    },
+    "/api/v1/verifications/rapport" : {
+      "post" : {
+        "operationId" : "rapportVerificationRapport",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "langue",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/pdf" : {
+              "schema" : {
+                "format" : "binary",
+                "type" : "string"
+              }
+            }
+          },
+          "description" : "Le PDF signé à vérifier, tel quel ; ni conservé ni journalisé.",
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/pdf" : {
+                "schema" : {
+                  "format" : "byte",
+                  "type" : "string"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "400" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Probleme"
+                }
+              }
+            },
+            "description" : "Requête mal formée"
+          },
+          "401" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Probleme"
+                }
+              }
+            },
+            "description" : "Authentification requise"
+          },
+          "403" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Probleme"
+                }
+              }
+            },
+            "description" : "Accès refusé"
+          },
+          "404" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Probleme"
+                }
+              }
+            },
+            "description" : "Introuvable"
+          },
+          "409" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Probleme"
+                }
+              }
+            },
+            "description" : "Conflit d'état"
+          },
+          "422" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Probleme"
+                }
+              }
+            },
+            "description" : "Données invalides"
+          },
+          "429" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Probleme"
+                }
+              }
+            },
+            "description" : "Débit dépassé"
+          }
+        },
+        "summary" : "Rapport PDF de la vérification d'un PDF signé (VS-191)",
+        "tags" : [ "rapport-verification-controller" ]
       }
     },
     "/api/v1/webhooks" : {

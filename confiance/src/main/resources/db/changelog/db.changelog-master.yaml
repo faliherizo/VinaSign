@@ -392,3 +392,38 @@ databaseChangeLog:
             columns:
               - column: { name: autorite }
               - column: { name: numero_certificat }
+
+  # VS-155 : jetons d'ancrage du journal. Un par rang ancré (clé étrangère vers le journal), ajout seulement comme le
+  # journal : le jeton RFC 3161 atteste l'empreinte de tête à ce rang, et l'ancrage est lui-même consigné au journal.
+  - changeSet:
+      id: 015-ancrage-journal
+      author: vinasign
+      changes:
+        - createTable:
+            tableName: ancrage_journal
+            remarks: "Jetons VinaSign Time sur la tête du journal : rang ancré, empreinte de tête, genTime, jeton DER"
+            columns:
+              - column:
+                  name: rang
+                  type: bigint
+                  constraints: { primaryKey: true, primaryKeyName: pk_ancrage_journal, foreignKeyName: fk_ancrage_journal_rang, referencedTableName: journal_operation, referencedColumnNames: rang }
+              - column: { name: tete, type: char(64), constraints: { nullable: false } }
+              - column: { name: instant, type: "timestamp(6) with time zone", constraints: { nullable: false } }
+              - column: { name: jeton, type: bytea, constraints: { nullable: false } }
+        - sql:
+            splitStatements: false
+            sql: |
+              CREATE FUNCTION ancrage_journal_ajout_seulement() RETURNS trigger LANGUAGE plpgsql AS $$
+              BEGIN
+                RAISE EXCEPTION 'ancrage_journal : ajout seulement (VS-155)';
+              END $$;
+              CREATE TRIGGER ancrage_journal_immuable BEFORE UPDATE OR DELETE ON ancrage_journal
+                FOR EACH ROW EXECUTE FUNCTION ancrage_journal_ajout_seulement();
+              CREATE TRIGGER ancrage_journal_non_vidable BEFORE TRUNCATE ON ancrage_journal
+                FOR EACH STATEMENT EXECUTE FUNCTION ancrage_journal_ajout_seulement();
+  - changeSet:
+      id: 016-type-operation-journal-ancre
+      author: vinasign
+      comment: VS-155 — ancrage de la tête du journal par un jeton VinaSign Time, consigné au journal lui-même.
+      changes:
+        - insert: { tableName: type_operation_confiance, columns: [ { column: { name: code, value: journal-ancre } }, { column: { name: libelle_fr, value: "Journal ancré par un jeton VinaSign Time" } }, { column: { name: libelle_en, value: "Log anchored by a VinaSign Time token" } }, { column: { name: ordre, valueNumeric: 180 } } ] }

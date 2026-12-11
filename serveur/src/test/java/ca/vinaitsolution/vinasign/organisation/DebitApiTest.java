@@ -80,6 +80,23 @@ class DebitApiTest {
         assertEquals(200, demanderJeton(a, adresseUnique()).getStatus(), "une autre adresse a son propre seau");
     }
 
+    /** VS-191 : le rapport PDF public de VinaSign Verify partage le seau anonyme de son adresse avec la vérification. */
+    @Test
+    void la_verification_publique_et_son_rapport_sont_limites_par_adresse() throws Exception {
+        String adresse = adresseUnique();
+        byte[] pdf = ca.vinaitsolution.vinasign.signature.infrastructure.verification.VerificateurPadesTest.pdf();
+        assertEquals(200, mvc.perform(MockMvcRequestBuilders.post("/api/v1/verifications").with(depuis(adresse)).contentType(MediaType.APPLICATION_PDF)
+                .content(pdf)).andReturn().getResponse().getStatus());
+        for (int i = 0; i < 2; i++) {
+            assertEquals(200, mvc.perform(MockMvcRequestBuilders.post("/api/v1/verifications/rapport").with(depuis(adresse))
+                    .contentType(MediaType.APPLICATION_PDF).content(pdf)).andReturn().getResponse().getStatus());
+        }
+        MockHttpServletResponse limite = mvc.perform(MockMvcRequestBuilders.post("/api/v1/verifications/rapport").with(depuis(adresse))
+                .contentType(MediaType.APPLICATION_PDF).content(pdf)).andReturn().getResponse();
+        assertEquals(429, limite.getStatus());
+        assertTrue(Integer.parseInt(limite.getHeader("Retry-After")) >= 1);
+    }
+
     @Test
     void une_application_est_limitee_par_le_plan_de_son_organisation_et_comptee() throws Exception {
         Application a = applications.enregistrer("enveloppes-lire");

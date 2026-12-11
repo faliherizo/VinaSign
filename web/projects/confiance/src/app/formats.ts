@@ -1,19 +1,20 @@
 /** Mise en forme des mesures et des dates de la console, dans la langue courante ; l'unité reste dans le texte. */
 
-export function millisecondes(valeur: number | null, langue: string, signe = true): string {
-  if (valeur === null) {
+/** Mesure absente : null, ou champ omis par le serveur (les nuls ne sont pas sérialisés). */
+export function millisecondes(valeur: number | null | undefined, langue: string, signe = true): string {
+  if (valeur == null) {
     return '—';
   }
   const nombre = new Intl.NumberFormat(langue, { maximumFractionDigits: 2, signDisplay: signe ? 'exceptZero' : 'auto' }).format(valeur);
   return `${nombre} ms`;
 }
 
-export function date(iso: string | null, langue: string): string {
-  return iso === null ? '—' : new Intl.DateTimeFormat(langue, { dateStyle: 'medium', timeZone: 'UTC' }).format(new Date(iso));
+export function date(iso: string | null | undefined, langue: string): string {
+  return iso == null ? '—' : new Intl.DateTimeFormat(langue, { dateStyle: 'medium', timeZone: 'UTC' }).format(new Date(iso));
 }
 
-export function dateHeure(iso: string | null, langue: string): string {
-  return iso === null ? '—' : new Intl.DateTimeFormat(langue, { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(iso));
+export function dateHeure(iso: string | null | undefined, langue: string): string {
+  return iso == null ? '—' : new Intl.DateTimeFormat(langue, { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(iso));
 }
 
 /** Instant du journal, en UTC et à la seconde, comme il est chaîné. */

@@ -45,6 +45,23 @@ public final class OperationConfianceRefusee extends ErreurMetier {
         return new OperationConfianceRefusee(Nature.INVALIDE, "parametres-confiance-invalides", "Les paramètres de l'opération sont invalides.");
     }
 
+    /** Fichier déposé qui n'est pas un export du journal lisible (format inconnu, champ absent ou invalide). */
+    public static OperationConfianceRefusee exportIllisible() {
+        return new OperationConfianceRefusee(Nature.INVALIDE, "export-journal-illisible",
+                "Ce fichier n'est pas un export du journal lisible : déposez le fichier produit par l'export signé.");
+    }
+
+    public static OperationConfianceRefusee exportTropVolumineux() {
+        return new OperationConfianceRefusee(Nature.INVALIDE, "export-journal-trop-volumineux",
+                "L'export dépasse la taille admise : exportez un extrait plus court.");
+    }
+
+    /** VinaSign Time n'a pas scellé l'export (horloge hors tolérance, module indisponible) : à réessayer. */
+    public static OperationConfianceRefusee horodatageIndisponible() {
+        return new OperationConfianceRefusee(Nature.CONFLIT, "horodatage-indisponible",
+                "VinaSign Time n'a pas pu sceller l'export ; réessayez dans quelques minutes.");
+    }
+
     /** Traduit le code stable d'un refus des services de confiance ; un code inconnu reste un refus générique. */
     public static OperationConfianceRefusee deCode(String code) {
         return switch (code == null ? "" : code) {
@@ -53,6 +70,9 @@ public final class OperationConfianceRefusee extends ErreurMetier {
             case "meme-personne" -> memePersonne();
             case "deja-decidee" -> dejaDecidee();
             case "revocation-refusee" -> revocationRefusee();
+            case "export-illisible" -> exportIllisible();
+            case "export-trop-volumineux" -> exportTropVolumineux();
+            case "horodatage-indisponible" -> horodatageIndisponible();
             default -> parametresInvalides();
         };
     }

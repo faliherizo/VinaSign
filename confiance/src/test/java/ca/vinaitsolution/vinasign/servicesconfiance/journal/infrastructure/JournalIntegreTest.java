@@ -70,7 +70,11 @@ class JournalIntegreTest extends ServiceEssai {
                 .isInstanceOf(UncategorizedSQLException.class).hasMessageContaining("ajout seulement");
         assertThatThrownBy(() -> jdbc.update("delete from journal_operation where rang = ?", rang))
                 .hasMessageContaining("ajout seulement");
-        assertThatThrownBy(() -> jdbc.execute("truncate journal_operation")).hasMessageContaining("ajout seulement");
+        // VS-155 : ancrage_journal référence le journal ; PostgreSQL refuse alors la vidange sur la clé étrangère avant
+        // même le déclencheur. L'un ou l'autre suffit, l'entrée doit survivre.
+        assertThatThrownBy(() -> jdbc.execute("truncate journal_operation"))
+                .satisfies(e -> assertThat(e.getMessage()).containsAnyOf("ajout seulement", "ancrage_journal"));
+        assertThat(jdbc.queryForObject("select count(*) from journal_operation where rang = ?", Long.class, rang)).isEqualTo(1L);
     }
 
     @Test
@@ -103,7 +107,7 @@ class JournalIntegreTest extends ServiceEssai {
         Entree premiere = consigner("revocation-confirmee");
         consigner("certificat-emis");
         JsonNode export = json.readTree(interne("/interne/v1/journal?depuis=" + premiere.rang() + "&limite=2").body());
-        assertThat(export.get("format").asString()).isEqualTo("vinasign-journal-confiance/1");
+        assertThat(export.get("format").asString()).isEqualTo("vinasign-journal-confiance/2");
         assertThat(export.get("algorithme").asString()).isEqualTo("SHA-256");
         assertThat(export.get("verification").get("integre").asBoolean()).isTrue();
         String precedente = premiere.precedente().hex();

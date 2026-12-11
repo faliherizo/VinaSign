@@ -1,7 +1,7 @@
 import { expect } from '@playwright/test'
 import { Given, When } from './fixtures'
 import { substituer } from '../outils/cas'
-import { ID_REVOCATION, reponseMaquette } from '../outils/console-maquettes'
+import { EXPORT_JOURNAL, ID_REVOCATION, reponseMaquette } from '../outils/console-maquettes'
 
 /** Console de la confiance (VS-ADR-016) : son origine propre, tirée de l'environnement. */
 export const CONSOLE = process.env.BDD_CONSOLE_URL ?? `http://localhost:${process.env.VINASIGN_CONSOLE_PORT ?? 4302}`
@@ -31,6 +31,11 @@ When('je me connecte à la console avec MFA en tant que {string}', async ({ page
   }))
   await page.getByRole('button', { name: /Sign-in/i }).or(page.locator('input[type=submit]')).first().click()
   await expect(page.getByRole('button', { name: /Se déconnecter/i })).toBeVisible()
+})
+
+/** Export du journal choisi dans le champ de fichier désigné par son libellé ; son contenu est produit par le harnais. */
+When('je joins l\'export du journal {string} dans le champ {string}', async ({ page }, fichier: string, champ: string) => {
+  await page.getByLabel(new RegExp(champ, 'i')).setInputFiles({ name: fichier, mimeType: 'application/json', buffer: Buffer.from(EXPORT_JOURNAL) })
 })
 
 /** Écran de la console par son chemin ; « {revocation} » désigne la demande de la maquette. */

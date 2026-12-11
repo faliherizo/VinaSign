@@ -65,6 +65,11 @@ public class EtapesSignature {
         return applicationsSignataires.get(nom).organisation();
     }
 
+    /** PDF du scénario, scellé ou non, pour la vérification et son rapport (VS-191). */
+    public byte[] pdf() {
+        return pdf;
+    }
+
     private static String sha256(byte[] contenu) throws Exception {
         return HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(contenu));
     }

@@ -37,3 +37,5 @@ crash.log
 # Vidéo de démonstration copiée pour le serveur de développement (publiée sur le serveur, jamais versionnée)
 web/projects/portail/public/medias/
 deploy/ovh/medias/
+# Services de confiance du poste (infra/demarrer-confiance.sh) : jeton SoftHSM2, PIN, clés et certificats de développement
+infra/confiance-locale/etat/

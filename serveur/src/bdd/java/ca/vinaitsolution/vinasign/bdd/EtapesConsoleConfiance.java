@@ -71,6 +71,7 @@ public class EtapesConsoleConfiance {
     private final Map<String, String> identifiants = new HashMap<>();
     private String revocation;
     private String cite;
+    private byte[] export = new byte[0];
 
     @Before
     public void servicesNeufs() {
@@ -143,6 +144,36 @@ public class EtapesConsoleConfiance {
     @Quand("{string} consulte le journal de la confiance")
     public void consulterJournal(String nom) throws Exception {
         api.executer(get(CONSOLE + "/journal").with(personne(nom)));
+    }
+
+    @Quand("{string} exporte le journal de la confiance")
+    public void exporterJournal(String nom) throws Exception {
+        api.executer(get(CONSOLE + "/journal/export").with(personne(nom)));
+        export = api.reponse().getContentAsByteArray();
+    }
+
+    @Quand("{string} dépose cet export pour vérification")
+    public void deposerExport(String nom) throws Exception {
+        deposer(nom, export);
+    }
+
+    @Quand("{string} dépose un export vide pour vérification")
+    public void deposerExportVide(String nom) throws Exception {
+        deposer(nom, new byte[0]);
+    }
+
+    private void deposer(String nom, byte[] corps) throws Exception {
+        api.executer(post(CONSOLE + "/journal/export/verification").with(personne(nom)).contentType(MediaType.APPLICATION_JSON).content(corps));
+    }
+
+    @Alors("l'export est au format {string}")
+    public void formatExport(String format) throws Exception {
+        assertThat(api.corps().get("format").asString()).isEqualTo(format);
+    }
+
+    @Alors("le verdict de l'export est {string}")
+    public void verdictExport(String verdict) throws Exception {
+        assertThat(api.corps().get("verdict").asString()).isEqualTo(verdict);
     }
 
     @Alors("la révocation est {string}, demandée par {string}")

@@ -78,6 +78,15 @@ vinasign:
         releve: ${VINASIGN_CONFIANCE_TSA_RELEVE:PT16S}
         fraicheur: ${VINASIGN_CONFIANCE_TSA_FRAICHEUR:PT1M}
         delai-commande: ${VINASIGN_CONFIANCE_TSA_DELAI_CHRONYC:PT5S}
+    # Journal des opérations de confiance (VS-155). La tête de la chaîne est ancrée par un jeton VinaSign Time à chaque
+    # période, sans doublon si elle n'a pas bougé ; l'export signé (format 2) porte ces jetons et un sceau horodaté. Un
+    # export déposé pour vérification compte au plus une page d'entrées et la taille maximale ci-dessous (octets).
+    journal:
+      taille-page: ${VINASIGN_CONFIANCE_JOURNAL_TAILLE_PAGE:1000}
+      taille-maximale-export: ${VINASIGN_CONFIANCE_JOURNAL_TAILLE_MAXIMALE_EXPORT:8388608}
+      ancrage:
+        periode: ${VINASIGN_CONFIANCE_JOURNAL_ANCRAGE_PERIODE:PT1H}
+        premier: ${VINASIGN_CONFIANCE_JOURNAL_ANCRAGE_PREMIER:PT5M}
     # Supervision du site par la console d'exploitation (VS-164) : chaque instance est un site, désigné par ce code.
     supervision:
       site: ${VINASIGN_CONFIANCE_SITE:non-declare}

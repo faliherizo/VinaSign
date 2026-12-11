@@ -51,6 +51,13 @@ describe('ConsoleApi', () => {
     expect(http.expectOne(`${CONSOLE}/journal/export`).request.responseType).toBe('blob');
   });
 
+  it('soumet le contenu brut d\'un export, en JSON, pour vérification', () => {
+    api.verifierExport('{"format":"vinasign-journal-confiance/2"}').subscribe();
+    const r = http.expectOne({ method: 'POST', url: `${CONSOLE}/journal/export/verification` });
+    expect(r.request.body).toBe('{"format":"vinasign-journal-confiance/2"}');
+    expect(r.request.headers.get('Content-Type')).toBe('application/json');
+  });
+
   it('extrait le type d\'un problème RFC 9457, vide sinon', () => {
     expect(typeProbleme(new HttpErrorResponse({ error: { type: 'https://vinasign.ca/problemes/meme-personne' } }))).toBe('meme-personne');
     expect(typeProbleme(new HttpErrorResponse({ error: 'texte' }))).toBe('');

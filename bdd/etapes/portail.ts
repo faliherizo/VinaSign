@@ -1,5 +1,5 @@
 import { expect, type Page } from '@playwright/test'
-import { When } from './fixtures'
+import { Then, When } from './fixtures'
 import { readFileSync } from 'fs'
 import { join } from 'path'
 import { PDF_MINIMAL, substituer } from '../outils/cas'
@@ -44,4 +44,23 @@ When('je joins le document Word {string} dans le champ {string}', async ({ page 
 /** Personne de la plateforme créée par l'exploitation avec ce rôle (référentiel role-portail) ; son courriel devient une variable. */
 When('{string} est un utilisateur de la plateforme avec le rôle {string}', async ({ monde }, nom: string, role: string) => {
   monde.variables[nom] = await utilisateurPlateforme(role)
+})
+
+/**
+ * VinaSign Verify (VS-191) : le bouton renvoie le document vérifié et le navigateur reçoit le rapport en téléchargement.
+ * Le texte du rapport est contrôlé côté serveur (PDFBox) ; ici, on vérifie que c'est un PDF balisé dans la langue de la page.
+ */
+When('je télécharge le rapport par le bouton {string}', async ({ page, monde }, nom: string) => {
+  const [telechargement] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: new RegExp(nom, 'i') }).click()])
+  monde.variables.rapport = readFileSync((await telechargement.path())!)
+  monde.variables.nomRapport = telechargement.suggestedFilename()
+})
+
+Then('le rapport téléchargé est un PDF balisé en {string}, nommé {string}', async ({ monde }, langue: string, nom: string) => {
+  const rapport = (monde.variables.rapport as Buffer).toString('latin1')
+  expect(rapport.startsWith('%PDF-')).toBeTruthy()
+  expect(rapport).toContain(`/Lang (${langue})`)
+  expect(rapport).toMatch(/\/Marked true/)
+  expect(rapport).toContain('/StructTreeRoot')
+  expect(monde.variables.nomRapport).toBe(nom)
 })

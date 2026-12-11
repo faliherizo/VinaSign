@@ -103,3 +103,5 @@ databaseChangeLog:
       file: db/changelog/changes/051-politiques-publiees.sql
   - include:
       file: db/changelog/changes/055-console-confiance.sql
+  - include:
+      file: db/changelog/changes/056-rapport-verification.sql
