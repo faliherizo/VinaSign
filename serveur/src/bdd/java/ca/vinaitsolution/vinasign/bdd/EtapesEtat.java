@@ -9,6 +9,10 @@ import tools.jackson.databind.JsonNode;
 import io.cucumber.java.fr.Alors;
 import io.cucumber.java.fr.Etantdonné;
 import io.cucumber.java.fr.Quand;
+import java.math.BigDecimal;
+import java.sql.Timestamp;
+import java.time.Duration;
+import java.time.Instant;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -164,5 +168,47 @@ public class EtapesEtat {
         Map<String, Object> corps = new HashMap<>();
         corps.put("titre", Map.of());
         poster("/api/v1/platform/incidents", corps, organisation.plateforme());
+    }
+
+    private boolean indisponibilite(JsonNode impact) {
+        return "true".equals(impact.path("attributs").path("indisponibilite").asString());
+    }
+
+    @Etantdonné("une panne d'une journée, close il y a deux jours, a été publiée sur le premier composant")
+    public void pannePassee() throws Exception {
+        Instant maintenant = Instant.now();
+        session.base().update("INSERT INTO incident (id, titre, impact, composants, debut, fin) VALUES (?, ?::jsonb, ?, ?::text[], ?, ?)",
+                UUID.randomUUID(), "{\"fr\":\"Panne\"}", session.codeOu("impact-incident", this::indisponibilite),
+                "{" + codes("composant-service").get(0) + "}", Timestamp.from(maintenant.minus(Duration.ofDays(3))),
+                Timestamp.from(maintenant.minus(Duration.ofDays(2))));
+    }
+
+    @Alors("pour chaque objectif de disponibilité, la page d'état publie la mesure de chaque composant sur la période de l'objectif, avec sa méthode")
+    public void mesuresPubliees() throws Exception {
+        JsonNode mesures = etat().get("mesures");
+        List<String> methodes = codes("methode-mesure");
+        List<JsonNode> objectifs = session.valeurs("objectif-service").stream()
+                .filter(o -> "disponibilite".equals(o.path("attributs").path("indicateur").asString())).toList();
+        assertThat(objectifs).as("au moins un objectif de disponibilité publié").isNotEmpty();
+        for (JsonNode o : objectifs) {
+            List<JsonNode> parObjectif = mesures.valueStream().filter(m -> o.get("code").asString().equals(m.get("objectif").asString())).toList();
+            assertThat(parObjectif).hasSize(codes("composant-service").size());
+            parObjectif.forEach(m -> {
+                assertThat(m.get("periode").asString()).isEqualTo(o.path("attributs").path("periode").asString());
+                assertThat(methodes).contains(m.get("methode").asString());
+            });
+        }
+    }
+
+    @Alors("la mesure du premier composant est sous 100 % et celle du dernier est entière")
+    public void mesuresComparees() throws Exception {
+        List<String> composants = codes("composant-service");
+        JsonNode mesures = etat().get("mesures");
+        assertThat(mesure(mesures, composants.get(0)).decimalValue()).isLessThan(new BigDecimal("100"));
+        assertThat(mesure(mesures, composants.get(composants.size() - 1)).decimalValue()).isEqualByComparingTo("100");
+    }
+
+    private static JsonNode mesure(JsonNode mesures, String composant) {
+        return mesures.valueStream().filter(m -> composant.equals(m.get("composant").asString())).findFirst().orElseThrow().get("mesure");
     }
 }

@@ -1,10 +1,10 @@
 # language: fr
 @VINASIGN
-Fonctionnalité: Confiance — console d'exploitation (supervision, révocation à double contrôle, journal)
+Fonctionnalité: Confiance — console d'exploitation (supervision, incidents, demandes, révocation à double contrôle, journal)
   La console de l'ICP Vina, sur son origine propre, est réservée aux rôles de la plateforme accordés après une
   authentification multifacteur. Elle dit si Vina peut signer, horodater et répondre sur le statut des certificats ;
   une révocation y exige deux personnes ; le journal chaîné s'y consulte et s'exporte. Les états des maquettes
-  (docs/maquettes/confiance, écrans 01, 03 et 04) sont rendus par des réponses de maquette des services de confiance ;
+  (docs/maquettes/confiance, écrans 01 à 04) sont rendus par des réponses de maquette des services de confiance ;
   connexion, rôles et référentiels de la plateforme restent ceux du serveur. Le parcours réel est éprouvé par les
   scénarios serveur et ceux des services de confiance.
 
@@ -110,3 +110,52 @@ Fonctionnalité: Confiance — console d'exploitation (supervision, révocation 
     Et j'ouvre la console sur "/supervision"
     Alors je vois le lien "Journal"
     Et je ne vois pas le lien "Révocations"
+
+  @VS-206 @VS-155
+  Scénario: Ouvrir l'incident depuis la carte du site qui n'émet plus : cause du référentiel, procédure de la clé
+    Étant donné les services de confiance répondent comme la maquette "derive"
+    Quand je me connecte à la console avec MFA en tant que "${officier}"
+    Et j'ouvre la console sur "/supervision"
+    Alors je vois "Incidents de sécurité ouverts"
+    Et je vois "Dérive de l'horloge d'un site"
+    Quand je clique sur "Ouvrir l'incident"
+    Alors je vois "rien n'est publié sur la page d'état"
+    Et l'écran est accessible à 390, 768, 1280 et 1680 px de large
+    Quand je clique sur "Déclarer l'incident"
+    Alors je vois "Choisissez la cause de l'incident."
+    Et l'écran est accessible, sans débordement ni superposition
+    Quand je clique sur "Compromission d'une clé d'unité d'horodatage"
+    Et je saisis "Écart de 142 ms constaté sur le site B." dans le champ "Constat"
+    Et je clique sur "Déclarer l'incident"
+    Alors je vois "Incident ouvert et consigné au journal."
+    Et je vois "suivez maintenant la"
+    Et l'écran est accessible à 390, 768, 1280 et 1680 px de large
+
+  @VS-171 @VS-172 @VS-156
+  Scénario: Demande à approuver : tout ce qu'il faut pour décider, refus exigeant un motif
+    Étant donné "operateur" est un utilisateur de la plateforme avec le rôle "operateur-enregistrement"
+    Et les services de confiance répondent comme la maquette "a-approuver"
+    Quand je me connecte à la console avec MFA en tant que "${operateur}"
+    Et j'ouvre la console sur "/demandes"
+    Alors je vois "3 demandes attendent une décision."
+    Et l'écran est accessible à 390, 768, 1280 et 1680 px de large
+    Quand je clique sur "Clinique Rivière-Claire"
+    Alors je vois "Nom distinctif demandé"
+    Et je vois "Générée dans le module matériel (HSM), non exportable"
+    Et je vois le bouton "Approuver et émettre"
+    Et l'écran est accessible à 390, 768, 1280 et 1680 px de large
+    Quand je clique sur "Refuser"
+    Alors je vois "Choisissez le motif du refus."
+    Et l'écran est accessible, sans débordement ni superposition
+    Quand je clique sur "Approuver et émettre"
+    Alors je vois "Demande approuvée : le cachet est émis."
+
+  @VS-172 @VS-156
+  Scénario: Qui demande n'approuve pas : le bandeau le dit avant le clic
+    Étant donné "operateur" est un utilisateur de la plateforme avec le rôle "operateur-enregistrement"
+    Et les services de confiance répondent comme la maquette "meme-personne"
+    Quand je me connecte à la console avec MFA en tant que "${operateur}"
+    Et j'ouvre la console sur "/demandes/{demande}"
+    Alors je vois "Vous avez saisi cette demande : un autre opérateur doit la décider"
+    Et le bouton "Approuver et émettre" est désactivé
+    Et l'écran est accessible à 390, 768, 1280 et 1680 px de large

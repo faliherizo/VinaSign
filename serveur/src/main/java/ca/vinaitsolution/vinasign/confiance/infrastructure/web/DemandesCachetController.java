@@ -1,6 +1,7 @@
 package ca.vinaitsolution.vinasign.confiance.infrastructure.web;
 
 import ca.vinaitsolution.vinasign.confiance.application.DeciderCachetOrganisation;
+import ca.vinaitsolution.vinasign.confiance.application.DossierCachet;
 import ca.vinaitsolution.vinasign.confiance.application.port.DecisionsEnregistrement.MotifRefus;
 import ca.vinaitsolution.vinasign.confiance.domain.CachetOrganisation;
 import ca.vinaitsolution.vinasign.confiance.domain.DecisionCachetRefusee;
@@ -23,7 +24,8 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
- * Demandes de cachet d'organisation en attente d'une décision (VS-171, VS-172), pour l'opérateur d'enregistrement :
+ * Demandes de cachet d'organisation en attente d'une décision (VS-171, VS-172), pour l'opérateur d'enregistrement, depuis
+ * la console d'exploitation (écran « Demandes ») ou le portail ({@code /cachets}) :
  * rôle de la plateforme accordé seulement après une authentification multifacteur (référentiel {@code role-portail}).
  * L'autorité d'enregistrement refuse que l'opérateur soit aussi le demandeur. Sans les services de confiance, la route
  * répond « introuvable » plutôt que de disparaître : l'inventaire de l'API reste le même partout.
@@ -33,11 +35,20 @@ import org.springframework.web.bind.annotation.RestController;
 @PreAuthorize("hasRole('operateur-enregistrement')")
 public class DemandesCachetController {
 
-    /** Cachet déposé : sujet du certificat demandé, demandeur (référence opaque), date de la demande. */
-    public record VueDemande(UUID id, String sujet, String demandeur, Instant demandeLe) {
+    /**
+     * Cachet déposé, avec ce qu'il faut pour décider (maquette 02) : nom distinctif demandé, AC et profil, date de la
+     * vérification de l'organisation (le cachet est demandé à cette vérification, VS-122), clé générée dans le module,
+     * demandeur (référence opaque et nom connu), et si la personne connectée peut décider — sinon la raison, stable.
+     */
+    public record VueDemande(UUID id, String sujet, String demandeur, Instant demandeLe, String autorite, String profil,
+                             Instant organisationVerifieeLe, boolean cleDansLeModule, String demandeurNom, boolean demandeeParMoi,
+                             boolean peutDecider, String raison) {
 
-        static VueDemande de(CachetOrganisation c) {
-            return new VueDemande(c.id(), c.origine().sujet(), c.origine().demandeur(), c.origine().le());
+        static VueDemande de(DossierCachet d) {
+            CachetOrganisation c = d.cachet();
+            return new VueDemande(c.id(), c.origine().sujet(), c.origine().demandeur(), c.origine().le(), d.emission().autorite(),
+                    d.emission().profil(), c.origine().le(), d.cleDansLeModule(), d.demandeurNom(), d.demandeeParMoi(), d.peutDecider(),
+                    d.raison().orElse(null));
         }
     }
 
@@ -64,7 +75,13 @@ public class DemandesCachetController {
 
     @GetMapping
     public List<VueDemande> enAttente() {
-        return decider().enAttente().stream().map(VueDemande::de).sorted(Comparator.comparing(VueDemande::demandeLe)).toList();
+        return decider().dossiers().stream().map(VueDemande::de).sorted(Comparator.comparing(VueDemande::demandeLe)).toList();
+    }
+
+    /** Détail d'une demande en attente ; une demande déjà décidée ou inconnue est introuvable. */
+    @GetMapping("/{id}")
+    public VueDemande demande(@PathVariable UUID id) {
+        return VueDemande.de(decider().dossier(id));
     }
 
     @GetMapping("/refusal-reasons")

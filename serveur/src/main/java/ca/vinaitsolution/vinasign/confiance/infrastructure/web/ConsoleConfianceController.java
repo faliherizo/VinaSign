@@ -4,6 +4,9 @@ import ca.vinaitsolution.vinasign.confiance.application.exploitation.CertificatE
 import ca.vinaitsolution.vinasign.confiance.application.exploitation.DemandeRevocation;
 import ca.vinaitsolution.vinasign.confiance.application.exploitation.ExploitationConfiance;
 import ca.vinaitsolution.vinasign.confiance.application.exploitation.FiltreJournal;
+import ca.vinaitsolution.vinasign.confiance.application.exploitation.IncidentConfiance;
+import ca.vinaitsolution.vinasign.confiance.application.exploitation.IncidentSuivi;
+import ca.vinaitsolution.vinasign.confiance.application.exploitation.OuvertureIncident;
 import ca.vinaitsolution.vinasign.confiance.application.exploitation.JournalConsulte;
 import ca.vinaitsolution.vinasign.confiance.application.exploitation.RevocationSuivie;
 import ca.vinaitsolution.vinasign.confiance.application.exploitation.SupervisionSite;
@@ -18,6 +21,7 @@ import ca.vinaitsolution.vinasign.confiance.domain.OperationConfianceRefusee;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
+import jakarta.validation.constraints.Size;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.util.List;
@@ -39,7 +43,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
- * Console d'exploitation de la confiance (VS-ADR-016) : supervision, révocations à double contrôle, journal. Rôles de la
+ * Console d'exploitation de la confiance (VS-ADR-016) : supervision et incidents, révocations à double contrôle, journal. Rôles de la
  * plateforme accordés seulement après une authentification multifacteur ; les services de confiance vérifient encore
  * l'habilitation de chaque personne. Sans services raccordés, chaque route répond « introuvable » avec un type stable.
  */
@@ -53,6 +57,16 @@ public class ConsoleConfianceController {
 
     public record Revocation(@NotBlank @Pattern(regexp = "[a-z0-9][a-z0-9-]{0,59}") String autorite, @NotBlank String numero,
                              @NotBlank @Pattern(regexp = "[a-z0-9][a-z0-9-]{0,59}") String motif, Instant dateCompromission) {
+    }
+
+    /**
+     * Incident déclaré depuis la supervision : cause et périmètre en codes, constat borné. Les services de confiance
+     * refusent en plus un constat qui contient un courriel ; il n'est ni journalisé ni recopié dans un refus.
+     */
+    public record DeclarationIncident(@NotBlank @Pattern(regexp = "[a-z][a-z0-9-]{1,59}") String cause,
+                           @Pattern(regexp = "[a-z0-9][a-z0-9-]{0,59}") String site,
+                           @Pattern(regexp = "[a-z0-9][a-z0-9-]{0,59}") String autorite,
+                           @NotBlank @Size(max = 500) String description) {
     }
 
     private final ObjectProvider<ExploitationConfiance> exploitation;
@@ -121,6 +135,25 @@ public class ConsoleConfianceController {
         ExploitationConfiance c = console();
         c.decider().rejeter(id);
         return c.revocations().consulter(id);
+    }
+
+    /** Incidents de sécurité ouverts (VS-206), lus par les trois rôles de la console. */
+    @GetMapping("/incidents")
+    @PreAuthorize(LECTEURS)
+    public List<IncidentSuivi> incidents() {
+        return console().incidents().ouverts();
+    }
+
+    /**
+     * « Ouvrir l'incident » (maquette 01) : réservé à l'officier de sécurité, comme le plan de compromission le prévoit
+     * (§ 2). L'incident reste interne ; rien n'est publié sur la page d'état publique.
+     */
+    @PostMapping("/incidents")
+    @PreAuthorize(OFFICIER)
+    public ResponseEntity<IncidentSuivi> ouvrirIncident(@Valid @RequestBody DeclarationIncident i) {
+        ExploitationConfiance c = console();
+        IncidentConfiance ouvert = c.ouvrirIncident().executer(new OuvertureIncident(i.cause(), i.site(), i.autorite(), i.description()));
+        return ResponseEntity.status(HttpStatus.CREATED).body(c.incidents().suivi(ouvert));
     }
 
     @GetMapping("/journal")

@@ -4,7 +4,8 @@ Fonctionnalité: Console d'exploitation de la confiance
   Le personnel de Vina supervise les services de confiance, révoque un certificat à deux personnes et consulte le
   journal chaîné, par la plateforme qui relaie au connecteur interne des services (VS-ADR-016). Les services décident de
   tout ; la plateforme montre le nom de chaque personne à la place de son identifiant opaque.
-  Cas d'usage : SuperviserConfiance, DemanderRevocation, DeciderRevocation, SuivreRevocations, ConsulterJournalConfiance.
+  Cas d'usage : SuperviserConfiance, DemanderRevocation, DeciderRevocation, SuivreRevocations, ConsulterJournalConfiance,
+  OuvrirIncidentConfiance, SuivreIncidentsConfiance.
 
   Contexte:
     Étant donné "Alex Tremblay" est officier-securite de la plateforme
@@ -79,3 +80,20 @@ Fonctionnalité: Console d'exploitation de la confiance
     Étant donné "Lou Bélanger" est auditeur-interne de la plateforme
     Quand "Lou Bélanger" demande la révocation du certificat "4f2a91" de "signatures" pour le motif "remplace"
     Alors la réponse a le statut 403
+
+  @VS-206
+  Scénario: L'officier de sécurité ouvre un incident sur une clé ; la procédure du plan de compromission est indiquée
+    Quand "Alex Tremblay" ouvre un incident de cause "cle-unite-horodatage" sur le site "b"
+    Alors la réponse a le statut 201
+    Et l'incident est ouvert par "Alex Tremblay" et indique une procédure du plan de compromission
+    Quand "Mia Roy" consulte les incidents ouverts
+    Alors la réponse a le statut 200
+    Et un incident ouvert par "Alex Tremblay" est listé
+
+  @VS-206
+  Scénario: Un opérateur d'enregistrement lit les incidents ouverts mais n'en ouvre pas
+    Étant donné "Noé Gagnon" est operateur-enregistrement de la plateforme
+    Quand "Noé Gagnon" ouvre un incident de cause "derive-horloge" sur le site "b"
+    Alors la réponse a le statut 403
+    Quand "Noé Gagnon" consulte les incidents ouverts
+    Alors la réponse a le statut 200

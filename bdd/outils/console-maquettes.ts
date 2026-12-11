@@ -1,6 +1,6 @@
 /**
- * Réponses des services de confiance pour chaque état des maquettes de la console (docs/maquettes/confiance, écrans 01,
- * 03 et 04). Elles ne remplacent que les routes /api/v1/platform/trust, relais vers un service mTLS absent du poste :
+ * Réponses des services de confiance pour chaque état des maquettes de la console (docs/maquettes/confiance, écrans 01
+ * à 04). Elles ne remplacent que les routes /api/v1/platform/trust, relais vers un service mTLS absent du poste :
  * connexion, rôles (/api/v1/moi) et référentiels de la plateforme restent ceux du vrai serveur. Le parcours réel est
  * éprouvé par les scénarios serveur et ceux des services de confiance ; ici, l'écran, son accessibilité et sa mise en page.
  */
@@ -47,6 +47,23 @@ function site(code: string, derive: boolean) {
     ].map(([c, sujet, emplacementCle, fin, usage, etat]) => ({ code: c, sujet, emplacementCle, fin: `${fin}T00:00:00Z`,
       usageJusquau: usage ? `${usage}T00:00:00Z` : null, etat })),
   }
+}
+
+/** Causes d'incident (référentiel cause-incident-confiance) : une clé renvoie à sa section du plan de compromission. */
+const causes = [
+  ['cle-unite-horodatage', "Compromission d'une clé d'unité d'horodatage", true, '3.2'],
+  ['derive-horloge', "Dérive de l'horloge d'un site", false, ''],
+  ['journal-rompu', 'Rupture du journal chaîné', false, ''],
+].map(([code, fr, cle, procedure]) => ({ code, libelles: { fr, en: fr }, attributs: { concerneUneCle: cle, procedure,
+  descriptionFr: cle ? 'Ouvre la procédure du plan de compromission.' : "Suivi par l'exploitation courante.", descriptionEn: '' } }))
+
+function incident(cause: string, parMoi: boolean) {
+  const cle = cause.startsWith('cle-')
+  return { incident: { id: `0b6a2c1e-0000-4000-8000-${parMoi ? '000000000002' : '000000000001'}`, cause, concerneUneCle: cle, site: 'b',
+    autorite: 'tsa-b', description: "Écart de 142 ms constaté sur le site B.", declarant: parMoi ? 'officier-b' : 'officier-a',
+    ouvertLe: new Date(Date.now() - (parMoi ? 0 : 1_800_000)).toISOString(),
+    procedure: cle ? { section: '3.2', adresse: 'https://exploitation.vinasign.ca/plan-compromission#procedure-3-2' } : null },
+  declarantNom: parMoi ? 'M. Roy' : 'A. Tremblay', ouvertParMoi: parMoi }
 }
 
 const NUMERO = '4f2a910c7d13e855'
@@ -106,6 +123,36 @@ export function reponseMaquette(etat: string, methode: string, chemin: string): 
     [/^GET \/journal\/verification$/, () => ({ integre: true, entrees: 18412, rupture: null, tete: 'ab'.repeat(32), dernierAncrage: ANCRAGE })],
     [/^POST \/journal\/export\/verification$/, () => verdictExport(etat)],
     [/^GET \/journal$/, () => journal],
+    [/^GET \/referentials\/cause-incident-confiance$/, () => causes],
+    [/^GET \/incidents$/, () => etat === 'derive' ? [incident('derive-horloge', false)] : []],
+    [/^POST \/incidents$/, () => incident('cle-unite-horodatage', true)],
+  ]
+  return routes.find(([motif]) => motif.test(`${methode} ${chemin}`))?.[1]()
+}
+
+export const ID_DEMANDE = '3f9d7a10-5b2c-4e8d-9a61-2c4b6d8e0f12'
+
+/** Demande de cachet (écran 02) ; « meme-personne » : la personne connectée l'a saisie, le serveur lui refuse la décision. */
+function demande(id: string, sujet: string, parMoi: boolean, jours: number) {
+  return { id, sujet: `CN=${sujet},O=${sujet},C=CA`, demandeur: parMoi ? 'personnel:operateur-b' : 'personnel:operateur-a',
+    demandeLe: new Date(Date.now() - jours * 86_400_000).toISOString(), autorite: 'signatures', profil: 'cachet-organisation',
+    organisationVerifieeLe: new Date(Date.now() - (jours + 1) * 86_400_000).toISOString(), cleDansLeModule: true,
+    demandeurNom: parMoi ? 'S. Gagnon' : 'A. Tremblay', demandeeParMoi: parMoi, peutDecider: !parMoi, raison: parMoi ? 'meme-personne' : null }
+}
+
+const motifsRefus = [['nom-non-conforme', 'Nom distinctif non conforme'], ['organisation-non-verifiee', 'Organisation non vérifiée']]
+  .map(([code, fr]) => ({ code, libelles: { fr, en: fr } }))
+
+/** Réponse de la maquette pour l'autorité d'enregistrement (/api/v1/platform/seal-requests) ; null : 204 sans corps. */
+export function reponseDemandes(etat: string, methode: string, chemin: string): unknown {
+  const parMoi = etat === 'meme-personne'
+  const liste = [demande(ID_DEMANDE, 'Clinique Rivière-Claire', parMoi, 1), demande('5a1e', 'Ville de Lévis', false, 2),
+    demande('6b2f', 'Centre Horizon', false, 3)]
+  const routes: [RegExp, () => unknown][] = [
+    [/^GET $/, () => liste],
+    [/^GET \/refusal-reasons$/, () => motifsRefus],
+    [/^GET \/[^/]+$/, () => liste[0]],
+    [/^POST \/[^/]+\/(approval|refusal)$/, () => null],
   ]
   return routes.find(([motif]) => motif.test(`${methode} ${chemin}`))?.[1]()
 }

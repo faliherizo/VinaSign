@@ -784,6 +784,14 @@
       "caractere": "Confiance avancée — V2",
       "conformiteDeclaree": "✅",
       "verification": "bdd"
+    },
+    {
+      "id": "VS-206",
+      "source": "docs/architecture/05-Backlog-et-stories.md",
+      "libelle": "En tant qu'officier de sécurité, je veux un plan de compromission",
+      "caractere": "Confiance avancée — V2",
+      "conformiteDeclaree": "✅",
+      "verification": "bdd"
     }
   ]
 }

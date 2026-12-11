@@ -16,6 +16,8 @@ import ca.vinaitsolution.vinasign.confiance.application.exploitation.EntreeJourn
 import ca.vinaitsolution.vinasign.confiance.application.exploitation.ExploitationConfiance;
 import ca.vinaitsolution.vinasign.confiance.application.exploitation.LireReferentielsConfiance;
 import ca.vinaitsolution.vinasign.confiance.application.exploitation.OperateurCourant;
+import ca.vinaitsolution.vinasign.confiance.application.exploitation.OuvrirIncidentConfiance;
+import ca.vinaitsolution.vinasign.confiance.application.exploitation.SuivreIncidentsConfiance;
 import ca.vinaitsolution.vinasign.confiance.application.exploitation.SuivreRevocations;
 import ca.vinaitsolution.vinasign.confiance.application.exploitation.SuperviserConfiance;
 import ca.vinaitsolution.vinasign.confiance.application.exploitation.SupervisionSite;
@@ -76,7 +78,8 @@ class ConsoleConfianceActiveApiTest {
             OperateurCourant operateur = new OperateurCourant(acteur, new ProfilActeurJeton(), annuaire);
             return new ExploitationConfiance(new SuperviserConfiance(s), new SuivreRevocations(new SuivreRevocations.Services(s, s, annuaire), operateur),
                     new DemanderRevocation(s, operateur), new DeciderRevocation(s, operateur), new ConsulterJournalConfiance(s, annuaire),
-                    new LireReferentielsConfiance(s, Set.of("motif-revocation")));
+                    new LireReferentielsConfiance(s, Set.of("motif-revocation")),
+                    new OuvrirIncidentConfiance(s, operateur), new SuivreIncidentsConfiance(s, annuaire, operateur));
         }
     }
 
@@ -163,6 +166,28 @@ class ConsoleConfianceActiveApiTest {
         assertThat(lu(executer(get(CONSOLE + "/referentials/motif-revocation"), AUDITEUR)).get(0).get("code").asString())
                 .isEqualTo("compromission-cle");
         assertThat(executer(get(CONSOLE + "/referentials/canal"), AUDITEUR).getStatus()).isEqualTo(404);
+    }
+
+    @Test
+    void l_officier_ouvre_un_incident_que_les_autres_roles_lisent_sous_son_nom() throws Exception {
+        MockHttpServletResponse ouvert = executer(ConsoleConfianceApiTest.incident(
+                "{\"cause\":\"cle-unite-horodatage\",\"site\":\"b\",\"autorite\":\"tsa-b\",\"description\":\"Clé TSA exposée.\"}"), OFFICIER_A);
+        assertThat(ouvert.getStatus()).isEqualTo(201);
+        JsonNode vue = lu(ouvert);
+        assertThat(vue.get("ouvertParMoi").asBoolean()).isTrue();
+        assertThat(vue.get("declarantNom").asString()).isEqualTo("Personne officier-a");
+        assertThat(vue.get("incident").get("site").asString()).isEqualTo("b");
+        assertThat(vue.get("incident").get("autorite").asString()).isEqualTo("tsa-b");
+        assertThat(vue.get("incident").get("procedure").get("section").asString()).isEqualTo("3");
+
+        JsonNode lus = lu(executer(get(CONSOLE + "/incidents"), AUDITEUR));
+        assertThat(lus.get(0).get("declarantNom").asString()).isEqualTo("Personne officier-a");
+        assertThat(lus.get(0).get("ouvertParMoi").asBoolean()).isFalse();
+
+        MockHttpServletResponse courriel = executer(ConsoleConfianceApiTest.incident(
+                "{\"cause\":\"autre\",\"description\":\"Prévenir m.roy@vina.ca\"}"), OFFICIER_A);
+        assertThat(courriel.getStatus()).as("refus des services relayé").isIn(400, 422);
+        assertThat(courriel.getContentAsString(StandardCharsets.UTF_8)).contains("parametres-confiance-invalides").doesNotContain("m.roy");
     }
 
     @Test

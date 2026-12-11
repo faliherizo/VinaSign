@@ -80,7 +80,9 @@ Then('je vois {string}', async ({ page, monde }, texte: string) => {
 })
 
 Then('je vois le bouton {string}', async ({ page }, nom: string) => {
-  await expect(page.getByRole('button', { name: new RegExp(nom, 'i') }).first()).toBeVisible()
+  // Libellé lu tel qu'écrit par l'analyste : ses parenthèses ou points sont du texte, pas une expression.
+  const texte = nom.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+  await expect(page.getByRole('button', { name: new RegExp(texte, 'i') }).first()).toBeVisible()
 })
 
 Then('je vois le lien {string}', async ({ page }, nom: string) => {

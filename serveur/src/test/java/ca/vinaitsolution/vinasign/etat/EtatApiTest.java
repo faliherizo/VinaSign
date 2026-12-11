@@ -7,10 +7,15 @@ import ca.vinaitsolution.vinasign.support.PostgresDeTest;
 import ca.vinaitsolution.vinasign.support.ReferentielsSql;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
+import java.math.BigDecimal;
 import java.nio.charset.StandardCharsets;
+import java.sql.Timestamp;
+import java.time.Duration;
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 import javax.sql.DataSource;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -107,6 +112,55 @@ class EtatApiTest {
         assertEquals(3, apres.at("/incidents/0/misesAJour").size(), "historique conservé");
         assertEquals(409, poster("/api/v1/platform/incidents/" + id + "/updates", Map.of("phase", phases.get(0), "message", Map.of("fr", "x")),
                 PLATEFORME).getStatus(), "incident résolu : figé");
+    }
+
+    private List<JsonNode> valeurs(String referentiel) throws Exception {
+        List<JsonNode> valeurs = new ArrayList<>();
+        corps(mvc.perform(MockMvcRequestBuilders.get("/api/v1/referentiels/" + referentiel)).andReturn().getResponse()).get("valeurs").forEach(valeurs::add);
+        return valeurs;
+    }
+
+    /** Incident publié par le passé : l'API date un incident de l'instant de sa publication, d'où l'écriture directe. */
+    private void incidentPasse(String impact, String composant, Instant debut, Instant fin) {
+        new JdbcTemplate(proprietaire).update("INSERT INTO incident (id, titre, impact, composants, debut, fin) VALUES (?, ?::jsonb, ?, ?::text[], ?, ?)",
+                UUID.randomUUID(), "{\"fr\":\"Panne passée\"}", impact, "{" + composant + "}", Timestamp.from(debut), Timestamp.from(fin));
+    }
+
+    @Test
+    void la_disponibilite_mesuree_est_publiee_a_cote_de_la_cible_avec_sa_methode() throws Exception {
+        JsonNode objectif = valeurs("objectif-service").stream().filter(v -> "disponibilite".equals(v.at("/attributs/indicateur").asString()))
+                .findFirst().orElseThrow(() -> new AssertionError("aucun objectif de disponibilité publié"));
+        String panne = valeurs("impact-incident").stream().filter(v -> "true".equals(v.at("/attributs/indisponibilite").asString()))
+                .map(v -> v.get("code").asString()).findFirst().orElseThrow();
+        String degrade = valeurs("impact-incident").stream().filter(v -> !"true".equals(v.at("/attributs/indisponibilite").asString()))
+                .map(v -> v.get("code").asString()).reduce((a, b) -> b).orElseThrow();
+        List<String> composants = codes("composant-service");
+        String touche = composants.get(0);
+        String epargne = composants.get(composants.size() - 1);
+        Duration periode = Duration.parse(objectif.at("/attributs/periode").asString());
+        Instant maintenant = Instant.now();
+        incidentPasse(panne, touche, maintenant.minus(Duration.ofDays(3)), maintenant.minus(Duration.ofDays(2)));
+        incidentPasse(degrade, epargne, maintenant.minus(Duration.ofDays(3)), maintenant.minus(Duration.ofDays(2)));
+        incidentPasse(panne, touche, maintenant.minus(periode).minus(Duration.ofDays(5)), maintenant.minus(periode).minus(Duration.ofDays(4)));
+
+        JsonNode mesures = etat().get("mesures");
+        String code = objectif.get("code").asString();
+        JsonNode mesureTouche = mesure(mesures, code, touche);
+        BigDecimal attendue = BigDecimal.ONE.subtract(BigDecimal.valueOf(Duration.ofDays(1).toSeconds())
+                .divide(BigDecimal.valueOf(periode.toSeconds()), 10, java.math.RoundingMode.DOWN)).multiply(BigDecimal.valueOf(100))
+                .setScale(3, java.math.RoundingMode.DOWN);
+        assertEquals(attendue, mesureTouche.get("mesure").decimalValue(), "un jour de panne sur la période ; l'incident d'avant la période ignoré");
+        assertEquals(attendue.compareTo(new BigDecimal(objectif.at("/attributs/cible").asString())) >= 0, mesureTouche.get("atteint").asBoolean());
+        assertEquals(objectif.at("/attributs/periode").asString(), mesureTouche.get("periode").asString());
+        assertTrue(codes("methode-mesure").contains(mesureTouche.get("methode").asString()), "méthode annoncée, libellée par son référentiel");
+        assertEquals(0, new BigDecimal("100").compareTo(mesure(mesures, code, epargne).get("mesure").decimalValue()),
+                "un impact qui ne compte pas comme indisponibilité laisse la mesure entière");
+        assertEquals(composants.size(), mesures.valueStream().filter(m -> code.equals(m.get("objectif").asString())).count(), "une mesure par composant");
+    }
+
+    private static JsonNode mesure(JsonNode mesures, String objectif, String composant) {
+        return mesures.valueStream().filter(m -> objectif.equals(m.get("objectif").asString()) && composant.equals(m.get("composant").asString()))
+                .findFirst().orElseThrow(() -> new AssertionError("mesure absente : " + objectif + " / " + composant));
     }
 
     @Test

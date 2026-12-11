@@ -1,0 +1,118 @@
+<section class="incidents" aria-labelledby="incidents-titre">
+  <div class="entete-incidents">
+    <h2 id="incidents-titre" class="intitule">{{ i18n.t('incident.ouverts') }}</h2>
+    @if (peutOuvrir() && !formulaire()) {
+      <button #boutonOuvrir type="button" class="principal"
+              (click)="ouvrir()">{{ i18n.t('incident.ouvrir') }}</button>
+    }
+  </div>
+  <p class="visuellement-masque" role="status">{{ annonce() }}</p>
+
+  @if (dernier(); as d) {
+    <div class="bandeau" [class.alerte]="d.incident.concerneUneCle" [class.succes]="!d.incident.concerneUneCle">
+      <strong>{{ i18n.t('incident.ouvert') }}</strong>
+      @if (d.incident.procedure; as p) {
+        <p>{{ i18n.t('incident.procedureAide') }}
+          @if (p.adresse) {
+            <a [href]="p.adresse" target="_blank" rel="noopener">{{ i18n.t('incident.procedure') }}@if (p.section) { § {{ p.section }}}<span class="visuellement-masque"> {{ i18n.t('incident.nouvelOnglet') }}</span></a>
+          } @else {
+            {{ i18n.t('incident.procedure') }}@if (p.section) { § {{ p.section }}}
+          }
+        </p>
+      } @else {
+        <p>{{ i18n.t('incident.sansProcedure') }}</p>
+      }
+    </div>
+  }
+
+  @if (formulaire()) {
+    <form id="incident-formulaire" class="vs-carte formulaire" (submit)="declarer($event)" novalidate aria-labelledby="incident-formulaire-titre">
+      <h3 #titreFormulaire id="incident-formulaire-titre" tabindex="-1">{{ i18n.t('incident.ouvrir') }}</h3>
+      <p class="aide">{{ i18n.t('incident.intro') }}</p>
+
+      <fieldset id="incident-cause-champ" tabindex="-1" [attr.aria-invalid]="erreurs()['cause'] ? true : null"
+                [attr.aria-describedby]="erreurs()['cause'] ? 'incident-cause-erreur' : null">
+        <legend>{{ i18n.t('incident.cause') }}</legend>
+        @for (c of causes(); track c.code) {
+          <div class="choix">
+            <input type="radio" name="cause" [id]="'cause-' + c.code" [value]="c.code" [checked]="cause() === c.code"
+                   (change)="cause.set(c.code)" [attr.aria-describedby]="'cause-' + c.code + '-description'" />
+            <label [for]="'cause-' + c.code">{{ ref.libelleDe(c) }}</label>
+            <p class="aide" [id]="'cause-' + c.code + '-description'">{{ descriptionDe(c) }}</p>
+          </div>
+        }
+        @if (erreurs()['cause']; as e) { <p id="incident-cause-erreur" class="erreur">{{ i18n.t(e) }}</p> }
+      </fieldset>
+
+      <div class="perimetre">
+        <div class="champ">
+          <label for="incident-site">{{ i18n.t('incident.site') }}</label>
+          <select id="incident-site" [value]="site()" (change)="site.set(valeur($event))">
+            <option value="">{{ i18n.t('incident.nonPrecise') }}</option>
+            @for (s of sites(); track s.site) {
+              <option [value]="s.site" [selected]="site() === s.site">{{ i18n.t('supervision.site') }} {{ s.site }}</option>
+            }
+          </select>
+        </div>
+        <div class="champ">
+          <label for="incident-autorite">{{ i18n.t('incident.autorite') }}</label>
+          <select id="incident-autorite" [value]="autorite()" (change)="autorite.set(valeur($event))">
+            <option value="">{{ i18n.t('incident.nonPrecise') }}</option>
+            @for (a of autorites(); track a) {
+              <option [value]="a">{{ a }}</option>
+            }
+          </select>
+        </div>
+      </div>
+
+      <label for="incident-description-champ">{{ i18n.t('incident.description') }}</label>
+      <textarea id="incident-description-champ" rows="4" [attr.maxlength]="max" [value]="description()" (input)="description.set(valeur($event))"
+                [attr.aria-invalid]="erreurs()['description'] ? true : null"
+                [attr.aria-describedby]="'incident-description-aide' + (erreurs()['description'] ? ' incident-description-erreur' : '')"></textarea>
+      <p id="incident-description-aide" class="aide">{{ i18n.t('incident.descriptionAide') }} ({{ description().length }} / {{ max }})</p>
+      @if (erreurs()['description']; as e) { <p id="incident-description-erreur" class="erreur">{{ i18n.t(e) }}</p> }
+
+      @if (erreurs()['envoi']; as e) { <p class="bandeau erreur" role="alert">{{ i18n.t(e) }}</p> }
+      @if (erreurs()['cause'] || erreurs()['description']) {
+        <p class="visuellement-masque" role="alert">{{ i18n.t('incident.corriger') }}</p>
+      }
+      <p class="vs-actions">
+        <button type="submit" class="principal" [disabled]="envoi()">{{ i18n.t('incident.declarer') }}</button>
+        <button type="button" (click)="fermer()">{{ i18n.t('incident.annuler') }}</button>
+      </p>
+    </form>
+  }
+
+  @if (ouverts(); as liste) {
+    @if (liste.length === 0) {
+      <p class="vs-vide">{{ i18n.t('incident.aucun') }}</p>
+    } @else {
+      <table class="cartes">
+        <thead><tr>
+          <th scope="col">{{ i18n.t('incident.cause') }}</th><th scope="col">{{ i18n.t('incident.perimetre') }}</th>
+          <th scope="col">{{ i18n.t('incident.ouvertPar') }}</th><th scope="col">{{ i18n.t('incident.procedure') }}</th>
+        </tr></thead>
+        <tbody>
+          @for (s of liste; track s.incident.id) {
+            <tr>
+              <td [attr.data-libelle]="i18n.t('incident.cause')">{{ libelleCause(s.incident.cause) }}</td>
+              <td [attr.data-libelle]="i18n.t('incident.perimetre')">{{ s.incident.site ?? '—' }} · {{ s.incident.autorite ?? '—' }}</td>
+              <td [attr.data-libelle]="i18n.t('incident.ouvertPar')">{{ declarant(s) }}, {{ dateHeure(s.incident.ouvertLe) }}</td>
+              <td [attr.data-libelle]="i18n.t('incident.procedure')">
+                @if (s.incident.procedure; as p) {
+                  @if (p.adresse) {
+                    <a [href]="p.adresse" target="_blank" rel="noopener">§ {{ p.section ?? '—' }}<span class="visuellement-masque"> {{ i18n.t('incident.procedure') }}, {{ i18n.t('incident.nouvelOnglet') }}</span></a>
+                  } @else {
+                    § {{ p.section ?? '—' }}
+                  }
+                } @else {
+                  —
+                }
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    }
+  }
+</section>

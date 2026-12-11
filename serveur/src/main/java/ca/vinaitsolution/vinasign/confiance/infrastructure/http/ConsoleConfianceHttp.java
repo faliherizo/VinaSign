@@ -2,13 +2,16 @@ package ca.vinaitsolution.vinasign.confiance.infrastructure.http;
 
 import ca.vinaitsolution.vinasign.confiance.application.exploitation.CertificatEmis;
 import ca.vinaitsolution.vinasign.confiance.application.exploitation.FiltreJournal;
+import ca.vinaitsolution.vinasign.confiance.application.exploitation.IncidentConfiance;
 import ca.vinaitsolution.vinasign.confiance.application.exploitation.OperationControlee;
+import ca.vinaitsolution.vinasign.confiance.application.exploitation.OuvertureIncident;
 import ca.vinaitsolution.vinasign.confiance.application.exploitation.PageJournal;
 import ca.vinaitsolution.vinasign.confiance.application.exploitation.ValeurReferentielConfiance;
 import ca.vinaitsolution.vinasign.confiance.application.exploitation.VerdictExportJournal;
 import org.springframework.http.HttpStatus;
 import ca.vinaitsolution.vinasign.confiance.application.exploitation.VerificationJournal;
 import ca.vinaitsolution.vinasign.confiance.application.port.ControleConfiance;
+import ca.vinaitsolution.vinasign.confiance.application.port.IncidentsConfiance;
 import ca.vinaitsolution.vinasign.confiance.application.port.JournalConfiance;
 import ca.vinaitsolution.vinasign.confiance.application.port.ReferentielsConfiance;
 import ca.vinaitsolution.vinasign.confiance.application.port.RegistreConfiance;
@@ -29,16 +32,20 @@ import org.springframework.web.util.UriBuilder;
  * journal et référentiels. Le client porte le certificat de la plateforme ; chaque personne est désignée par son
  * identifiant opaque, et les services vérifient eux-mêmes son habilitation.
  */
-public class ConsoleConfianceHttp implements RegistreConfiance, ControleConfiance, JournalConfiance, ReferentielsConfiance {
+public class ConsoleConfianceHttp implements RegistreConfiance, ControleConfiance, JournalConfiance, ReferentielsConfiance, IncidentsConfiance {
 
     private static final String OPERATIONS = "/interne/v1/controle/operations";
     private static final String JOURNAL = "/interne/v1/journal";
+    private static final String INCIDENTS = "/interne/v1/incidents";
     private static final RefusServicesConfiance REFUS = new RefusServicesConfiance();
 
     record Proposition(String nature, Map<String, String> parametres, String proposeur) {
     }
 
     record Decision(String decideur) {
+    }
+
+    record Declaration(String cause, String site, String autorite, String description, String declarant) {
     }
 
     private final RestClient client;
@@ -144,6 +151,23 @@ public class ConsoleConfianceHttp implements RegistreConfiance, ControleConfianc
     public List<ValeurReferentielConfiance> valeurs(String type) {
         return liste(() -> client.get().uri("/interne/v1/referentiels/{type}", type).accept(MediaType.APPLICATION_JSON).retrieve()
                 .onStatus(HttpStatusCode::is4xxClientError, REFUS).body(new ParameterizedTypeReference<List<ValeurReferentielConfiance>>() { }));
+    }
+
+    @Override
+    public IncidentConfiance ouvrir(OuvertureIncident o, String declarant) {
+        IncidentConfiance incident = client.post().uri(INCIDENTS).contentType(MediaType.APPLICATION_JSON)
+                .body(new Declaration(o.cause(), o.site(), o.autorite(), o.description(), declarant))
+                .retrieve().onStatus(HttpStatusCode::is4xxClientError, REFUS).body(IncidentConfiance.class);
+        if (incident == null || incident.id() == null) {
+            throw new IllegalStateException("Réponse de l'ouverture d'incident incomplète.");
+        }
+        return incident;
+    }
+
+    @Override
+    public List<IncidentConfiance> ouverts() {
+        return liste(() -> client.get().uri(INCIDENTS).accept(MediaType.APPLICATION_JSON).retrieve()
+                .onStatus(HttpStatusCode::is4xxClientError, REFUS).body(new ParameterizedTypeReference<List<IncidentConfiance>>() { }));
     }
 
     private static <T> List<T> liste(Supplier<List<T>> appel) {

@@ -427,3 +427,71 @@ databaseChangeLog:
       comment: VS-155 — ancrage de la tête du journal par un jeton VinaSign Time, consigné au journal lui-même.
       changes:
         - insert: { tableName: type_operation_confiance, columns: [ { column: { name: code, value: journal-ancre } }, { column: { name: libelle_fr, value: "Journal ancré par un jeton VinaSign Time" } }, { column: { name: libelle_en, value: "Log anchored by a VinaSign Time token" } }, { column: { name: ordre, valueNumeric: 180 } } ] }
+
+  # VS-206 : incidents de sécurité ouverts depuis la console d'exploitation. Les causes forment un référentiel (libellés,
+  # descriptions par langue) ; « concerne_cle » dit si le plan de compromission s'applique, « procedure » la section du
+  # plan qui la traite. Un incident fige à son ouverture la cause et la procédure indiquées ; le constat, texte borné
+  # sans courriel, n'entre jamais au journal chaîné. Interne à l'ICP : rien n'est publié sur la page d'état publique.
+  - changeSet:
+      id: 017-incident-confiance
+      author: vinasign
+      changes:
+        - createTable:
+            tableName: cause_incident_confiance
+            remarks: "Référentiel des causes d'incident de sécurité ; concerne_cle : plan de compromission applicable"
+            columns:
+              - column: { name: code, type: varchar(60), constraints: { primaryKey: true } }
+              - column: { name: libelle_fr, type: varchar(200), constraints: { nullable: false } }
+              - column: { name: libelle_en, type: varchar(200), constraints: { nullable: false } }
+              - column: { name: description_fr, type: varchar(500), constraints: { nullable: false } }
+              - column: { name: description_en, type: varchar(500), constraints: { nullable: false } }
+              - column: { name: concerne_cle, type: boolean, constraints: { nullable: false } }
+              - column: { name: procedure, type: varchar(10), remarks: "Section du plan de compromission (3.2), si la cause concerne une clé" }
+              - column: { name: ordre, type: int, constraints: { nullable: false } }
+              - column: { name: actif, type: boolean, defaultValueBoolean: true, constraints: { nullable: false } }
+        - sql:
+            sql: >-
+              ALTER TABLE cause_incident_confiance ADD CONSTRAINT ck_cause_incident_procedure
+              CHECK (procedure IS NULL OR (concerne_cle AND procedure ~ '^[0-9]{1,2}(\.[0-9]{1,2}){0,2}$'))
+        - createTable:
+            tableName: incident_confiance
+            remarks: "Incidents de sécurité de l'ICP ; déclarant : identifiant opaque, jamais un nom"
+            columns:
+              - column: { name: id, type: uuid, constraints: { primaryKey: true, primaryKeyName: pk_incident_confiance } }
+              - column:
+                  name: cause
+                  type: varchar(60)
+                  constraints: { nullable: false, foreignKeyName: fk_incident_cause, referencedTableName: cause_incident_confiance, referencedColumnNames: code }
+              - column: { name: concerne_cle, type: boolean, constraints: { nullable: false } }
+              - column: { name: site, type: varchar(60) }
+              - column: { name: autorite, type: varchar(60) }
+              - column: { name: description, type: varchar(500), constraints: { nullable: false } }
+              - column: { name: declarant, type: varchar(80), constraints: { nullable: false } }
+              - column: { name: ouvert_le, type: "timestamp(6) with time zone", constraints: { nullable: false } }
+              - column: { name: procedure_section, type: varchar(10) }
+              - column: { name: procedure_adresse, type: varchar(500) }
+              - column: { name: clos_le, type: "timestamp(6) with time zone" }
+        - sql:
+            sql: >-
+              ALTER TABLE incident_confiance ADD CONSTRAINT ck_incident_procedure
+              CHECK (concerne_cle OR (procedure_section IS NULL AND procedure_adresse IS NULL));
+              ALTER TABLE incident_confiance ADD CONSTRAINT ck_incident_description CHECK (position('@' in description) = 0)
+        - createIndex:
+            tableName: incident_confiance
+            indexName: ix_incident_confiance_ouverts
+            columns:
+              - column: { name: ouvert_le, descending: true }
+        - insert: { tableName: type_operation_confiance, columns: [ { column: { name: code, value: incident-ouvert } }, { column: { name: libelle_fr, value: "Incident de sécurité ouvert" } }, { column: { name: libelle_en, value: "Security incident opened" } }, { column: { name: ordre, valueNumeric: 190 } } ] }
+        - insert: { tableName: cause_incident_confiance, columns: [ { column: { name: code, value: cle-cachet-organisation } }, { column: { name: libelle_fr, value: "Clé du cachet d'une organisation" } }, { column: { name: libelle_en, value: "Organisation seal key" } }, { column: { name: description_fr, value: "La clé du cachet d'une organisation est, ou pourrait être, compromise." } }, { column: { name: description_en, value: "An organisation's seal key is, or may be, compromised." } }, { column: { name: concerne_cle, valueBoolean: true } }, { column: { name: procedure, value: "3.1" } }, { column: { name: ordre, valueNumeric: 10 } } ] }
+        - insert: { tableName: cause_incident_confiance, columns: [ { column: { name: code, value: cle-unite-horodatage } }, { column: { name: libelle_fr, value: "Clé d'une unité d'horodatage" } }, { column: { name: libelle_en, value: "Timestamping unit key" } }, { column: { name: description_fr, value: "La clé d'une unité VinaSign Time est, ou pourrait être, compromise." } }, { column: { name: description_en, value: "A VinaSign Time unit key is, or may be, compromised." } }, { column: { name: concerne_cle, valueBoolean: true } }, { column: { name: procedure, value: "3.2" } }, { column: { name: ordre, valueNumeric: 20 } } ] }
+        - insert: { tableName: cause_incident_confiance, columns: [ { column: { name: code, value: cle-delegue-ocsp } }, { column: { name: libelle_fr, value: "Clé d'un délégué OCSP" } }, { column: { name: libelle_en, value: "OCSP delegate key" } }, { column: { name: description_fr, value: "La clé d'un répondeur OCSP délégué est, ou pourrait être, compromise." } }, { column: { name: description_en, value: "A delegated OCSP responder key is, or may be, compromised." } }, { column: { name: concerne_cle, valueBoolean: true } }, { column: { name: procedure, value: "3.3" } }, { column: { name: ordre, valueNumeric: 30 } } ] }
+        - insert: { tableName: cause_incident_confiance, columns: [ { column: { name: code, value: cle-ac-emettrice } }, { column: { name: libelle_fr, value: "Clé d'une AC émettrice" } }, { column: { name: libelle_en, value: "Issuing CA key" } }, { column: { name: description_fr, value: "La clé d'une AC en ligne (Signatures, Infrastructure) est, ou pourrait être, compromise." } }, { column: { name: description_en, value: "An online CA key (Signatures, Infrastructure) is, or may be, compromised." } }, { column: { name: concerne_cle, valueBoolean: true } }, { column: { name: procedure, value: "3.4" } }, { column: { name: ordre, valueNumeric: 40 } } ] }
+        - insert: { tableName: cause_incident_confiance, columns: [ { column: { name: code, value: cle-racine } }, { column: { name: libelle_fr, value: "Clé de la racine" } }, { column: { name: libelle_en, value: "Root key" } }, { column: { name: description_fr, value: "La clé de l'AC racine hors ligne est, ou pourrait être, compromise." } }, { column: { name: description_en, value: "The offline root CA key is, or may be, compromised." } }, { column: { name: concerne_cle, valueBoolean: true } }, { column: { name: procedure, value: "3.5" } }, { column: { name: ordre, valueNumeric: 50 } } ] }
+        - insert: { tableName: cause_incident_confiance, columns: [ { column: { name: code, value: faiblesse-algorithme } }, { column: { name: libelle_fr, value: "Faiblesse d'un algorithme ou d'un module" } }, { column: { name: libelle_en, value: "Algorithm or module weakness" } }, { column: { name: description_fr, value: "Un fabricant ou une autorité signale une faiblesse d'algorithme ou de module." } }, { column: { name: description_en, value: "A vendor or authority reports an algorithm or module weakness." } }, { column: { name: concerne_cle, valueBoolean: true } }, { column: { name: procedure, value: "3.6" } }, { column: { name: ordre, valueNumeric: 60 } } ] }
+        - insert: { tableName: cause_incident_confiance, columns: [ { column: { name: code, value: acces-module-non-autorise } }, { column: { name: libelle_fr, value: "Accès non autorisé à un module" } }, { column: { name: libelle_en, value: "Unauthorised module access" } }, { column: { name: description_fr, value: "Accès non autorisé à un HSM, une partition, un PIN ou une carte du quorum ; la clé touchée reste à établir." } }, { column: { name: description_en, value: "Unauthorised access to an HSM, partition, PIN or quorum card; the affected key is yet to be established." } }, { column: { name: concerne_cle, valueBoolean: true } }, { column: { name: procedure, value: "3" } }, { column: { name: ordre, valueNumeric: 70 } } ] }
+        - insert: { tableName: cause_incident_confiance, columns: [ { column: { name: code, value: perte-support-cle } }, { column: { name: libelle_fr, value: "Perte ou vol d'un module, d'une sauvegarde ou d'une carte" } }, { column: { name: libelle_en, value: "Loss or theft of a module, backup or card" } }, { column: { name: description_fr, value: "Un module, une sauvegarde chiffrée ou une carte du quorum est perdu ou volé." } }, { column: { name: description_en, value: "A module, encrypted backup or quorum card is lost or stolen." } }, { column: { name: concerne_cle, valueBoolean: true } }, { column: { name: procedure, value: "3" } }, { column: { name: ordre, valueNumeric: 80 } } ] }
+        - insert: { tableName: cause_incident_confiance, columns: [ { column: { name: code, value: derive-horloge } }, { column: { name: libelle_fr, value: "Dérive d'horloge" } }, { column: { name: libelle_en, value: "Clock drift" } }, { column: { name: description_fr, value: "L'écart d'un site à UTC dépasse la tolérance ; le site refuse d'émettre." } }, { column: { name: description_en, value: "A site's offset from UTC exceeds the tolerance; the site refuses to issue." } }, { column: { name: concerne_cle, valueBoolean: false } }, { column: { name: ordre, valueNumeric: 90 } } ] }
+        - insert: { tableName: cause_incident_confiance, columns: [ { column: { name: code, value: journal-rompu } }, { column: { name: libelle_fr, value: "Rupture du journal des opérations" } }, { column: { name: libelle_en, value: "Operations log break" } }, { column: { name: description_fr, value: "La vérification de la chaîne du journal, ou d'un export, relève une rupture." } }, { column: { name: description_en, value: "Verifying the log chain, or an export, reveals a break." } }, { column: { name: concerne_cle, valueBoolean: false } }, { column: { name: ordre, valueNumeric: 100 } } ] }
+        - insert: { tableName: cause_incident_confiance, columns: [ { column: { name: code, value: signature-hors-registre } }, { column: { name: libelle_fr, value: "Signature inconnue du registre" } }, { column: { name: libelle_en, value: "Signature unknown to the registry" } }, { column: { name: description_fr, value: "Une CRL, une réponse OCSP, un jeton ou un certificat inconnu du registre est observé." } }, { column: { name: description_en, value: "A CRL, OCSP response, token or certificate unknown to the registry is observed." } }, { column: { name: concerne_cle, valueBoolean: false } }, { column: { name: ordre, valueNumeric: 110 } } ] }
+        - insert: { tableName: cause_incident_confiance, columns: [ { column: { name: code, value: site-indisponible } }, { column: { name: libelle_fr, value: "Site indisponible" } }, { column: { name: libelle_en, value: "Site unavailable" } }, { column: { name: description_fr, value: "Un site des services de confiance ne répond plus ; l'autre site sert seul." } }, { column: { name: description_en, value: "A trust services site no longer responds; the other site serves alone." } }, { column: { name: concerne_cle, valueBoolean: false } }, { column: { name: ordre, valueNumeric: 120 } } ] }
+        - insert: { tableName: cause_incident_confiance, columns: [ { column: { name: code, value: autre } }, { column: { name: libelle_fr, value: "Autre" } }, { column: { name: libelle_en, value: "Other" } }, { column: { name: description_fr, value: "Toute autre atteinte, ou soupçon d'atteinte, à la sécurité des services de confiance." } }, { column: { name: description_en, value: "Any other breach, or suspected breach, of trust services security." } }, { column: { name: concerne_cle, valueBoolean: false } }, { column: { name: ordre, valueNumeric: 130 } } ] }

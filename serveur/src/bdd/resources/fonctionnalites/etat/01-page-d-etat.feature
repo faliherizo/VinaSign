@@ -3,7 +3,8 @@
 Fonctionnalité: Page d'état du service et incidents
   L'administrateur de la plateforme publie un incident ; la page d'état publique en déduit l'impact de chaque composant
   et l'impact global, puis l'historique. Impacts, composants et phases sont des codes de référentiel.
-  Cas d'usage : ConsulterEtat, GererIncidents.
+  La disponibilité mesurée de chaque composant est publiée à côté de chaque objectif de disponibilité, avec sa méthode.
+  Cas d'usage : ConsulterEtat, GererIncidents, MesurerObjectifs.
 
   Contexte:
     Étant donné aucun incident n'est publié
@@ -34,3 +35,9 @@ Fonctionnalité: Page d'état du service et incidents
     Alors la réponse a le statut 404
     Quand l'administrateur de la plateforme ouvre un incident sans impact ni composant
     Alors la réponse a le statut 400
+
+  @VS-124
+  Scénario: La disponibilité mesurée est publiée à côté des cibles, avec sa méthode
+    Étant donné une panne d'une journée, close il y a deux jours, a été publiée sur le premier composant
+    Alors pour chaque objectif de disponibilité, la page d'état publie la mesure de chaque composant sur la période de l'objectif, avec sa méthode
+    Et la mesure du premier composant est sous 100 % et celle du dernier est entière

@@ -9,7 +9,7 @@
 
 | Exigences | Éprouvées par scénario | Dont réussies à la dernière exécution | Documentaires | Écarts déclarés | Sans objet |
 |---|---|---|---|---|---|
-| 89 | 33 | 1 | 12 | 0 | 0 |
+| 90 | 34 | 0 | 12 | 0 | 0 |
 
 ## Matrice des exigences
 
@@ -40,23 +40,23 @@
 | `VS-034` | En tant qu'application cliente, je veux faire signer une empreinte sans transmettre le document | Must — pilote interne | Scénario BDD exécuté | — [Empreinte signée et horodatée, puis vérifiée publiquement](#empreinte-signee-et-horodatee-puis-verifiee-publiquement) |
 | `VS-035` | En tant que système, je veux produire un PDF/A et convertir les formats bureautiques | Must — pilote interne | Documentaire | — [Un Word déposé au portail est affiché ; la préparatrice y place initiales et signature où elle veut, puis la signataire signe](#un-word-depose-au-portail-est-affiche-la-preparatrice-y-place-initiales-et-signature-ou-elle-veut-puis-la-signataire-signe) |
 | `VS-036` | En tant que tiers, je veux vérifier un document signé ou une empreinte | Must — pilote interne | Scénario BDD exécuté | — [Empreinte signée et horodatée, puis vérifiée publiquement](#empreinte-signee-et-horodatee-puis-verifiee-publiquement)<br>— [Deux signatures manuscrites dans l'ordre, puis le document scellé et horodaté se vérifie publiquement](#deux-signatures-manuscrites-dans-lordre-puis-le-document-scelle-et-horodate-se-verifie-publiquement)<br>— [Préparée au portail sans placer de zone, l'enveloppe est signée à la main ; la signature figure sur le document scellé](#preparee-au-portail-sans-placer-de-zone-lenveloppe-est-signee-a-la-main-la-signature-figure-sur-le-document-scelle)<br>— [Un Word déposé au portail est affiché ; la préparatrice y place initiales et signature où elle veut, puis la signataire signe](#un-word-depose-au-portail-est-affiche-la-preparatrice-y-place-initiales-et-signature-ou-elle-veut-puis-la-signataire-signe) |
-| `VS-040` | En tant qu'invité, je veux ouvrir un lien sécurisé sans compte | Must — pilote interne | Scénario BDD exécuté | — [Du courriel d'invitation au consentement et au code, puis l'annulation invalide le lien](#du-courriel-dinvitation-au-consentement-et-au-code-puis-lannulation-invalide-le-lien)<br>✅ [Du lien reçu par courriel à la signature au clavier, accessible à chaque étape](#du-lien-recu-par-courriel-a-la-signature-au-clavier-accessible-a-chaque-etape)<br>— [Deux signatures manuscrites dans l'ordre, puis le document scellé et horodaté se vérifie publiquement](#deux-signatures-manuscrites-dans-lordre-puis-le-document-scelle-et-horodate-se-verifie-publiquement) |
+| `VS-040` | En tant qu'invité, je veux ouvrir un lien sécurisé sans compte | Must — pilote interne | Scénario BDD exécuté | — [Du courriel d'invitation au consentement et au code, puis l'annulation invalide le lien](#du-courriel-dinvitation-au-consentement-et-au-code-puis-lannulation-invalide-le-lien)<br>— [Du lien reçu par courriel à la signature au clavier, accessible à chaque étape](#du-lien-recu-par-courriel-a-la-signature-au-clavier-accessible-a-chaque-etape)<br>— [Deux signatures manuscrites dans l'ordre, puis le document scellé et horodaté se vérifie publiquement](#deux-signatures-manuscrites-dans-lordre-puis-le-document-scelle-et-horodate-se-verifie-publiquement) |
 | `VS-041` | En tant que signataire, je veux accepter un consentement explicite | Must — pilote interne | Scénario BDD exécuté | — [Du courriel d'invitation au consentement et au code, puis l'annulation invalide le lien](#du-courriel-dinvitation-au-consentement-et-au-code-puis-lannulation-invalide-le-lien)<br>— [Deux signatures manuscrites dans l'ordre, puis le document scellé et horodaté se vérifie publiquement](#deux-signatures-manuscrites-dans-lordre-puis-le-document-scelle-et-horodate-se-verifie-publiquement) |
 | `VS-042` | En tant que signataire au niveau renforcé, je veux recevoir un code par courriel ou SMS | Must — pilote interne | Scénario BDD exécuté | — [Du courriel d'invitation au consentement et au code, puis l'annulation invalide le lien](#du-courriel-dinvitation-au-consentement-et-au-code-puis-lannulation-invalide-le-lien)<br>— [La vérification d'identité par code est accessible, du choix du moyen à la saisie du code](#la-verification-didentite-par-code-est-accessible-du-choix-du-moyen-a-la-saisie-du-code) |
 | `VS-043` | En tant que signataire récurrent, je veux signer avec une clé d'accès (WebAuthn) | Must — pilote interne | À réaliser (story du backlog) | — [La vérification d'identité par code est accessible, du choix du moyen à la saisie du code](#la-verification-didentite-par-code-est-accessible-du-choix-du-moyen-a-la-saisie-du-code) |
 | `VS-044` | En tant qu'application cliente, je veux attester mon utilisateur déjà authentifié | Must — pilote interne | À réaliser (story du backlog) | — [Session intégrée éphémère, à usage unique, pour l'utilisateur attesté par l'application](#session-integree-ephemere-a-usage-unique-pour-lutilisateur-atteste-par-lapplication) |
 | `VS-045` | En tant que signataire, je veux refuser de signer, avec un motif facultatif | Must — pilote interne | À réaliser (story du backlog) | Sprint 8. Critères : Refus distinct d'une signature ; enveloppe `DECLINED` ; webhook `signer.declined` Origine : D1 US-055. |
 | `VS-046` | En tant qu'application cliente, je veux une session intégrée éphémère pour un signataire | Must — pilote interne | Scénario BDD exécuté | — [Session intégrée éphémère, à usage unique, pour l'utilisateur attesté par l'application](#session-integree-ephemere-a-usage-unique-pour-lutilisateur-atteste-par-lapplication)<br>— [L'application intègre la session, l'utilisateur signe, l'application est avisée](#lapplication-integre-la-session-lutilisateur-signe-lapplication-est-avisee) |
-| `VS-050` | En tant que signataire, je veux lire le document sur téléphone ou tablette | Must — pilote interne | À réaliser (story du backlog) | ✅ [Du lien reçu par courriel à la signature au clavier, accessible à chaque étape](#du-lien-recu-par-courriel-a-la-signature-au-clavier-accessible-a-chaque-etape) |
-| `VS-051` | En tant que signataire, je veux dessiner ma signature au doigt ou au stylet, l'effacer et recommencer | Must — pilote interne | À réaliser (story du backlog) | ✅ [Du lien reçu par courriel à la signature au clavier, accessible à chaque étape](#du-lien-recu-par-courriel-a-la-signature-au-clavier-accessible-a-chaque-etape)<br>— [Deux signatures manuscrites dans l'ordre, puis le document scellé et horodaté se vérifie publiquement](#deux-signatures-manuscrites-dans-lordre-puis-le-document-scelle-et-horodate-se-verifie-publiquement)<br>— [Préparée au portail sans placer de zone, l'enveloppe est signée à la main ; la signature figure sur le document scellé](#preparee-au-portail-sans-placer-de-zone-lenveloppe-est-signee-a-la-main-la-signature-figure-sur-le-document-scelle)<br>— [Un Word déposé au portail est affiché ; la préparatrice y place initiales et signature où elle veut, puis la signataire signe](#un-word-depose-au-portail-est-affiche-la-preparatrice-y-place-initiales-et-signature-ou-elle-veut-puis-la-signataire-signe) |
-| `VS-052` | En tant que signataire, je veux remplir les champs qui me sont assignés | Must — pilote interne | À réaliser (story du backlog) | ✅ [Du lien reçu par courriel à la signature au clavier, accessible à chaque étape](#du-lien-recu-par-courriel-a-la-signature-au-clavier-accessible-a-chaque-etape)<br>— [Deux signatures manuscrites dans l'ordre, puis le document scellé et horodaté se vérifie publiquement](#deux-signatures-manuscrites-dans-lordre-puis-le-document-scelle-et-horodate-se-verifie-publiquement) |
-| `VS-053` | En tant que signataire, je veux une interface accessible | Must — pilote interne | À réaliser (story du backlog) | — [L'administrateur de l'organisation consulte sa facturation, accessible à toutes les largeurs](#ladministrateur-de-lorganisation-consulte-sa-facturation-accessible-a-toutes-les-largeurs)<br>✅ [Du lien reçu par courriel à la signature au clavier, accessible à chaque étape](#du-lien-recu-par-courriel-a-la-signature-au-clavier-accessible-a-chaque-etape)<br>— [La vérification d'identité par code est accessible, du choix du moyen à la saisie du code](#la-verification-didentite-par-code-est-accessible-du-choix-du-moyen-a-la-saisie-du-code)<br>— [La vitrine présente la démonstration et reste accessible du téléphone au grand écran](#la-vitrine-presente-la-demonstration-et-reste-accessible-du-telephone-au-grand-ecran) |
-| `VS-054` | En tant que signataire, je veux l'interface en français ou en anglais | Must — pilote interne | À réaliser (story du backlog) | ✅ [Du lien reçu par courriel à la signature au clavier, accessible à chaque étape](#du-lien-recu-par-courriel-a-la-signature-au-clavier-accessible-a-chaque-etape) |
+| `VS-050` | En tant que signataire, je veux lire le document sur téléphone ou tablette | Must — pilote interne | À réaliser (story du backlog) | — [Du lien reçu par courriel à la signature au clavier, accessible à chaque étape](#du-lien-recu-par-courriel-a-la-signature-au-clavier-accessible-a-chaque-etape) |
+| `VS-051` | En tant que signataire, je veux dessiner ma signature au doigt ou au stylet, l'effacer et recommencer | Must — pilote interne | À réaliser (story du backlog) | — [Du lien reçu par courriel à la signature au clavier, accessible à chaque étape](#du-lien-recu-par-courriel-a-la-signature-au-clavier-accessible-a-chaque-etape)<br>— [Deux signatures manuscrites dans l'ordre, puis le document scellé et horodaté se vérifie publiquement](#deux-signatures-manuscrites-dans-lordre-puis-le-document-scelle-et-horodate-se-verifie-publiquement)<br>— [Préparée au portail sans placer de zone, l'enveloppe est signée à la main ; la signature figure sur le document scellé](#preparee-au-portail-sans-placer-de-zone-lenveloppe-est-signee-a-la-main-la-signature-figure-sur-le-document-scelle)<br>— [Un Word déposé au portail est affiché ; la préparatrice y place initiales et signature où elle veut, puis la signataire signe](#un-word-depose-au-portail-est-affiche-la-preparatrice-y-place-initiales-et-signature-ou-elle-veut-puis-la-signataire-signe) |
+| `VS-052` | En tant que signataire, je veux remplir les champs qui me sont assignés | Must — pilote interne | À réaliser (story du backlog) | — [Du lien reçu par courriel à la signature au clavier, accessible à chaque étape](#du-lien-recu-par-courriel-a-la-signature-au-clavier-accessible-a-chaque-etape)<br>— [Deux signatures manuscrites dans l'ordre, puis le document scellé et horodaté se vérifie publiquement](#deux-signatures-manuscrites-dans-lordre-puis-le-document-scelle-et-horodate-se-verifie-publiquement) |
+| `VS-053` | En tant que signataire, je veux une interface accessible | Must — pilote interne | À réaliser (story du backlog) | — [L'administrateur de l'organisation consulte sa facturation, accessible à toutes les largeurs](#ladministrateur-de-lorganisation-consulte-sa-facturation-accessible-a-toutes-les-largeurs)<br>— [Du lien reçu par courriel à la signature au clavier, accessible à chaque étape](#du-lien-recu-par-courriel-a-la-signature-au-clavier-accessible-a-chaque-etape)<br>— [La vérification d'identité par code est accessible, du choix du moyen à la saisie du code](#la-verification-didentite-par-code-est-accessible-du-choix-du-moyen-a-la-saisie-du-code)<br>— [La vitrine présente la démonstration et reste accessible du téléphone au grand écran](#la-vitrine-presente-la-demonstration-et-reste-accessible-du-telephone-au-grand-ecran) |
+| `VS-054` | En tant que signataire, je veux l'interface en français ou en anglais | Must — pilote interne | À réaliser (story du backlog) | — [Du lien reçu par courriel à la signature au clavier, accessible à chaque étape](#du-lien-recu-par-courriel-a-la-signature-au-clavier-accessible-a-chaque-etape) |
 | `VS-055` | En tant qu'application cliente, je veux intégrer la signature dans ma page (`@vinasign/embed`) | Must — pilote interne | À réaliser (story du backlog) | — [L'application intègre la session, l'utilisateur signe, l'application est avisée](#lapplication-integre-la-session-lutilisateur-signe-lapplication-est-avisee) |
-| `VS-070` | En tant que système, je veux finaliser le document de façon idempotente | Must — pilote interne | À réaliser (story du backlog) | ✅ [Du lien reçu par courriel à la signature au clavier, accessible à chaque étape](#du-lien-recu-par-courriel-a-la-signature-au-clavier-accessible-a-chaque-etape)<br>— [Deux signatures manuscrites dans l'ordre, puis le document scellé et horodaté se vérifie publiquement](#deux-signatures-manuscrites-dans-lordre-puis-le-document-scelle-et-horodate-se-verifie-publiquement)<br>— [Préparée au portail sans placer de zone, l'enveloppe est signée à la main ; la signature figure sur le document scellé](#preparee-au-portail-sans-placer-de-zone-lenveloppe-est-signee-a-la-main-la-signature-figure-sur-le-document-scelle)<br>— [Un Word déposé au portail est affiché ; la préparatrice y place initiales et signature où elle veut, puis la signataire signe](#un-word-depose-au-portail-est-affiche-la-preparatrice-y-place-initiales-et-signature-ou-elle-veut-puis-la-signataire-signe) |
-| `VS-071` | En tant qu'auditeur, je veux un journal de preuve inaltérable | Must — pilote interne | À réaliser (story du backlog) | ✅ [Du lien reçu par courriel à la signature au clavier, accessible à chaque étape](#du-lien-recu-par-courriel-a-la-signature-au-clavier-accessible-a-chaque-etape) |
-| `VS-072` | En tant qu'expéditeur, je veux un certificat de réalisation | Must — pilote interne | À réaliser (story du backlog) | ✅ [Du lien reçu par courriel à la signature au clavier, accessible à chaque étape](#du-lien-recu-par-courriel-a-la-signature-au-clavier-accessible-a-chaque-etape)<br>— [Deux signatures manuscrites dans l'ordre, puis le document scellé et horodaté se vérifie publiquement](#deux-signatures-manuscrites-dans-lordre-puis-le-document-scelle-et-horodate-se-verifie-publiquement) |
-| `VS-073` | En tant qu'auditeur, je veux exporter le dossier de preuve | Must — pilote interne | À réaliser (story du backlog) | ✅ [Du lien reçu par courriel à la signature au clavier, accessible à chaque étape](#du-lien-recu-par-courriel-a-la-signature-au-clavier-accessible-a-chaque-etape)<br>— [Deux signatures manuscrites dans l'ordre, puis le document scellé et horodaté se vérifie publiquement](#deux-signatures-manuscrites-dans-lordre-puis-le-document-scelle-et-horodate-se-verifie-publiquement) |
+| `VS-070` | En tant que système, je veux finaliser le document de façon idempotente | Must — pilote interne | À réaliser (story du backlog) | — [Du lien reçu par courriel à la signature au clavier, accessible à chaque étape](#du-lien-recu-par-courriel-a-la-signature-au-clavier-accessible-a-chaque-etape)<br>— [Deux signatures manuscrites dans l'ordre, puis le document scellé et horodaté se vérifie publiquement](#deux-signatures-manuscrites-dans-lordre-puis-le-document-scelle-et-horodate-se-verifie-publiquement)<br>— [Préparée au portail sans placer de zone, l'enveloppe est signée à la main ; la signature figure sur le document scellé](#preparee-au-portail-sans-placer-de-zone-lenveloppe-est-signee-a-la-main-la-signature-figure-sur-le-document-scelle)<br>— [Un Word déposé au portail est affiché ; la préparatrice y place initiales et signature où elle veut, puis la signataire signe](#un-word-depose-au-portail-est-affiche-la-preparatrice-y-place-initiales-et-signature-ou-elle-veut-puis-la-signataire-signe) |
+| `VS-071` | En tant qu'auditeur, je veux un journal de preuve inaltérable | Must — pilote interne | À réaliser (story du backlog) | — [Du lien reçu par courriel à la signature au clavier, accessible à chaque étape](#du-lien-recu-par-courriel-a-la-signature-au-clavier-accessible-a-chaque-etape) |
+| `VS-072` | En tant qu'expéditeur, je veux un certificat de réalisation | Must — pilote interne | À réaliser (story du backlog) | — [Du lien reçu par courriel à la signature au clavier, accessible à chaque étape](#du-lien-recu-par-courriel-a-la-signature-au-clavier-accessible-a-chaque-etape)<br>— [Deux signatures manuscrites dans l'ordre, puis le document scellé et horodaté se vérifie publiquement](#deux-signatures-manuscrites-dans-lordre-puis-le-document-scelle-et-horodate-se-verifie-publiquement) |
+| `VS-073` | En tant qu'auditeur, je veux exporter le dossier de preuve | Must — pilote interne | À réaliser (story du backlog) | — [Du lien reçu par courriel à la signature au clavier, accessible à chaque étape](#du-lien-recu-par-courriel-a-la-signature-au-clavier-accessible-a-chaque-etape)<br>— [Deux signatures manuscrites dans l'ordre, puis le document scellé et horodaté se vérifie publiquement](#deux-signatures-manuscrites-dans-lordre-puis-le-document-scelle-et-horodate-se-verifie-publiquement) |
 | `VS-080` | En tant que signataire, je veux recevoir l'invitation et la confirmation par courriel | Must — pilote interne | Scénario BDD exécuté | — [Du courriel d'invitation au consentement et au code, puis l'annulation invalide le lien](#du-courriel-dinvitation-au-consentement-et-au-code-puis-lannulation-invalide-le-lien) |
 | `VS-081` | En tant que signataire, je veux recevoir mon code par SMS | Must — pilote interne | Documentaire | Téléphone chiffré (AES-GCM), code par SMS via la boîte d'envoi et le simulateur ; simulateur refusé en production. |
 | `VS-082` | En tant qu'expéditeur, je veux des relances et une échéance | Must — pilote interne | Documentaire | Relance après la fréquence, lien réémis (ancien révoqué), arrêt au maximum (plafond 10) ; aucun courriel pour une enveloppe annulée. |
@@ -85,7 +85,7 @@
 | `VS-121` | En tant qu'organisation, je veux souscrire et payer un plan | Should — V1 commerciale | À réaliser (story du backlog) | — [L'écran de connexion du portail est accessible à toutes les largeurs](#lecran-de-connexion-du-portail-est-accessible-a-toutes-les-largeurs)<br>— [Un compte sans le rôle requis est informé à l'écran de connexion, accessible à toutes les largeurs](#un-compte-sans-le-role-requis-est-informe-a-lecran-de-connexion-accessible-a-toutes-les-largeurs)<br>— [L'administrateur de l'organisation consulte sa facturation, accessible à toutes les largeurs](#ladministrateur-de-lorganisation-consulte-sa-facturation-accessible-a-toutes-les-largeurs) |
 | `VS-122` | En tant que prospect, je veux créer mon organisation en libre-service | Should — V1 commerciale | À réaliser (story du backlog) | — [Les étapes d'une inscription en libre-service exigent le jeton reçu par courriel](#les-etapes-dune-inscription-en-libre-service-exigent-le-jeton-recu-par-courriel)<br>— [Le formulaire d'inscription est accessible à toutes les largeurs](#le-formulaire-dinscription-est-accessible-a-toutes-les-largeurs) |
 | `VS-123` | En tant qu'organisation, je veux personnaliser la marque | Should — V1 commerciale | Scénario BDD exécuté | — [L'administrateur définit la marque de son organisation ; contraste calculé, écran accessible dans chaque état](#ladministrateur-definit-la-marque-de-son-organisation-contraste-calcule-ecran-accessible-dans-chaque-etat) |
-| `VS-124` | En tant que client, je veux une page d'état et des SLO publiés | Should — V1 commerciale | À réaliser (story du backlog) | — [L'état du service se consulte sans authentification](#letat-du-service-se-consulte-sans-authentification)<br>— [La page d'état reste accessible à toutes les largeurs](#la-page-detat-reste-accessible-a-toutes-les-largeurs) |
+| `VS-124` | En tant que client, je veux une page d'état et des SLO publiés | Should — V1 commerciale | À réaliser (story du backlog) | — [L'état du service se consulte sans authentification](#letat-du-service-se-consulte-sans-authentification)<br>— [La page d'état reste accessible à toutes les largeurs](#la-page-detat-reste-accessible-a-toutes-les-largeurs)<br>— [La disponibilité mesurée est publiée à côté des cibles, avec sa méthode](#la-disponibilite-mesuree-est-publiee-a-cote-des-cibles-avec-sa-methode) |
 | `VS-125` | En tant que développeur .NET, je veux un SDK | Should — V1 commerciale | À réaliser (story du backlog) | Sprint 15. Critères : .NET 8 ; tests de contrat Origine : D2 E15-11. |
 | `VS-130` | En tant que signataire, je veux une signature avancée avec un certificat personnel | Could — V2 | Documentaire | Signature PAdES personnelle apposée quand le signataire agit, en révision incrémentale, puis scellée par-dessus (VS-ADR-013) : 3 scénarios Cucumber du serveur sur la chaîne réelle (SoftHSM2, AC d'essai), signatures vérifiées dans le document final ; parcours du signataire éprouvé par ses specs. |
 | `VS-131` | En tant qu'organisation, je veux exiger une vérification d'identité | Could — V2 | À réaliser (story du backlog) | — [Un rappel non signé par le fournisseur est refusé](#un-rappel-non-signe-par-le-fournisseur-est-refuse) |
@@ -95,15 +95,16 @@
 | `VS-135` | En tant que direction, je veux SOC 2 Type II puis ISO 27001 | Could — V2 | À réaliser (story du backlog) | Critères : Période d'observation ; audit externe |
 | `VS-157` | En tant qu'organisation, je veux choisir mon fournisseur de confiance | Confiance avancée — V2 | Scénario BDD exécuté | — [L'administrateur de l'organisation choisit son fournisseur de confiance, écran accessible à toutes les largeurs](#ladministrateur-de-lorganisation-choisit-son-fournisseur-de-confiance-ecran-accessible-a-toutes-les-largeurs) |
 | `VS-165` | En tant que client, je veux horodater mes propres documents | Confiance avancée — V2 | Scénario BDD exécuté | — [L'administrateur de l'organisation suit l'horodatage de ses applications, écran accessible à toutes les largeurs](#ladministrateur-de-lorganisation-suit-lhorodatage-de-ses-applications-ecran-accessible-a-toutes-les-largeurs)<br>— [Sans le rôle d'administrateur, l'écran d'horodatage n'est pas offert](#sans-le-role-dadministrateur-lecran-dhorodatage-nest-pas-offert) |
-| `VS-171` | En tant qu'organisation, je veux un cachet émis par l'AC Vina | Confiance avancée — V2 | Scénario BDD exécuté | — [L'opérateur d'enregistrement ouvre ses demandes de cachet, accessibles à toutes les largeurs](#loperateur-denregistrement-ouvre-ses-demandes-de-cachet-accessibles-a-toutes-les-largeurs)<br>— [Sans MFA, le rôle d'opérateur n'est pas accordé et l'écran reste fermé](#sans-mfa-le-role-doperateur-nest-pas-accorde-et-lecran-reste-ferme) |
+| `VS-171` | En tant qu'organisation, je veux un cachet émis par l'AC Vina | Confiance avancée — V2 | Scénario BDD exécuté | — [L'opérateur d'enregistrement ouvre ses demandes de cachet, accessibles à toutes les largeurs](#loperateur-denregistrement-ouvre-ses-demandes-de-cachet-accessibles-a-toutes-les-largeurs)<br>— [Sans MFA, le rôle d'opérateur n'est pas accordé et l'écran reste fermé](#sans-mfa-le-role-doperateur-nest-pas-accorde-et-lecran-reste-ferme)<br>— [Demande à approuver : tout ce qu'il faut pour décider, refus exigeant un motif](#demande-a-approuver-tout-ce-quil-faut-pour-decider-refus-exigeant-un-motif) |
 | `VS-175` | En tant que vérificateur, je veux trouver les ancres Vina | Confiance avancée — V2 | Scénario BDD exécuté | — [La page publique des ancres de confiance est accessible à toutes les largeurs](#la-page-publique-des-ancres-de-confiance-est-accessible-a-toutes-les-largeurs)<br>— [La navigation publique mène aux ancres de confiance, comme à la vérification d'un document](#la-navigation-publique-mene-aux-ancres-de-confiance-comme-a-la-verification-dun-document)<br>— [Sur téléphone, la page des ancres reste accessible sans défilement latéral](#sur-telephone-la-page-des-ancres-reste-accessible-sans-defilement-lateral) |
-| `VS-172` | En tant qu'opérateur d'enregistrement, je veux approuver les demandes | Confiance avancée — V2 | Scénario BDD exécuté | — [L'opérateur d'enregistrement ouvre ses demandes de cachet, accessibles à toutes les largeurs](#loperateur-denregistrement-ouvre-ses-demandes-de-cachet-accessibles-a-toutes-les-largeurs)<br>— [Sans MFA, le rôle d'opérateur n'est pas accordé et l'écran reste fermé](#sans-mfa-le-role-doperateur-nest-pas-accorde-et-lecran-reste-ferme) |
-| `VS-191` | En tant que destinataire, je veux vérifier un document en ligne | Confiance avancée — V2 | Scénario BDD exécuté | — [Le dépôt d'un document est accessible à toutes les largeurs](#le-depot-dun-document-est-accessible-a-toutes-les-largeurs)<br>— [Un PDF sans signature reçoit un verdict clair, et le résultat reste accessible](#un-pdf-sans-signature-recoit-un-verdict-clair-et-le-resultat-reste-accessible) |
-| `VS-155` | En tant qu'auditeur, je veux un journal des opérations de confiance | Confiance avancée — V2 | Scénario BDD exécuté | — [Journal chaîné, filtrable et exportable, accessible à toutes les largeurs](#journal-chaine-filtrable-et-exportable-accessible-a-toutes-les-largeurs)<br>— [L'auditeur interne lit le journal mais ne révoque pas](#lauditeur-interne-lit-le-journal-mais-ne-revoque-pas) |
-| `VS-156` | En tant qu'officier de sécurité, je veux le double contrôle | Confiance avancée — V2 | Scénario BDD exécuté | — [Saisie d'une révocation : certificat retrouvé, motif du référentiel, date exigée par le motif](#saisie-dune-revocation-certificat-retrouve-motif-du-referentiel-date-exigee-par-le-motif)<br>— [Second contrôle : la seconde personne relit puis confirme](#second-controle-la-seconde-personne-relit-puis-confirme) |
+| `VS-172` | En tant qu'opérateur d'enregistrement, je veux approuver les demandes | Confiance avancée — V2 | Scénario BDD exécuté | — [L'opérateur d'enregistrement ouvre ses demandes de cachet, accessibles à toutes les largeurs](#loperateur-denregistrement-ouvre-ses-demandes-de-cachet-accessibles-a-toutes-les-largeurs)<br>— [Sans MFA, le rôle d'opérateur n'est pas accordé et l'écran reste fermé](#sans-mfa-le-role-doperateur-nest-pas-accorde-et-lecran-reste-ferme)<br>— [Demande à approuver : tout ce qu'il faut pour décider, refus exigeant un motif](#demande-a-approuver-tout-ce-quil-faut-pour-decider-refus-exigeant-un-motif)<br>— [Qui demande n'approuve pas : le bandeau le dit avant le clic](#qui-demande-napprouve-pas-le-bandeau-le-dit-avant-le-clic) |
+| `VS-191` | En tant que destinataire, je veux vérifier un document en ligne | Confiance avancée — V2 | Scénario BDD exécuté | — [Le dépôt d'un document est accessible à toutes les largeurs](#le-depot-dun-document-est-accessible-a-toutes-les-largeurs)<br>— [Un PDF sans signature reçoit un verdict clair, et le résultat reste accessible](#un-pdf-sans-signature-recoit-un-verdict-clair-et-le-resultat-reste-accessible)<br>— [Après un résultat, le rapport PDF se télécharge, et l'écran reste accessible](#apres-un-resultat-le-rapport-pdf-se-telecharge-et-lecran-reste-accessible) |
+| `VS-155` | En tant qu'auditeur, je veux un journal des opérations de confiance | Confiance avancée — V2 | Scénario BDD exécuté | — [Journal chaîné, ancré, filtrable et exportable signé, accessible à toutes les largeurs](#journal-chaine-ancre-filtrable-et-exportable-signe-accessible-a-toutes-les-largeurs)<br>— [Vérifier un export intègre : le verdict est annoncé, avec le sceau et les jetons d'ancrage contrôlés](#verifier-un-export-integre-le-verdict-est-annonce-avec-le-sceau-et-les-jetons-dancrage-controles)<br>— [Vérifier un export altéré : une alerte nomme l'entrée rompue et dit quoi faire](#verifier-un-export-altere-une-alerte-nomme-lentree-rompue-et-dit-quoi-faire)<br>— [L'auditeur interne lit le journal mais ne révoque pas](#lauditeur-interne-lit-le-journal-mais-ne-revoque-pas)<br>— [Ouvrir l'incident depuis la carte du site qui n'émet plus : cause du référentiel, procédure de la clé](#ouvrir-lincident-depuis-la-carte-du-site-qui-nemet-plus-cause-du-referentiel-procedure-de-la-cle) |
+| `VS-156` | En tant qu'officier de sécurité, je veux le double contrôle | Confiance avancée — V2 | Scénario BDD exécuté | — [Saisie d'une révocation : certificat retrouvé, motif du référentiel, date exigée par le motif](#saisie-dune-revocation-certificat-retrouve-motif-du-referentiel-date-exigee-par-le-motif)<br>— [Second contrôle : la seconde personne relit puis confirme](#second-controle-la-seconde-personne-relit-puis-confirme)<br>— [Demande à approuver : tout ce qu'il faut pour décider, refus exigeant un motif](#demande-a-approuver-tout-ce-quil-faut-pour-decider-refus-exigeant-un-motif)<br>— [Qui demande n'approuve pas : le bandeau le dit avant le clic](#qui-demande-napprouve-pas-le-bandeau-le-dit-avant-le-clic) |
 | `VS-161` | En tant qu'auditeur, je veux un temps traçable à UTC | Confiance avancée — V2 | Scénario BDD exécuté | — [Supervision nominale, deux sites, accessible à toutes les largeurs](#supervision-nominale-deux-sites-accessible-a-toutes-les-largeurs)<br>— [Dérive d'horloge du site B : l'émission suspendue est annoncée en alerte](#derive-dhorloge-du-site-b-lemission-suspendue-est-annoncee-en-alerte) |
 | `VS-164` | En tant qu'exploitant, je veux une TSA disponible et rapide | Confiance avancée — V2 | Scénario BDD exécuté | — [Sans services de confiance raccordés, la console le dit](#sans-services-de-confiance-raccordes-la-console-le-dit)<br>— [Supervision nominale, deux sites, accessible à toutes les largeurs](#supervision-nominale-deux-sites-accessible-a-toutes-les-largeurs)<br>— [Dérive d'horloge du site B : l'émission suspendue est annoncée en alerte](#derive-dhorloge-du-site-b-lemission-suspendue-est-annoncee-en-alerte) |
 | `VS-174` | En tant qu'officier de sécurité, je veux révoquer un certificat | Confiance avancée — V2 | Scénario BDD exécuté | — [Saisie d'une révocation : certificat retrouvé, motif du référentiel, date exigée par le motif](#saisie-dune-revocation-certificat-retrouve-motif-du-referentiel-date-exigee-par-le-motif)<br>— [Second contrôle : la seconde personne relit puis confirme](#second-controle-la-seconde-personne-relit-puis-confirme) |
+| `VS-206` | En tant qu'officier de sécurité, je veux un plan de compromission | Confiance avancée — V2 | Scénario BDD exécuté | — [Ouvrir l'incident depuis la carte du site qui n'émet plus : cause du référentiel, procédure de la clé](#ouvrir-lincident-depuis-la-carte-du-site-qui-nemet-plus-cause-du-referentiel-procedure-de-la-cle) |
 
 ## Exigences non éprouvées par un scénario
 
@@ -487,14 +488,14 @@ Quand je me connecte au portail avec MFA en tant que "${operateur}"
 Alors je ne vois pas le lien "Horodatage"
 ```
 
-### Confiance — console d'exploitation (supervision, révocation à double contrôle, journal)
+### Confiance — console d'exploitation (supervision, incidents, demandes, révocation à double contrôle, journal)
 
-La console de l'ICP Vina, sur son origine propre, est réservée aux rôles de la plateforme accordés après une authentification multifacteur. Elle dit si Vina peut signer, horodater et répondre sur le statut des certificats ; une révocation y exige deux personnes ; le journal chaîné s'y consulte et s'exporte. Les états des maquettes (docs/maquettes/confiance, écrans 01, 03 et 04) sont rendus par des réponses de maquette des services de confiance ; connexion, rôles et référentiels de la plateforme restent ceux du serveur. Le parcours réel est éprouvé par les scénarios serveur et ceux des services de confiance.
+La console de l'ICP Vina, sur son origine propre, est réservée aux rôles de la plateforme accordés après une authentification multifacteur. Elle dit si Vina peut signer, horodater et répondre sur le statut des certificats ; une révocation y exige deux personnes ; le journal chaîné s'y consulte et s'exporte. Les états des maquettes (docs/maquettes/confiance, écrans 01 à 04) sont rendus par des réponses de maquette des services de confiance ; connexion, rôles et référentiels de la plateforme restent ceux du serveur. Le parcours réel est éprouvé par les scénarios serveur et ceux des services de confiance.
 
 #### Sans services de confiance raccordés, la console le dit
 
 - **Résultat de la dernière exécution :** — non exécuté
-- **Fonctionnalité :** Confiance — console d'exploitation (supervision, révocation à double contrôle, journal) (`bdd/features/confiance/03-console-de-la-confiance.feature`)
+- **Fonctionnalité :** Confiance — console d'exploitation (supervision, incidents, demandes, révocation à double contrôle, journal) (`bdd/features/confiance/03-console-de-la-confiance.feature`)
 - **Exigences éprouvées :** `VS-164`
 
 ```gherkin
@@ -507,7 +508,7 @@ Et l'écran est accessible, sans débordement ni superposition
 #### Supervision nominale, deux sites, accessible à toutes les largeurs
 
 - **Résultat de la dernière exécution :** — non exécuté
-- **Fonctionnalité :** Confiance — console d'exploitation (supervision, révocation à double contrôle, journal) (`bdd/features/confiance/03-console-de-la-confiance.feature`)
+- **Fonctionnalité :** Confiance — console d'exploitation (supervision, incidents, demandes, révocation à double contrôle, journal) (`bdd/features/confiance/03-console-de-la-confiance.feature`)
 - **Exigences éprouvées :** `VS-164`, `VS-161`
 
 ```gherkin
@@ -522,7 +523,7 @@ Et l'écran est accessible à 390, 768, 1280 et 1680 px de large
 #### Dérive d'horloge du site B : l'émission suspendue est annoncée en alerte
 
 - **Résultat de la dernière exécution :** — non exécuté
-- **Fonctionnalité :** Confiance — console d'exploitation (supervision, révocation à double contrôle, journal) (`bdd/features/confiance/03-console-de-la-confiance.feature`)
+- **Fonctionnalité :** Confiance — console d'exploitation (supervision, incidents, demandes, révocation à double contrôle, journal) (`bdd/features/confiance/03-console-de-la-confiance.feature`)
 - **Exigences éprouvées :** `VS-164`, `VS-161`
 
 ```gherkin
@@ -536,7 +537,7 @@ Et l'écran est accessible à 390, 768, 1280 et 1680 px de large
 #### Saisie d'une révocation : certificat retrouvé, motif du référentiel, date exigée par le motif
 
 - **Résultat de la dernière exécution :** — non exécuté
-- **Fonctionnalité :** Confiance — console d'exploitation (supervision, révocation à double contrôle, journal) (`bdd/features/confiance/03-console-de-la-confiance.feature`)
+- **Fonctionnalité :** Confiance — console d'exploitation (supervision, incidents, demandes, révocation à double contrôle, journal) (`bdd/features/confiance/03-console-de-la-confiance.feature`)
 - **Exigences éprouvées :** `VS-174`, `VS-156`
 
 ```gherkin
@@ -556,7 +557,7 @@ Et l'écran est accessible, sans débordement ni superposition
 #### Second contrôle : la seconde personne relit puis confirme
 
 - **Résultat de la dernière exécution :** — non exécuté
-- **Fonctionnalité :** Confiance — console d'exploitation (supervision, révocation à double contrôle, journal) (`bdd/features/confiance/03-console-de-la-confiance.feature`)
+- **Fonctionnalité :** Confiance — console d'exploitation (supervision, incidents, demandes, révocation à double contrôle, journal) (`bdd/features/confiance/03-console-de-la-confiance.feature`)
 - **Exigences éprouvées :** `VS-174`, `VS-156`
 
 ```gherkin
@@ -572,25 +573,61 @@ Alors je vois "Révocation confirmée par M. Roy"
 Et l'écran est accessible, sans débordement ni superposition
 ```
 
-#### Journal chaîné, filtrable et exportable, accessible à toutes les largeurs
+#### Journal chaîné, ancré, filtrable et exportable signé, accessible à toutes les largeurs
 
 - **Résultat de la dernière exécution :** — non exécuté
-- **Fonctionnalité :** Confiance — console d'exploitation (supervision, révocation à double contrôle, journal) (`bdd/features/confiance/03-console-de-la-confiance.feature`)
+- **Fonctionnalité :** Confiance — console d'exploitation (supervision, incidents, demandes, révocation à double contrôle, journal) (`bdd/features/confiance/03-console-de-la-confiance.feature`)
 - **Exigences éprouvées :** `VS-155`
 
 ```gherkin
 Quand je me connecte à la console avec MFA en tant que "${officier}"
 Et j'ouvre la console sur "/journal"
 Alors je vois "Chaîne intègre"
-Et je vois "Aucun ancrage par un jeton VinaSign Time n'est encore enregistré"
-Et je vois le bouton "Exporter (JSON chaîné)"
+Et je vois "Dernier ancrage par un jeton VinaSign Time"
+Et je vois le bouton "Exporter (JSON signé)"
+Et je vois "Vérifier un export"
+Et l'écran est accessible à 390, 768, 1280 et 1680 px de large
+```
+
+#### Vérifier un export intègre : le verdict est annoncé, avec le sceau et les jetons d'ancrage contrôlés
+
+- **Résultat de la dernière exécution :** — non exécuté
+- **Fonctionnalité :** Confiance — console d'exploitation (supervision, incidents, demandes, révocation à double contrôle, journal) (`bdd/features/confiance/03-console-de-la-confiance.feature`)
+- **Exigences éprouvées :** `VS-155`
+
+```gherkin
+Quand je me connecte à la console avec MFA en tant que "${officier}"
+Et j'ouvre la console sur "/journal"
+Et je clique sur "Vérifier l'export"
+Alors je vois "Aucun fichier choisi"
+Quand je joins l'export du journal "journal-confiance.json" dans le champ "Fichier d'export"
+Et je clique sur "Vérifier l'export"
+Alors je vois "Export intègre"
+Et je vois "Export scellé par VinaSign Time"
+Et je vois "Jetons d'ancrage contrôlés"
+Et l'écran est accessible à 390, 768, 1280 et 1680 px de large
+```
+
+#### Vérifier un export altéré : une alerte nomme l'entrée rompue et dit quoi faire
+
+- **Résultat de la dernière exécution :** — non exécuté
+- **Fonctionnalité :** Confiance — console d'exploitation (supervision, incidents, demandes, révocation à double contrôle, journal) (`bdd/features/confiance/03-console-de-la-confiance.feature`)
+- **Exigences éprouvées :** `VS-155`
+
+```gherkin
+Quand je me connecte à la console avec MFA en tant que "${officier}"
+Et j'ouvre la console sur "/journal"
+Et je joins l'export du journal "journal-confiance.json" dans le champ "Fichier d'export"
+Et je clique sur "Vérifier l'export"
+Alors je vois "Export altéré : chaîne rompue à l'entrée n° 18410"
+Et je vois "réexportez le journal depuis la console et ouvrez un incident de sécurité"
 Et l'écran est accessible à 390, 768, 1280 et 1680 px de large
 ```
 
 #### L'auditeur interne lit le journal mais ne révoque pas
 
 - **Résultat de la dernière exécution :** — non exécuté
-- **Fonctionnalité :** Confiance — console d'exploitation (supervision, révocation à double contrôle, journal) (`bdd/features/confiance/03-console-de-la-confiance.feature`)
+- **Fonctionnalité :** Confiance — console d'exploitation (supervision, incidents, demandes, révocation à double contrôle, journal) (`bdd/features/confiance/03-console-de-la-confiance.feature`)
 - **Exigences éprouvées :** `VS-155`
 
 ```gherkin
@@ -599,6 +636,70 @@ Quand je me connecte à la console avec MFA en tant que "${auditeur}"
 Et j'ouvre la console sur "/supervision"
 Alors je vois le lien "Journal"
 Et je ne vois pas le lien "Révocations"
+```
+
+#### Ouvrir l'incident depuis la carte du site qui n'émet plus : cause du référentiel, procédure de la clé
+
+- **Résultat de la dernière exécution :** — non exécuté
+- **Fonctionnalité :** Confiance — console d'exploitation (supervision, incidents, demandes, révocation à double contrôle, journal) (`bdd/features/confiance/03-console-de-la-confiance.feature`)
+- **Exigences éprouvées :** `VS-206`, `VS-155`
+
+```gherkin
+Quand je me connecte à la console avec MFA en tant que "${officier}"
+Et j'ouvre la console sur "/supervision"
+Alors je vois "Incidents de sécurité ouverts"
+Et je vois "Dérive de l'horloge d'un site"
+Quand je clique sur "Ouvrir l'incident"
+Alors je vois "rien n'est publié sur la page d'état"
+Et l'écran est accessible à 390, 768, 1280 et 1680 px de large
+Quand je clique sur "Déclarer l'incident"
+Alors je vois "Choisissez la cause de l'incident."
+Et l'écran est accessible, sans débordement ni superposition
+Quand je clique sur "Compromission d'une clé d'unité d'horodatage"
+Et je saisis "Écart de 142 ms constaté sur le site B." dans le champ "Constat"
+Et je clique sur "Déclarer l'incident"
+Alors je vois "Incident ouvert et consigné au journal."
+Et je vois "suivez maintenant la"
+Et l'écran est accessible à 390, 768, 1280 et 1680 px de large
+```
+
+#### Demande à approuver : tout ce qu'il faut pour décider, refus exigeant un motif
+
+- **Résultat de la dernière exécution :** — non exécuté
+- **Fonctionnalité :** Confiance — console d'exploitation (supervision, incidents, demandes, révocation à double contrôle, journal) (`bdd/features/confiance/03-console-de-la-confiance.feature`)
+- **Exigences éprouvées :** `VS-171`, `VS-172`, `VS-156`
+
+```gherkin
+Et les services de confiance répondent comme la maquette "a-approuver"
+Quand je me connecte à la console avec MFA en tant que "${operateur}"
+Et j'ouvre la console sur "/demandes"
+Alors je vois "3 demandes attendent une décision."
+Et l'écran est accessible à 390, 768, 1280 et 1680 px de large
+Quand je clique sur "Clinique Rivière-Claire"
+Alors je vois "Nom distinctif demandé"
+Et je vois "Générée dans le module matériel (HSM), non exportable"
+Et je vois le bouton "Approuver et émettre"
+Et l'écran est accessible à 390, 768, 1280 et 1680 px de large
+Quand je clique sur "Refuser"
+Alors je vois "Choisissez le motif du refus."
+Et l'écran est accessible, sans débordement ni superposition
+Quand je clique sur "Approuver et émettre"
+Alors je vois "Demande approuvée : le cachet est émis."
+```
+
+#### Qui demande n'approuve pas : le bandeau le dit avant le clic
+
+- **Résultat de la dernière exécution :** — non exécuté
+- **Fonctionnalité :** Confiance — console d'exploitation (supervision, incidents, demandes, révocation à double contrôle, journal) (`bdd/features/confiance/03-console-de-la-confiance.feature`)
+- **Exigences éprouvées :** `VS-172`, `VS-156`
+
+```gherkin
+Et les services de confiance répondent comme la maquette "meme-personne"
+Quand je me connecte à la console avec MFA en tant que "${operateur}"
+Et j'ouvre la console sur "/demandes/{demande}"
+Alors je vois "Vous avez saisi cette demande : un autre opérateur doit la décider"
+Et le bouton "Approuver et émettre" est désactivé
+Et l'écran est accessible à 390, 768, 1280 et 1680 px de large
 ```
 
 ### Enveloppes et documents
@@ -900,7 +1001,7 @@ Le signataire ouvre le lien reçu, consent à signer électroniquement, lit le d
 
 #### Du lien reçu par courriel à la signature au clavier, accessible à chaque étape
 
-- **Résultat de la dernière exécution :** ✅ réussi
+- **Résultat de la dernière exécution :** — non exécuté
 - **Fonctionnalité :** Signataire — lire, remplir et signer à l'écran (`bdd/features/signataire/03-parcours-ecran.feature`)
 - **Exigences éprouvées :** `VS-040`, `VS-050`, `VS-051`, `VS-052`, `VS-053`, `VS-054`, `VS-070`, `VS-071`, `VS-072`, `VS-073`
 
@@ -1367,6 +1468,30 @@ Quand j'ouvre l'écran "Portail — état du service"
 Alors l'écran est accessible à 390, 768, 1280 et 1680 px de large
 ```
 
+#### La disponibilité mesurée est publiée à côté des cibles, avec sa méthode
+
+- **Résultat de la dernière exécution :** — non exécuté
+- **Fonctionnalité :** Socle — page d'état et objectifs de service (VS-124) (`bdd/features/socle/02-etat-du-service.feature`)
+- **Exigences éprouvées :** `VS-124`
+
+```gherkin
+Quand j'exécute le cas "etat.mesures"
+Alors la plateforme se comporte comme attendu
+Quand j'ouvre l'écran "Portail — état du service"
+Alors je vois "Disponibilité mesurée"
+Et je vois "Période observée"
+Et je vois "Méthode de mesure :"
+```
+
+**Cas `etat.mesures`** — La disponibilité mesurée de chaque composant est publiée à côté des objectifs de disponibilité (VS-124) : période observée, méthode de mesure libellée par son référentiel ; objectif, méthode et composant sont découverts dans la réponse, puis retrouvés dans leurs référentiels *(données : `bdd/donnees/socle.json` ; profil : visiteur)*
+
+| # | Appel | Profil | Statut attendu | Vérifications et captures |
+|---|---|---|---|---|
+| 1 | `GET /api/v1/availability` |  | 2xx | `$.mesures` longueurMin 1 ; `$.mesures[0].mesure` existe true ; `$.mesures[0].atteint` existe true ; `$.mesures[0].periode` longueurMin 1 ; `$.mesures[0].debut` existe true ; `$.mesures[0].fin` existe true ; capture `objectif` ← `$.mesures[0].objectif` ; capture `methode` ← `$.mesures[0].methode` ; capture `composant` ← `$.mesures[0].composant` |
+| 2 | `GET /api/v1/referentiels/objectif-service?langue=fr` |  | 2xx | `$.valeurs[?code=${objectif}].attributs.indicateur` egal "disponibilite" ; `$.valeurs[?code=${objectif}].attributs.cible` longueurMin 1 |
+| 3 | `GET /api/v1/referentiels/methode-mesure?langue=fr` |  | 2xx | `$.valeurs[*].code` inclut "${methode}" ; `$.valeurs[?code=${methode}].libelle` longueurMin 1 |
+| 4 | `GET /api/v1/referentiels/composant-service?langue=fr` |  | 2xx | `$.valeurs[*].code` inclut "${composant}" |
+
 ### Vitrine du portail
 
 La page d'accueil présente VinaSign à qui ne le connaît pas : ce qu'il fait, la démonstration filmée et sous-titrée (avec sa transcription en texte), comment ça marche, et l'accès au portail.
@@ -1380,7 +1505,7 @@ La page d'accueil présente VinaSign à qui ne le connaît pas : ce qu'il fait, 
 ```gherkin
 Quand j'ouvre l'écran "Portail — vitrine"
 Alors je vois "Comment ça marche"
-Et je vois "Démonstration : un contrat signé de bout en bout"
+Et je vois "Démonstration : VinaSign de A à Z"
 Et je vois le bouton "Se connecter au portail"
 Et je vois le lien "Créer une organisation"
 Et l'écran est accessible à 390, 768, 1280 et 1680 px de large
@@ -1413,6 +1538,22 @@ Quand j'ouvre l'écran "Portail — vérification publique"
 Et je joins un document PDF dans le champ "Choisir un fichier PDF"
 Alors je vois "Ce document ne contient aucune signature électronique."
 Et je vois "Rapport technique"
+Et l'écran est accessible à 390, 768, 1280 et 1680 px de large
+```
+
+#### Après un résultat, le rapport PDF se télécharge, et l'écran reste accessible
+
+- **Résultat de la dernière exécution :** — non exécuté
+- **Fonctionnalité :** Socle — VinaSign Verify, vérification publique d'un document (VS-191) (`bdd/features/socle/04-verification-publique.feature`)
+- **Exigences éprouvées :** `VS-191`
+
+```gherkin
+Quand j'ouvre l'écran "Portail — vérification publique"
+Et je joins un document PDF dans le champ "Choisir un fichier PDF"
+Alors je vois "Ce document ne contient aucune signature électronique."
+Quand je télécharge le rapport par le bouton "Télécharger le rapport"
+Alors le rapport téléchargé est un PDF balisé en "fr", nommé "rapport-verification.pdf"
+Et je vois "Le rapport PDF est téléchargé."
 Et l'écran est accessible à 390, 768, 1280 et 1680 px de large
 ```
 

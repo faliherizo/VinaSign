@@ -10,6 +10,7 @@ import static org.springframework.test.web.client.response.MockRestResponseCreat
 
 import ca.vinaitsolution.vinasign.confiance.application.exploitation.FiltreJournal;
 import ca.vinaitsolution.vinasign.confiance.application.exploitation.OperationControlee;
+import ca.vinaitsolution.vinasign.confiance.application.exploitation.OuvertureIncident;
 import ca.vinaitsolution.vinasign.confiance.domain.OperationConfianceRefusee;
 import java.nio.charset.StandardCharsets;
 import java.time.Instant;
@@ -196,6 +197,44 @@ class ConsoleConfianceHttpTest {
     void une_verification_d_export_sans_reponse_est_une_erreur() {
         serveur.expect(requestTo(BASE + "/journal/export/verification")).andRespond(withSuccess("", MediaType.APPLICATION_JSON));
         assertThrows(NullPointerException.class, () -> http.verifierExport(new byte[] {'{', '}'}));
+    }
+
+    private static final String INCIDENT = """
+            {"id":"7d1c3c2e-6a1b-4f0e-9a51-1f2b3c4d5e6f","cause":"cle-unite-horodatage","concerneUneCle":true,"site":"principal",
+             "autorite":"horodatage","description":"Accès anormal","declarant":"officier-a","ouvertLe":"2027-03-10T09:31:00Z",
+             "procedure":{"section":"3.2","adresse":"https://exploitation.exemple/plan#procedure-3-2"}}""";
+
+    @Test
+    void l_ouverture_d_incident_transmet_le_declarant_et_rend_la_procedure() {
+        serveur.expect(requestTo(BASE + "/incidents")).andExpect(method(HttpMethod.POST))
+                .andExpect(content().json("""
+                        {"cause":"cle-unite-horodatage","site":"principal","autorite":"horodatage","description":"Accès anormal",
+                         "declarant":"officier-a"}""", JsonCompareMode.STRICT))
+                .andRespond(withSuccess(INCIDENT, MediaType.APPLICATION_JSON));
+        serveur.expect(requestTo(BASE + "/incidents")).andExpect(method(HttpMethod.GET))
+                .andRespond(withSuccess("[" + INCIDENT + "]", MediaType.APPLICATION_JSON));
+
+        assertThat(http.ouvrir(new OuvertureIncident("cle-unite-horodatage", "principal", "horodatage", "Accès anormal"), "officier-a"))
+                .satisfies(i -> {
+                    assertThat(i.id()).isEqualTo(ID);
+                    assertThat(i.procedure().section()).isEqualTo("3.2");
+                });
+        assertThat(http.ouverts()).singleElement().satisfies(i -> assertThat(i.declarant()).isEqualTo("officier-a"));
+        serveur.verify();
+    }
+
+    @Test
+    void une_ouverture_sans_identifiant_ou_refusee_est_une_erreur() {
+        OuvertureIncident ouverture = new OuvertureIncident("autre", null, null, "x");
+        serveur.expect(requestTo(BASE + "/incidents")).andRespond(withSuccess("{\"concerneUneCle\":false}", MediaType.APPLICATION_JSON));
+        serveur.expect(requestTo(BASE + "/incidents")).andRespond(withSuccess("", MediaType.APPLICATION_JSON));
+        serveur.expect(requestTo(BASE + "/incidents")).andRespond(withStatus(HttpStatus.FORBIDDEN)
+                .contentType(MediaType.APPLICATION_JSON).body("{\"code\":\"habilitation-insuffisante\",\"erreur\":\"détail interne\"}"));
+        assertThrows(IllegalStateException.class, () -> http.ouvrir(ouverture, "officier-a"));
+        assertThrows(IllegalStateException.class, () -> http.ouvrir(ouverture, "officier-a"));
+        OperationConfianceRefusee refus = assertThrows(OperationConfianceRefusee.class, () -> http.ouvrir(ouverture, "officier-a"));
+        assertThat(refus.type()).isEqualTo("habilitation-insuffisante");
+        assertThat(refus.getMessage()).doesNotContain("détail interne");
     }
 
     @Test

@@ -1,0 +1,17 @@
+:host { display: block; margin-block: var(--vs-espace-5); }
+.entete-incidents { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--vs-espace-3); }
+.intitule { font-size: var(--vs-taille-m); font-weight: 600; color: var(--vs-texte-doux); margin: 0; }
+.bandeau { margin-block: var(--vs-espace-4); }
+.formulaire { display: flex; flex-direction: column; gap: var(--vs-espace-2); margin-block: var(--vs-espace-4); max-width: var(--vs-largeur-lecture); }
+.formulaire h3 { font-size: var(--vs-taille-titre-3); margin: 0; }
+fieldset { background: var(--vs-surface); min-width: 0; }
+.choix { display: grid; grid-template-columns: auto 1fr; column-gap: var(--vs-espace-3); align-items: center; padding-block: var(--vs-espace-2); }
+.choix input { width: 1.5rem; height: 1.5rem; margin: 0; }
+.choix label { font-weight: 700; margin: 0; }
+.choix .aide { grid-column: 2; margin: 0; }
+.perimetre { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: var(--vs-espace-3); }
+.champ { display: flex; flex-direction: column; min-width: 0; }
+textarea { resize: vertical; }
+p.erreur { color: var(--vs-erreur); font-weight: 600; margin: var(--vs-espace-1) 0 0; }
+.vs-actions { margin: var(--vs-espace-2) 0 0; }
+table.cartes { margin-top: var(--vs-espace-3); }

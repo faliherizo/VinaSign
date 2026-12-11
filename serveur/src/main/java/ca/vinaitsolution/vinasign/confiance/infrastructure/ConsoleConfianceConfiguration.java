@@ -7,6 +7,8 @@ import ca.vinaitsolution.vinasign.confiance.application.exploitation.DemanderRev
 import ca.vinaitsolution.vinasign.confiance.application.exploitation.ExploitationConfiance;
 import ca.vinaitsolution.vinasign.confiance.application.exploitation.LireReferentielsConfiance;
 import ca.vinaitsolution.vinasign.confiance.application.exploitation.OperateurCourant;
+import ca.vinaitsolution.vinasign.confiance.application.exploitation.OuvrirIncidentConfiance;
+import ca.vinaitsolution.vinasign.confiance.application.exploitation.SuivreIncidentsConfiance;
 import ca.vinaitsolution.vinasign.confiance.application.exploitation.SuivreRevocations;
 import ca.vinaitsolution.vinasign.confiance.application.exploitation.SuperviserConfiance;
 import ca.vinaitsolution.vinasign.confiance.infrastructure.http.ConsoleConfianceHttp;
@@ -92,7 +94,8 @@ public class ConsoleConfianceConfiguration {
         return new ExploitationConfiance(new SuperviserConfiance(new SupervisionConfianceHttp(clients.sites(), horloge)),
                 new SuivreRevocations(new SuivreRevocations.Services(services, services, annuaire), operateur),
                 new DemanderRevocation(services, operateur), new DeciderRevocation(services, operateur),
-                new ConsulterJournalConfiance(services, annuaire), new LireReferentielsConfiance(services, clients.referentiels()));
+                new ConsulterJournalConfiance(services, annuaire), new LireReferentielsConfiance(services, clients.referentiels()),
+                new OuvrirIncidentConfiance(services, operateur), new SuivreIncidentsConfiance(services, annuaire, operateur));
     }
 
     static RestClient client(RestClient.Builder builder, String url, SslBundles paquets, String paquet) {

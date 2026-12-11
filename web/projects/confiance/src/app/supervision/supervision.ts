@@ -1,9 +1,11 @@
 import { Component, DestroyRef, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { LangueService, TraductionService } from '@vinasign/commun';
+import { LangueService, SessionPortail, TraductionService } from '@vinasign/commun';
 import { ConsoleApi, Horodatage, SupervisionSite, typeProbleme } from '../console.api';
 import { ReferentielsConsole } from '../referentiels-console';
 import { date, dateHeure, duree, heure, millisecondes, nomCommun } from '../formats';
+import { ROLES } from '../roles';
+import { Incidents } from './incidents';
 
 /** Intervalle de rafraîchissement des mesures (maquette 01) ; la tolérance et les seuils viennent des services. */
 export const RAFRAICHISSEMENT_MS = 30_000;
@@ -14,7 +16,7 @@ export const RAFRAICHISSEMENT_MS = 30_000;
  */
 @Component({
   selector: 'app-supervision',
-  imports: [RouterLink],
+  imports: [RouterLink, Incidents],
   templateUrl: './supervision.html',
   styleUrl: './supervision.css',
 })
@@ -23,6 +25,7 @@ export class Supervision {
   protected readonly ref = inject(ReferentielsConsole);
   protected readonly i18n = inject(TraductionService);
   private readonly langues = inject(LangueService);
+  private readonly session = inject(SessionPortail);
   protected readonly sites = signal<readonly SupervisionSite[] | null>(null);
   protected readonly lueA = signal<Date | null>(null);
   protected readonly annonce = signal('');
@@ -54,6 +57,19 @@ export class Supervision {
       },
       error: (e: unknown) => this.erreur.set(typeProbleme(e) === 'console-confiance-inactive' ? 'console.inactive' : 'supervision.erreur'),
     });
+  }
+
+  protected officier(): boolean {
+    return this.session.aLeRole(ROLES.officier);
+  }
+
+  /** Site qui n'émet plus : sa carte offre « Ouvrir l'incident » à l'officier de sécurité (maquette 01). */
+  protected enErreur(s: SupervisionSite): boolean {
+    return s.horodatage != null && this.ref.tonalite(s.horodatage.etat) === 'erreur';
+  }
+
+  protected voirMesures(s: SupervisionSite): boolean {
+    return s.sources.length > 0 && s.horodatage != null && this.ref.tonalite(s.horodatage.etat) !== 'succes';
   }
 
   protected ms(valeur: number | null | undefined, signe = true): string {

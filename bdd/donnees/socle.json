@@ -141,6 +141,81 @@
         }
       ]
     },
+    "etat.mesures": {
+      "description": "La disponibilité mesurée de chaque composant est publiée à côté des objectifs de disponibilité (VS-124) : période observée, méthode de mesure libellée par son référentiel ; objectif, méthode et composant sont découverts dans la réponse, puis retrouvés dans leurs référentiels",
+      "profil": "visiteur",
+      "etapes": [
+        {
+          "appel": "GET /api/v1/availability",
+          "capturer": {
+            "objectif": "$.mesures[0].objectif",
+            "methode": "$.mesures[0].methode",
+            "composant": "$.mesures[0].composant"
+          },
+          "verifier": [
+            {
+              "chemin": "$.mesures",
+              "longueurMin": 1
+            },
+            {
+              "chemin": "$.mesures[0].mesure",
+              "existe": true
+            },
+            {
+              "chemin": "$.mesures[0].atteint",
+              "existe": true
+            },
+            {
+              "chemin": "$.mesures[0].periode",
+              "longueurMin": 1
+            },
+            {
+              "chemin": "$.mesures[0].debut",
+              "existe": true
+            },
+            {
+              "chemin": "$.mesures[0].fin",
+              "existe": true
+            }
+          ]
+        },
+        {
+          "appel": "GET /api/v1/referentiels/objectif-service?langue=fr",
+          "verifier": [
+            {
+              "chemin": "$.valeurs[?code=${objectif}].attributs.indicateur",
+              "egal": "disponibilite"
+            },
+            {
+              "chemin": "$.valeurs[?code=${objectif}].attributs.cible",
+              "longueurMin": 1
+            }
+          ]
+        },
+        {
+          "appel": "GET /api/v1/referentiels/methode-mesure?langue=fr",
+          "verifier": [
+            {
+              "chemin": "$.valeurs[*].code",
+              "inclut": "${methode}"
+            },
+            {
+              "chemin": "$.valeurs[?code=${methode}].libelle",
+              "longueurMin": 1
+            }
+          ]
+        },
+        {
+          "appel": "GET /api/v1/referentiels/composant-service?langue=fr",
+          "verifier": [
+            {
+              "chemin": "$.valeurs[*].code",
+              "inclut": "${composant}"
+            }
+          ]
+        }
+      ]
+    },
     "identite.rappel": {
       "description": "Le rappel du fournisseur d'identité est public mais n'est cru que signé du secret partagé ; le niveau « identité vérifiée » est un référentiel",
       "profil": "visiteur",

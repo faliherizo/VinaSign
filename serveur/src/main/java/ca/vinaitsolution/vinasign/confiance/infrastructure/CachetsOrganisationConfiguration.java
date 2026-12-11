@@ -6,10 +6,12 @@ import ca.vinaitsolution.vinasign.commun.application.port.GenerateurIdentifiant;
 import ca.vinaitsolution.vinasign.confiance.application.CachetsEnService;
 import ca.vinaitsolution.vinasign.confiance.application.DeciderCachetOrganisation;
 import ca.vinaitsolution.vinasign.confiance.application.DemanderCachetOrganisation;
+import ca.vinaitsolution.vinasign.confiance.application.DossierCachet;
 import ca.vinaitsolution.vinasign.confiance.application.SuivreCachetsOrganisation;
 import ca.vinaitsolution.vinasign.confiance.application.port.CachetsOrganisation;
 import ca.vinaitsolution.vinasign.confiance.infrastructure.exploitation.AlertesCachetMetriques;
 import ca.vinaitsolution.vinasign.confiance.infrastructure.http.AutoriteEnregistrementHttp;
+import ca.vinaitsolution.vinasign.confiance.infrastructure.jdbc.AnnuaireOperateursJdbc;
 import ca.vinaitsolution.vinasign.confiance.infrastructure.pkcs11.ModuleCachetsPkcs11;
 import io.micrometer.core.instrument.MeterRegistry;
 import java.io.ByteArrayInputStream;
@@ -29,6 +31,7 @@ import org.springframework.boot.http.client.HttpClientSettings;
 import org.springframework.boot.ssl.SslBundles;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.web.client.RestClient;
 
@@ -87,10 +90,15 @@ public class CachetsOrganisationConfiguration {
                 .build(), new AutoriteEnregistrementHttp.Profil(p.autorite(), p.profil()));
     }
 
-    /** Décisions des opérateurs d'enregistrement, depuis le portail (VS-172). */
+    /**
+     * Décisions des opérateurs d'enregistrement, depuis la console et le portail (VS-172) ; le nom du demandeur vient de
+     * l'annuaire du personnel tenu par la console (table {@code operateur_plateforme}).
+     */
     @Bean
-    DeciderCachetOrganisation deciderCachetOrganisation(CachetsOrganisation cachets, AutoriteEnregistrementHttp autorite, ActeurCourant acteur) {
-        return new DeciderCachetOrganisation(cachets, autorite, acteur);
+    DeciderCachetOrganisation deciderCachetOrganisation(CachetsOrganisation cachets, AutoriteEnregistrementHttp autorite, ActeurCourant acteur,
+                                                        CachetsProprietes p, JdbcClient jdbc, Clock horloge) {
+        return new DeciderCachetOrganisation(cachets, autorite, acteur, new DeciderCachetOrganisation.Presentation(
+                new DossierCachet.Emission(p.autorite(), p.profil()), new AnnuaireOperateursJdbc(jdbc, horloge)));
     }
 
     /** Un seul module ouvert : le suivi y génère les clés, la signature s'en sert. */

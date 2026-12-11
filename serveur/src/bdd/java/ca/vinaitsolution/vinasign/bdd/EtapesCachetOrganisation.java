@@ -24,6 +24,7 @@ import java.security.cert.X509Certificate;
 import java.time.Duration;
 import java.util.Map;
 import java.util.UUID;
+import tools.jackson.databind.JsonNode;
 import org.bouncycastle.cert.X509CertificateHolder;
 import org.bouncycastle.cms.CMSProcessableByteArray;
 import org.bouncycastle.cms.CMSSignedData;
@@ -217,6 +218,36 @@ public class EtapesCachetOrganisation {
         assertThat(api.reponse().getStatus()).isEqualTo(200);
         assertThat(api.corps().findValuesAsString("sujet")).contains(sujet(nom));
         assertThat(api.corps().findValuesAsString("id")).contains(dernierCachet(nom).get("id").toString());
+    }
+
+    @Alors("le détail de la demande de cachet de {string} dit à son validateur qu'il ne peut pas décider : {string}")
+    public void detailPourLeValidateur(String nom, String raison) throws Exception {
+        api.executer(get(DEMANDES + "/" + dernierCachet(nom).get("id")).with(operateur(organisation.administrateurPlateforme())));
+        assertThat(api.reponse().getStatus()).isEqualTo(200);
+        assertThat(api.corps().get("demandeeParMoi").asBoolean()).isTrue();
+        assertThat(api.corps().get("peutDecider").asBoolean()).isFalse();
+        assertThat(api.corps().get("raison").asString()).isEqualTo(raison);
+    }
+
+    @Alors("le détail de la demande de cachet de {string} dit à un opérateur distinct qu'il peut décider, clé dans le module")
+    public void detailPourUnOperateur(String nom) throws Exception {
+        api.executer(get(DEMANDES + "/" + dernierCachet(nom).get("id")).with(OPERATEUR));
+        assertThat(api.reponse().getStatus()).isEqualTo(200);
+        JsonNode d = api.corps();
+        assertThat(d.get("sujet").asString()).isEqualTo(sujet(nom));
+        assertThat(d.get("peutDecider").asBoolean()).isTrue();
+        assertThat(d.get("demandeeParMoi").asBoolean()).isFalse();
+        assertThat(d.path("raison").isMissingNode() || d.path("raison").isNull()).isTrue();
+        assertThat(d.get("cleDansLeModule").asBoolean()).isTrue();
+        assertThat(d.get("profil").asString()).isNotBlank();
+        assertThat(d.get("autorite").asString()).isNotBlank();
+        assertThat(d.get("organisationVerifieeLe").asString()).isNotBlank();
+    }
+
+    @Alors("le détail d'une demande de cachet inconnue est introuvable")
+    public void detailInconnu() throws Exception {
+        api.executer(get(DEMANDES + "/" + UUID.randomUUID()).with(OPERATEUR));
+        assertThat(api.reponse().getStatus()).isEqualTo(404);
     }
 
     @Quand("l'administrateur qui a validé {string} approuve lui-même ce cachet comme opérateur")

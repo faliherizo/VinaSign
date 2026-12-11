@@ -14,3 +14,13 @@ Fonctionnalité: Socle — page d'état et objectifs de service (VS-124)
   Scénario: La page d'état reste accessible à toutes les largeurs
     Quand j'ouvre l'écran "Portail — état du service"
     Alors l'écran est accessible à 390, 768, 1280 et 1680 px de large
+
+  @VS-124
+  Scénario: La disponibilité mesurée est publiée à côté des cibles, avec sa méthode
+    Étant donné que j'agis en tant que "visiteur"
+    Quand j'exécute le cas "etat.mesures"
+    Alors la plateforme se comporte comme attendu
+    Quand j'ouvre l'écran "Portail — état du service"
+    Alors je vois "Disponibilité mesurée"
+    Et je vois "Période observée"
+    Et je vois "Méthode de mesure :"

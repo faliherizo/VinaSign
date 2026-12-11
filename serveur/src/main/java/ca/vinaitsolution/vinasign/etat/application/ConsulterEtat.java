@@ -18,18 +18,20 @@ import java.util.stream.Collectors;
 /**
  * Page d'état (VS-124) : l'impact d'un composant est le plus grave des incidents ouverts qui le touchent (gravité = ordre
  * du référentiel impact-incident ; le premier est l'état normal) ; l'impact global, le plus grave de tous. L'historique
- * couvre la période configurée.
+ * couvre la période configurée ; la disponibilité mesurée de chaque composant accompagne les objectifs mesurables.
  */
 public class ConsulterEtat {
 
     private final Incidents incidents;
     private final Referentiels referentiels;
+    private final MesurerObjectifs objectifs;
     private final Clock horloge;
     private final Duration historique;
 
-    public ConsulterEtat(Incidents incidents, Referentiels referentiels, Clock horloge, Duration historique) {
+    public ConsulterEtat(Incidents incidents, Referentiels referentiels, MesurerObjectifs objectifs, Clock horloge, Duration historique) {
         this.incidents = incidents;
         this.referentiels = referentiels;
+        this.objectifs = objectifs;
         this.horloge = horloge;
         this.historique = historique;
     }
@@ -49,7 +51,8 @@ public class ConsulterEtat {
                     gravite, normal));
         }
         String global = pire(liste.stream().filter(Incident::estOuvert).toList(), gravite, normal);
-        return new VueEtat(global, composants, liste.stream().map(ConsulterEtat::vue).toList(), maintenant);
+        return new VueEtat(global, composants, liste.stream().map(ConsulterEtat::vue).toList(), maintenant,
+                objectifs.mesurer(List.copyOf(composants.keySet()), maintenant));
     }
 
     private List<ValeurReferentiel> actives(CodeReferentiel type) {

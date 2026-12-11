@@ -158,6 +158,58 @@ export interface VerdictExportJournal {
   readonly ancrages: readonly ControleAncrage[];
 }
 
+/** Déclaration « Ouvrir l'incident » ; la cause vient du référentiel cause-incident-confiance. */
+export interface OuvertureIncident {
+  readonly cause: string;
+  readonly site?: string;
+  readonly autorite?: string;
+  readonly description: string;
+}
+
+/** Incident de sécurité ouvert : la procédure du plan de compromission accompagne une cause qui concerne une clé. */
+export interface IncidentConfiance {
+  readonly id: string;
+  readonly cause: string;
+  readonly concerneUneCle: boolean;
+  readonly site?: string | null;
+  readonly autorite?: string | null;
+  readonly description: string;
+  readonly declarant: string;
+  readonly ouvertLe: string;
+  readonly procedure?: { readonly section?: string | null; readonly adresse?: string | null } | null;
+}
+
+export interface IncidentSuivi {
+  readonly incident: IncidentConfiance;
+  readonly declarantNom: string | null;
+  readonly ouvertParMoi: boolean;
+}
+
+/**
+ * Demande de cachet d'organisation (maquette 02, GET /api/v1/platform/seal-requests) : peutDecider et sa raison sont
+ * calculés par le serveur, qui refuse de toute façon l'approbation par le demandeur.
+ */
+export interface DemandeCachet {
+  readonly id: string;
+  readonly sujet: string;
+  readonly demandeur: string;
+  readonly demandeLe: string;
+  readonly autorite: string;
+  readonly profil: string;
+  readonly organisationVerifieeLe: string | null;
+  readonly cleDansLeModule: boolean;
+  readonly demandeurNom: string | null;
+  readonly demandeeParMoi: boolean;
+  readonly peutDecider: boolean;
+  readonly raison: string | null;
+}
+
+/** Motif de refus de l'autorité d'enregistrement, avec ses libellés par langue. */
+export interface MotifRefusDemande {
+  readonly code: string;
+  readonly libelles: Readonly<Record<string, string>>;
+}
+
 export interface FiltreJournal {
   readonly operation?: string;
   readonly du?: string;
@@ -170,6 +222,8 @@ export interface FiltreJournal {
 export class ConsoleApi {
   private readonly http = inject(HttpClient);
   private readonly racine = inject(CONFIGURATION).apiUrl + '/api/v1/platform/trust';
+  /** Demandes de cachet : l'autorité d'enregistrement de la plateforme, déjà servie au portail (VS-171, VS-172). */
+  private readonly demandesCachet = inject(CONFIGURATION).apiUrl + '/api/v1/platform/seal-requests';
 
   supervision(): Observable<SupervisionSite[]> {
     return this.http.get<SupervisionSite[]>(`${this.racine}/supervision`);
@@ -225,6 +279,34 @@ export class ConsoleApi {
   verifierExport(contenu: string): Observable<VerdictExportJournal> {
     return this.http.post<VerdictExportJournal>(`${this.racine}/journal/export/verification`, contenu,
       { headers: { 'Content-Type': 'application/json' } });
+  }
+
+  incidents(): Observable<IncidentSuivi[]> {
+    return this.http.get<IncidentSuivi[]>(`${this.racine}/incidents`);
+  }
+
+  ouvrirIncident(ouverture: OuvertureIncident): Observable<IncidentSuivi> {
+    return this.http.post<IncidentSuivi>(`${this.racine}/incidents`, ouverture);
+  }
+
+  demandes(): Observable<DemandeCachet[]> {
+    return this.http.get<DemandeCachet[]>(this.demandesCachet);
+  }
+
+  demande(id: string): Observable<DemandeCachet> {
+    return this.http.get<DemandeCachet>(`${this.demandesCachet}/${encodeURIComponent(id)}`);
+  }
+
+  motifsRefus(): Observable<MotifRefusDemande[]> {
+    return this.http.get<MotifRefusDemande[]>(`${this.demandesCachet}/refusal-reasons`);
+  }
+
+  approuver(id: string): Observable<void> {
+    return this.http.post<void>(`${this.demandesCachet}/${encodeURIComponent(id)}/approval`, null);
+  }
+
+  refuser(id: string, motif: string): Observable<void> {
+    return this.http.post<void>(`${this.demandesCachet}/${encodeURIComponent(id)}/refusal`, { motif });
   }
 }
 

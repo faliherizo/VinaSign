@@ -1,3 +1,5 @@
+import { TestBed } from '@angular/core/testing';
+import { SessionPortail } from '@vinasign/commun';
 import { CONSOLE, ETATS, injoignable, monter, siteA, siteB, texte } from '../../essais';
 import { SupervisionSite } from '../console.api';
 import { RAFRAICHISSEMENT_MS, Supervision } from './supervision';
@@ -121,6 +123,20 @@ describe('Supervision (écran 01)', () => {
   it('une autre panne est une erreur de lecture, retentée au rafraîchissement', () => {
     const { el } = ecran({});
     expect(texte(el.querySelector('[role=alert]'))).toBe('supervision.erreur');
+  });
+
+  it('l\'officier de sécurité ouvre l\'incident depuis la carte du site qui n\'émet plus, ce site déjà choisi', () => {
+    const { el, f, http } = ecran([siteA(), siteB('refuse')]);
+    expect(el.querySelector('.site button')).withContext('aucun bouton sans le rôle').toBeNull();
+    spyOn(TestBed.inject(SessionPortail), 'aLeRole').and.returnValue(true);
+    f.detectChanges();
+    const boutons = el.querySelectorAll('.site button');
+    expect(boutons.length).withContext('le site qui émet n\'en offre pas').toBe(1);
+    expect(texte(boutons[0])).toBe('incident.ouvrir — supervision.site b');
+    (boutons[0] as HTMLButtonElement).click();
+    http.expectOne(`${CONSOLE}/referentials/cause-incident-confiance`).flush([]);
+    f.detectChanges();
+    expect((el.querySelector('#incident-site') as HTMLSelectElement).value).toBe('b');
   });
 
   it('montre le chargement tant que rien n\'est lu', () => {

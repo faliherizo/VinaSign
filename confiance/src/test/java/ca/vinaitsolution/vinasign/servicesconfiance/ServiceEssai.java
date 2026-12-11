@@ -33,6 +33,8 @@ public abstract class ServiceEssai {
     public static final String POLITIQUE_PDF = "%PDF-1.7\n% Politique de certification ESSAI\n%%EOF\n";
     /** Faux chronyc du contexte : synchronisé sur trois sources NTS, borne d'erreur de 0,5 ms. */
     public static final ChronyDEssai CHRONY = ChronyDEssai.synchronisee(3, "0.000500000");
+    /** Publication interne du plan de compromission (VS-206) : les incidents sur une clé y renvoient. */
+    public static final String PLAN_COMPROMISSION = "https://exploitation.exemple.ca/plan-compromission";
 
     static {
         BASE.start();
@@ -112,6 +114,7 @@ public abstract class ServiceEssai {
         registre.add("vinasign.confiance.enregistrement.admissibles.signatures", () -> "cachet-organisation");
         registre.add("vinasign.confiance.enregistrement.individuel.admissibles.signatures", () -> "certificat-individuel");
         registre.add("vinasign.confiance.enregistrement.individuel.assurances", () -> "substantiel,eleve");
+        registre.add("vinasign.confiance.incidents.plan-compromission", () -> PLAN_COMPROMISSION);
     }
 
     @LocalServerPort

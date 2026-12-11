@@ -9,6 +9,26 @@ export interface VueEtat {
   composants: Record<string, string>;
   incidents: VueIncident[];
   le: string;
+  /** Absent d'un serveur antérieur à la publication des mesures. */
+  mesures?: VueMesure[];
+}
+
+/** Disponibilité mesurée d'un composant pour un objectif ; mesure et verdict absents quand la période n'a aucune donnée. */
+export interface VueMesure {
+  objectif: string;
+  composant: string;
+  periode: string;
+  methode: string;
+  debut: string;
+  fin: string;
+  mesure?: number;
+  atteint?: boolean;
+}
+
+/** Ligne du tableau des objectifs : une par composant mesuré, une seule « non mesuré » pour un objectif sans mesure. */
+export interface LigneObjectif {
+  objectif: ValeurReferentiel;
+  mesure: VueMesure | null;
 }
 
 export interface VueIncident {
@@ -22,12 +42,14 @@ export interface VueIncident {
 }
 
 /** Référentiels qui donnent leurs libellés aux codes de la page ; l'ordre de l'impact en fait la gravité. */
-export const REFERENTIELS_ETAT = { impacts: 'impact-incident', composants: 'composant-service', phases: 'phase-incident', objectifs: 'objectif-service' };
+export const REFERENTIELS_ETAT = {
+  impacts: 'impact-incident', composants: 'composant-service', phases: 'phase-incident', objectifs: 'objectif-service', methodes: 'methode-mesure',
+};
 
 /**
- * Page d'état publique (VS-124) : impact global, état de chaque composant, objectifs de service publiés, incidents en
- * cours et historique. Tout libellé vient d'un référentiel ; les textes des incidents s'affichent dans la langue choisie,
- * sinon dans la première disponible.
+ * Page d'état publique (VS-124) : impact global, état de chaque composant, objectifs de service publiés avec la
+ * disponibilité mesurée à côté de la cible et sa méthode, incidents en cours et historique. Tout libellé vient d'un
+ * référentiel ; les textes des incidents s'affichent dans la langue choisie, sinon dans la première disponible.
  */
 @Component({
   selector: 'app-etat',
@@ -57,6 +79,7 @@ export class Etat {
       composants: this.referentiels.referentiel(REFERENTIELS_ETAT.composants, langue),
       phases: this.referentiels.referentiel(REFERENTIELS_ETAT.phases, langue),
       objectifs: this.referentiels.referentiel(REFERENTIELS_ETAT.objectifs, langue),
+      methodes: this.referentiels.referentiel(REFERENTIELS_ETAT.methodes, langue),
     }).subscribe({
       next: ({ etat, ...refs }) => { this.etat.set(etat); this.refs.set(refs); this.erreur.set(false); },
       error: () => this.erreur.set(true),
@@ -76,6 +99,35 @@ export class Etat {
     return this.refs()?.objectifs.valeurs ?? [];
   }
 
+  /** Lignes du tableau des objectifs, dans l'ordre du référentiel puis des composants rendus par le serveur. */
+  protected lignes(): LigneObjectif[] {
+    const mesures = this.etat()?.mesures ?? [];
+    return this.objectifs().flatMap((objectif): LigneObjectif[] => {
+      const siennes = mesures.filter((m) => m.objectif === objectif.code);
+      return siennes.length ? siennes.map((mesure) => ({ objectif, mesure })) : [{ objectif, mesure: null }];
+    });
+  }
+
+  /** Méthodes de mesure employées, chacune annoncée une fois sous le tableau. */
+  protected methodes(): string[] {
+    return [...new Set((this.etat()?.mesures ?? []).map((m) => m.methode))];
+  }
+
+  /** La méthode énumère les impacts qu'elle compte comme indisponibilité (attribut du référentiel des méthodes). */
+  protected compteImpacts(methode: string): boolean {
+    return this.refs()?.methodes.valeurs.find((v) => v.code === methode)?.attributs['compteImpacts'] === 'true';
+  }
+
+  protected impactsIndisponibles(): string {
+    return (this.refs()?.impacts.valeurs ?? []).filter((v) => v.attributs['indisponibilite'] === 'true').map((v) => v.libelle).join(', ');
+  }
+
+  /** Nombre dans la langue choisie, sans arrondi au-delà des décimales publiées ; une valeur non numérique reste telle quelle. */
+  protected nombre(valeur: string | number | undefined): string {
+    const n = Number(valeur);
+    return valeur === undefined || valeur === '' || Number.isNaN(n) ? String(valeur ?? '') : new Intl.NumberFormat(this.langues.langue(), { maximumFractionDigits: 3 }).format(n);
+  }
+
   protected texte(textes: Record<string, string>): string {
     return textes[this.langues.langue()] ?? Object.values(textes)[0] ?? '';
   }
@@ -83,6 +135,11 @@ export class Etat {
   /** Date dans la langue choisie, sans données de paramètres régionaux à charger. */
   protected date(iso: string | null, style: 'medium' | 'short'): string {
     return iso ? new Intl.DateTimeFormat(this.langues.langue(), { dateStyle: style, timeStyle: 'short' }).format(new Date(iso)) : '';
+  }
+
+  /** Jour seul, pour les bornes de la période observée. */
+  protected jour(iso: string): string {
+    return new Intl.DateTimeFormat(this.langues.langue(), { dateStyle: 'medium' }).format(new Date(iso));
   }
 
   protected composants(): string[] {

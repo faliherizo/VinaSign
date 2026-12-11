@@ -20,11 +20,12 @@ if [ "${1:-}" = --avec-confiance ]; then
   ETAT_CONFIANCE="$RACINE/infra/confiance-locale/etat"
   set -a; . "$ETAT_CONFIANCE/plateforme.env"; set +a
   export VINASIGN_CACHETS_PIN="$(cat "$ETAT_CONFIANCE/pin")" VINASIGN_CACHETS_CHAINE_AUTORITE="$(cat "$ETAT_CONFIANCE/ac-signatures.pem")"
-  # La console (origine propre) écrit au serveur par le relais de ng serve : son origine doit être admise (CORS).
-  CONSOLE_ORIGINE="http://localhost:${VINASIGN_CONSOLE_PORT:-4302}"
-  case ",${VINASIGN_ORIGINES_AUTORISEES:-}," in *",$CONSOLE_ORIGINE,"*) ;;
-    *) export VINASIGN_ORIGINES_AUTORISEES="${VINASIGN_ORIGINES_AUTORISEES:+$VINASIGN_ORIGINES_AUTORISEES,}$CONSOLE_ORIGINE" ;; esac
 fi
+# La console (origine propre) écrit au serveur par le relais de ng serve : son origine est admise (CORS), services de
+# confiance démarrés ou non — sans eux, elle dit qu'aucun n'est raccordé.
+CONSOLE_ORIGINE="http://localhost:${VINASIGN_CONSOLE_PORT:-4302}"
+case ",${VINASIGN_ORIGINES_AUTORISEES:-}," in *",$CONSOLE_ORIGINE,"*) ;;
+  *) export VINASIGN_ORIGINES_AUTORISEES="${VINASIGN_ORIGINES_AUTORISEES:+$VINASIGN_ORIGINES_AUTORISEES,}$CONSOLE_ORIGINE" ;; esac
 echo "… construction du serveur"
 (cd serveur && JAVA_HOME="$JAVA21" mvn -q -DskipTests package)
 VINASIGN_CLE_CODES="${VINASIGN_CLE_CODES:-$(openssl rand -base64 32)}" VINASIGN_CLE_CHIFFREMENT="${VINASIGN_CLE_CHIFFREMENT:-$(openssl rand -base64 32)}" \

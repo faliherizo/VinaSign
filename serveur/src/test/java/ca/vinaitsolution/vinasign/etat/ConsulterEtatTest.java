@@ -5,6 +5,8 @@ import static org.mockito.Mockito.*;
 
 import ca.vinaitsolution.vinasign.commun.domain.Libelles;
 import ca.vinaitsolution.vinasign.etat.application.ConsulterEtat;
+import ca.vinaitsolution.vinasign.etat.application.MesurerObjectifs;
+import ca.vinaitsolution.vinasign.etat.application.dto.VueEtat;
 import ca.vinaitsolution.vinasign.etat.application.port.Incidents;
 import ca.vinaitsolution.vinasign.etat.domain.Incident;
 import ca.vinaitsolution.vinasign.etat.domain.MiseAJourIncident;
@@ -29,7 +31,8 @@ class ConsulterEtatTest {
 
     private final Incidents incidents = mock(Incidents.class);
     private final Referentiels referentiels = mock(Referentiels.class);
-    private final ConsulterEtat etat = new ConsulterEtat(incidents, referentiels, Clock.fixed(T, ZoneOffset.UTC), Duration.ofDays(90));
+    private final MesurerObjectifs objectifs = mock(MesurerObjectifs.class);
+    private final ConsulterEtat etat = new ConsulterEtat(incidents, referentiels, objectifs, Clock.fixed(T, ZoneOffset.UTC), Duration.ofDays(90));
 
     private static Incident ouvert(String impact, String composant) {
         return Incident.ouvrir(UUID.randomUUID(), Libelles.de(Map.of("fr", "x")), impact, List.of(composant),
@@ -43,7 +46,10 @@ class ConsulterEtatTest {
         when(referentiels.type(new CodeReferentiel("composant-service"))).thenReturn(Optional.of(Fabrique.type("composant-service",
                 Fabrique.valeur("api", 1, true), Fabrique.valeur("portail", 2, true))));
         when(incidents.depuis(T.minus(Duration.ofDays(90)))).thenReturn(List.of(ouvert("leger", "api"), ouvert("grave", "api"), ouvert("retire", "portail")));
+        VueEtat.VueMesure mesure = new VueEtat.VueMesure("dispo", "api", "P30D", "m", T, T, null, null);
+        when(objectifs.mesurer(List.of("api", "portail"), T)).thenReturn(List.of(mesure));
         var vue = etat.consulter();
+        assertEquals(List.of(mesure), vue.mesures(), "mesures des composants du référentiel, à l'instant de la page");
         assertEquals("grave", vue.impact());
         assertEquals(Map.of("api", "grave", "portail", "retire"), vue.composants(), "impact retiré : gravité minimale, mais affiché tel quel");
         assertEquals(3, vue.incidents().size());

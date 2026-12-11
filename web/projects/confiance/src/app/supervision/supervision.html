@@ -52,8 +52,15 @@
             }
           }
         </dl>
-        @if (s.sources.length > 0 && s.horodatage && ref.tonalite(s.horodatage.etat) !== 'succes') {
-          <p class="vs-actions"><a routerLink="/supervision" [fragment]="'sources-' + s.site">{{ i18n.t('supervision.voirMesures') }}</a></p>
+        @if (voirMesures(s) || (officier() && enErreur(s))) {
+          <p class="vs-actions">
+            @if (voirMesures(s)) {
+              <a routerLink="/supervision" [fragment]="'sources-' + s.site">{{ i18n.t('supervision.voirMesures') }}</a>
+            }
+            @if (officier() && enErreur(s)) {
+              <button type="button" class="principal" (click)="incidents.ouvrir(s.site)">{{ i18n.t('incident.ouvrir') }}<span class="visuellement-masque"> — {{ i18n.t('supervision.site') }} {{ s.site }}</span></button>
+            }
+          </p>
         }
       </section>
     }
@@ -76,7 +83,11 @@
       }
     }
   </div>
+}
 
+<app-incidents #incidents [sites]="sites() ?? []" />
+
+@if (sites(); as liste) {
   <div class="tableaux">
     @if (reference(liste); as r) {
       @if (r.autorites.length > 0) {

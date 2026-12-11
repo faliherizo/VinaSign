@@ -42,6 +42,11 @@ class ConsoleConfianceApiTest {
     }
 
     private static final String DEMANDE = "{\"autorite\":\"signatures\",\"numero\":\"4f2a\",\"motif\":\"remplace\"}";
+    private static final String INCIDENT = "{\"cause\":\"derive-horloge\",\"site\":\"b\",\"description\":\"Écart de 142 ms.\"}";
+
+    static MockHttpServletRequestBuilder incident(String corps) {
+        return post(CONSOLE + "/incidents").contentType(MediaType.APPLICATION_JSON).content(corps);
+    }
     private static final JwtRequestPostProcessor OFFICIER = role("officier-a", "officier-securite");
     private static final JwtRequestPostProcessor AUDITEUR = role("auditeur-a", "auditeur-interne");
     private static final JwtRequestPostProcessor OPERATEUR = role("operateur-a", "operateur-enregistrement");
@@ -63,7 +68,8 @@ class ConsoleConfianceApiTest {
                 get(CONSOLE + "/revocations"), get(CONSOLE + "/revocations/" + id), demande(DEMANDE),
                 post(CONSOLE + "/revocations/" + id + "/confirmation"), post(CONSOLE + "/revocations/" + id + "/rejection"),
                 get(CONSOLE + "/journal"), get(CONSOLE + "/journal/verification"), get(CONSOLE + "/journal/export"),
-                post(CONSOLE + "/journal/export/verification").contentType(MediaType.APPLICATION_JSON).content("{}"));
+                post(CONSOLE + "/journal/export/verification").contentType(MediaType.APPLICATION_JSON).content("{}"),
+                get(CONSOLE + "/incidents"), incident(INCIDENT));
     }
 
     @Test
@@ -89,6 +95,9 @@ class ConsoleConfianceApiTest {
         assertThat(statut(get(CONSOLE + "/journal"), AUDITEUR)).isEqualTo(404);
         assertThat(statut(post(CONSOLE + "/journal/export/verification").contentType(MediaType.APPLICATION_JSON).content("{}"), OPERATEUR))
                 .as("vérification d'un export réservée comme le journal").isEqualTo(403);
+        assertThat(statut(get(CONSOLE + "/incidents"), OPERATEUR)).as("incidents lus par les trois rôles").isEqualTo(404);
+        assertThat(statut(incident(INCIDENT), OPERATEUR)).as("ouverture réservée à l'officier de sécurité").isEqualTo(403);
+        assertThat(statut(incident(INCIDENT), AUDITEUR)).isEqualTo(403);
     }
 
     @Test
@@ -108,5 +117,11 @@ class ConsoleConfianceApiTest {
         assertThat(statut(get(CONSOLE + "/referentials/Motif Revocation"), OFFICIER)).isEqualTo(400);
         assertThat(statut(get(CONSOLE + "/journal?du=10-03-2027"), OFFICIER)).isEqualTo(400);
         assertThat(statut(get(CONSOLE + "/revocations/pas-un-uuid"), OFFICIER)).isEqualTo(400);
+        assertThat(statut(incident("{\"cause\":\"Derive\",\"description\":\"x\"}"), OFFICIER)).as("cause hors forme d'un code").isEqualTo(400);
+        assertThat(statut(incident("{\"cause\":\"derive-horloge\",\"description\":\" \"}"), OFFICIER)).as("constat vide").isEqualTo(400);
+        assertThat(statut(incident("{\"cause\":\"derive-horloge\",\"description\":\"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\"}"), OFFICIER)).as("constat borné").isEqualTo(400);
+        assertThat(statut(incident("{\"cause\":\"derive-horloge\",\"site\":\"Site B\",\"description\":\"x\"}"), OFFICIER)).isEqualTo(400);
+        assertThat(statut(incident("{\"cause\":\"derive-horloge\",\"autorite\":\"\",\"description\":\"x\"}"), OFFICIER))
+                .as("une autorité vide n'est pas un code").isEqualTo(400);
     }
 }

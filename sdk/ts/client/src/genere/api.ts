@@ -628,6 +628,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/platform/seal-requests/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["demandesCachetDemande"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/platform/seal-requests/{id}/approval": {
         parameters: {
             query?: never;
@@ -766,6 +782,22 @@ export interface paths {
         get: operations["consoleConfianceCertificat"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/platform/trust/incidents": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["consoleConfianceIncidents"];
+        put?: never;
+        post: operations["consoleConfianceOuvrirIncident"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1706,6 +1738,12 @@ export interface components {
             /** Format: date-time */
             publieeLe?: string;
         };
+        DeclarationIncident: {
+            autorite?: string;
+            cause: string;
+            description: string;
+            site?: string;
+        };
         Demande: {
             coffre: string;
             uriCle: string;
@@ -1770,6 +1808,24 @@ export interface components {
             synchronisee?: boolean;
             /** Format: double */
             toleranceMs?: number;
+        };
+        IncidentConfiance: {
+            autorite?: string;
+            cause?: string;
+            concerneUneCle?: boolean;
+            declarant?: string;
+            description?: string;
+            /** Format: uuid */
+            id?: string;
+            /** Format: date-time */
+            ouvertLe?: string;
+            procedure?: components["schemas"]["Procedure"];
+            site?: string;
+        };
+        IncidentSuivi: {
+            declarantNom?: string;
+            incident?: components["schemas"]["IncidentConfiance"];
+            ouvertParMoi?: boolean;
         };
         Integration: {
             /** Format: date-time */
@@ -1924,6 +1980,10 @@ export interface components {
             title?: string;
             /** Format: uri */
             type?: string;
+        };
+        Procedure: {
+            adresse?: string;
+            section?: string;
         };
         RapportVerification: {
             integre?: boolean;
@@ -2172,11 +2232,20 @@ export interface components {
             url?: string;
         };
         VueDemande: {
+            autorite?: string;
+            cleDansLeModule?: boolean;
             /** Format: date-time */
             demandeLe?: string;
+            demandeeParMoi?: boolean;
             demandeur?: string;
+            demandeurNom?: string;
             /** Format: uuid */
             id?: string;
+            /** Format: date-time */
+            organisationVerifieeLe?: string;
+            peutDecider?: boolean;
+            profil?: string;
+            raison?: string;
             sujet?: string;
         };
         VueDepot: {
@@ -2217,6 +2286,7 @@ export interface components {
             incidents?: components["schemas"]["VueIncident"][];
             /** Format: date-time */
             le?: string;
+            mesures?: components["schemas"]["VueMesure"][];
         };
         VueEvenement: {
             /** Format: date-time */
@@ -2315,6 +2385,18 @@ export interface components {
             logo?: string;
             nomAffiche?: string;
             sousDomaine?: string;
+        };
+        VueMesure: {
+            atteint?: boolean;
+            composant?: string;
+            /** Format: date-time */
+            debut?: string;
+            /** Format: date-time */
+            fin?: string;
+            mesure?: number;
+            methode?: string;
+            objectif?: string;
+            periode?: string;
         };
         VueModele: {
             champs?: components["schemas"]["ChampModele"][];
@@ -6325,6 +6407,91 @@ export interface operations {
             };
         };
     };
+    demandesCachetDemande: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["VueDemande"];
+                };
+            };
+            /** @description Requête mal formée */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Probleme"];
+                };
+            };
+            /** @description Authentification requise */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Probleme"];
+                };
+            };
+            /** @description Accès refusé */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Probleme"];
+                };
+            };
+            /** @description Introuvable */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Probleme"];
+                };
+            };
+            /** @description Conflit d'état */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Probleme"];
+                };
+            };
+            /** @description Données invalides */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Probleme"];
+                };
+            };
+            /** @description Débit dépassé */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Probleme"];
+                };
+            };
+        };
+    };
     demandesCachetApprouver: {
         parameters: {
             query?: never;
@@ -7029,6 +7196,176 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["CertificatEmis"][];
+                };
+            };
+            /** @description Requête mal formée */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Probleme"];
+                };
+            };
+            /** @description Authentification requise */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Probleme"];
+                };
+            };
+            /** @description Accès refusé */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Probleme"];
+                };
+            };
+            /** @description Introuvable */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Probleme"];
+                };
+            };
+            /** @description Conflit d'état */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Probleme"];
+                };
+            };
+            /** @description Données invalides */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Probleme"];
+                };
+            };
+            /** @description Débit dépassé */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Probleme"];
+                };
+            };
+        };
+    };
+    consoleConfianceIncidents: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["IncidentSuivi"][];
+                };
+            };
+            /** @description Requête mal formée */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Probleme"];
+                };
+            };
+            /** @description Authentification requise */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Probleme"];
+                };
+            };
+            /** @description Accès refusé */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Probleme"];
+                };
+            };
+            /** @description Introuvable */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Probleme"];
+                };
+            };
+            /** @description Conflit d'état */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Probleme"];
+                };
+            };
+            /** @description Données invalides */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Probleme"];
+                };
+            };
+            /** @description Débit dépassé */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Probleme"];
+                };
+            };
+        };
+    };
+    consoleConfianceOuvrirIncident: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DeclarationIncident"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["IncidentSuivi"];
                 };
             };
             /** @description Requête mal formée */

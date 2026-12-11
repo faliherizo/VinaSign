@@ -1,0 +1,15 @@
+:host { display: block; }
+h1 { margin-bottom: var(--vs-espace-1); }
+.bandeau { margin-block: var(--vs-espace-4); }
+table.cartes { margin-top: var(--vs-espace-4); }
+code { font-family: var(--vs-police-chasse-fixe); overflow-wrap: anywhere; }
+.vs-carte { max-width: var(--vs-largeur-lecture); margin-block: var(--vs-espace-4); }
+.vs-carte h2 { font-size: var(--vs-taille-titre-3); margin-top: 0; overflow-wrap: anywhere; }
+dl.lignes { display: grid; gap: var(--vs-espace-2); margin: 0; }
+dl.lignes > div { display: grid; grid-template-columns: minmax(8rem, 2fr) 3fr; gap: var(--vs-espace-3); }
+dl.lignes dt { color: var(--vs-texte-doux); }
+dl.lignes dd { margin: 0; overflow-wrap: anywhere; }
+.decision { display: flex; flex-direction: column; gap: var(--vs-espace-3); max-width: var(--vs-largeur-lecture); }
+.refus { display: flex; flex-direction: column; gap: var(--vs-espace-1); }
+p.erreur { color: var(--vs-erreur); font-weight: 600; margin: var(--vs-espace-1) 0 0; }
+.vs-actions { margin: 0; }

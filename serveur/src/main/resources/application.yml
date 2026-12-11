@@ -146,7 +146,7 @@ vinasign:
       sites:
         - code: ${VINASIGN_CONSOLE_SITE_CODE:a}
           url: ${VINASIGN_CONFIANCE_URL_INTERNE:}
-      referentiels: etat-service-confiance,motif-revocation,type-operation-confiance
+      referentiels: etat-service-confiance,motif-revocation,type-operation-confiance,cause-incident-confiance
     # >>> vinasign.confiance.publication — page publique des ancres de confiance (VS-175)
     # Connecteur PUBLIC des services de confiance (sans mTLS : empreintes, CRL, inventaire des politiques). Vide : aucun
     # service relié, la page dit que les ancres ne sont pas encore publiées (démonstration). adresse-publique : base des
@@ -195,6 +195,15 @@ vinasign:
     ancrage:
       intervalle: ${VINASIGN_ANCRAGE_INTERVALLE:PT1H}
       marge: ${VINASIGN_ANCRAGE_MARGE:PT1M}
+  # Page d'état (VS-124) : durée de l'historique publié ; méthode de la disponibilité mesurée publiée à côté des objectifs
+  # (« incidents-publies » : calcul à partir des incidents publiés, seul adaptateur à ce jour — une autre valeur sans
+  # adaptateur empêche le démarrage) ; début de l'observation (instant ISO 8601) : avant, aucune donnée, la mesure porte sur
+  # la période depuis cette date. Vide : toute la période de l'objectif.
+  etat:
+    historique: ${VINASIGN_ETAT_HISTORIQUE:P90D}
+    mesure:
+      methode: ${VINASIGN_ETAT_MESURE_METHODE:incidents-publies}
+      debut-observation: ${VINASIGN_ETAT_MESURE_DEBUT:}
   session:
     duree-lien: ${VINASIGN_LIEN_DUREE:P30D}
     duree-session: ${VINASIGN_SESSION_DUREE:PT30M}

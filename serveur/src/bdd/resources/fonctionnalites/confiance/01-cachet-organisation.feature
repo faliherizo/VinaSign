@@ -62,6 +62,13 @@ Fonctionnalité: Cachet d'une organisation émis par l'AC Vina
     Alors le cachet de l'organisation de "compta" est à l'étape "emis"
     Et une empreinte signée pour l'organisation de "compta" porte son propre cachet, vérifiable avec le document
 
+  @VS-172 @VS-156
+  Scénario: Le détail d'une demande dit, avant le clic, qui peut la décider (console, écran « Demandes »)
+    Quand la tâche des cachets passe
+    Alors le détail de la demande de cachet de "compta" dit à son validateur qu'il ne peut pas décider : "meme-personne"
+    Et le détail de la demande de cachet de "compta" dit à un opérateur distinct qu'il peut décider, clé dans le module
+    Et le détail d'une demande de cachet inconnue est introuvable
+
   Scénario: Un refus depuis le portail exige un motif de l'autorité d'enregistrement
     Quand la tâche des cachets passe
     Et un opérateur d'enregistrement refuse depuis le portail le cachet de "compta" pour le motif "motif-invente"

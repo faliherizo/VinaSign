@@ -35,7 +35,11 @@ public class ReferentielsJdbc implements Referentiels {
                     ReferentielsJdbc::motif),
             "type-operation-confiance", new Definition(
                     "select code, libelle_fr, libelle_en from type_operation_confiance where actif order by ordre, code",
-                    r -> Map.of()));
+                    r -> Map.of()),
+            "cause-incident-confiance", new Definition(
+                    "select code, libelle_fr, libelle_en, concerne_cle, procedure, description_fr, description_en "
+                            + "from cause_incident_confiance where actif order by ordre, code",
+                    ReferentielsJdbc::cause));
 
     private final JdbcClient jdbc;
 
@@ -59,6 +63,17 @@ public class ReferentielsJdbc implements Referentiels {
         Map<String, Object> attributs = new LinkedHashMap<>();
         attributs.put("codeCrl", r.getInt("code_crl"));
         attributs.put("exigeDateCompromission", r.getBoolean("exige_date_compromission"));
+        attributs.put("descriptionFr", r.getString("description_fr"));
+        attributs.put("descriptionEn", r.getString("description_en"));
+        return attributs;
+    }
+
+    /** Cause d'incident : portée (clé ou non) et section du plan de compromission, vide si aucune. */
+    private static Map<String, Object> cause(ResultSet r) throws SQLException {
+        Map<String, Object> attributs = new LinkedHashMap<>();
+        attributs.put("concerneUneCle", r.getBoolean("concerne_cle"));
+        String procedure = r.getString("procedure");
+        attributs.put("procedure", procedure == null ? "" : procedure);
         attributs.put("descriptionFr", r.getString("description_fr"));
         attributs.put("descriptionEn", r.getString("description_en"));
         return attributs;

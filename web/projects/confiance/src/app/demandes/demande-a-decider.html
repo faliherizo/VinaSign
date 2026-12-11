@@ -1,0 +1,58 @@
+<h1>{{ i18n.t('demandes.titre') }}</h1>
+<p role="status" [class.bandeau]="decidee()" [class.succes]="decidee()" [class.visuellement-masque]="!decidee()">{{ decidee() ? i18n.t(decidee()) : '' }}</p>
+@if (erreur()) {
+  <p class="bandeau erreur" role="alert">{{ i18n.t(erreur()) }}</p>
+}
+
+@if (demande(); as d) {
+  <section class="vs-carte" aria-labelledby="demande-titre">
+    <h2 id="demande-titre">{{ nom(d.sujet) }} — {{ i18n.t('demandes.cachet') }}</h2>
+    <dl class="lignes">
+      <div><dt>{{ i18n.t('demandes.organisationVerifiee') }}</dt>
+        <dd>
+          @if (d.organisationVerifieeLe) {
+            <span class="vs-pastille succes">✓ {{ i18n.t('demandes.oui') }}, {{ date(d.organisationVerifieeLe) }}</span>
+          } @else {
+            <span class="vs-pastille alerte">! {{ i18n.t('demandes.non') }}</span>
+          }
+        </dd></div>
+      <div><dt>{{ i18n.t('demandes.nomDistinctif') }}</dt><dd><code>{{ d.sujet }}</code></dd></div>
+      <div><dt>{{ i18n.t('demandes.autorite') }}</dt><dd><code>{{ d.autorite }}</code></dd></div>
+      <div><dt>{{ i18n.t('demandes.profil') }}</dt><dd><code>{{ d.profil }}</code></dd></div>
+      <div><dt>{{ i18n.t('demandes.cle') }}</dt>
+        <dd>{{ i18n.t(d.cleDansLeModule ? 'demandes.cleDansLeModule' : 'demandes.cleAbsente') }}</dd></div>
+      <div><dt>{{ i18n.t('demandes.demandeePar') }}</dt><dd>{{ demandeur(d) }}, {{ dateHeure(d.demandeLe) }}</dd></div>
+    </dl>
+  </section>
+
+  @if (!d.peutDecider) {
+    <div id="raison" class="bandeau alerte">
+      <strong>{{ i18n.t(raison(d)) }}</strong>
+      <p>{{ i18n.t('demandes.raisonAide') }}</p>
+    </div>
+  }
+
+  @if (!decidee()) {
+    <div class="decision">
+      <p class="vs-actions">
+        <button type="button" class="principal" [disabled]="envoi() || !d.peutDecider" [attr.aria-describedby]="d.peutDecider ? null : 'raison'"
+                (click)="approuver()">{{ i18n.t('demandes.approuver') }}</button>
+      </p>
+      @if (d.peutDecider) {
+        <form class="refus" (submit)="refuser($event)" novalidate>
+          <label for="motif-refus">{{ i18n.t('demandes.motif') }}</label>
+          <select id="motif-refus" [value]="motif()" (change)="choisir($event)" [attr.aria-invalid]="erreurMotif() ? true : null"
+                  [attr.aria-describedby]="erreurMotif() ? 'motif-refus-erreur' : null">
+            <option value="">{{ i18n.t('demandes.choisirMotif') }}</option>
+            @for (m of motifs(); track m.code) {
+              <option [value]="m.code">{{ libelle(m) }}</option>
+            }
+          </select>
+          @if (erreurMotif()) { <p id="motif-refus-erreur" class="erreur" role="alert">{{ i18n.t('demandes.motifRequis') }}</p> }
+          <p class="vs-actions"><button type="submit" [disabled]="envoi()">{{ i18n.t('demandes.refuser') }}</button></p>
+        </form>
+      }
+    </div>
+  }
+}
+<p class="vs-actions"><a routerLink="/demandes">{{ i18n.t('demandes.retour') }}</a></p>

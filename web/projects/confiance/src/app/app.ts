@@ -7,7 +7,7 @@ import { ROLES } from './app.routes';
 
 /**
  * Cadre de la console : marque et environnement toujours visibles, rôle de la personne connectée (libellé du référentiel
- * role-portail), navigation selon les rôles. Les demandes de cachet et les ancres publiées vivent dans le portail.
+ * role-portail), navigation selon les rôles. Les ancres publiées vivent dans le portail.
  */
 @Component({
   selector: 'app-root',

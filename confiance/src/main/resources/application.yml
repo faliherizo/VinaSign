@@ -90,6 +90,13 @@ vinasign:
     # Supervision du site par la console d'exploitation (VS-164) : chaque instance est un site, désigné par ce code.
     supervision:
       site: ${VINASIGN_CONFIANCE_SITE:non-declare}
+    # Incidents de sécurité ouverts depuis la console (VS-206). Le plan de compromission (§ 2) confie l'ouverture à
+    # l'officier de sécurité de garde ; tout autre membre du personnel lui signale. Adresse : publication interne du plan
+    # (docs/exploitation/plan-compromission.md), complétée de l'ancre « #procedure-3-2 » de la section indiquée par la
+    # cause ; vide : l'incident cite la section sans lien.
+    incidents:
+      plan-compromission: ${VINASIGN_CONFIANCE_PLAN_COMPROMISSION:}
+      roles: ${VINASIGN_CONFIANCE_INCIDENTS_ROLES:officier-securite}
     # Hiérarchie d'AC Vina (VS-170). Les profils suivent RFC 5280 et ETSI EN 319 412 ; le domaine refuse un profil
     # incohérent au démarrage. Les AC en ligne (Signatures, Infrastructure) sont déclarées par l'environnement du
     # déploiement ; la racine, hors ligne, ne l'est jamais : sa clé n'est ouverte qu'en cérémonie (VS-154).

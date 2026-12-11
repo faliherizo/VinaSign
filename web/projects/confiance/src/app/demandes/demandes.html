@@ -1,0 +1,35 @@
+<h1>{{ i18n.t('demandes.titre') }}</h1>
+@if (erreur()) {
+  <p class="bandeau erreur" role="alert">{{ i18n.t(erreur()) }}</p>
+}
+@if (demandes(); as liste) {
+  <p class="aide">{{ liste.length }} {{ i18n.t(liste.length > 1 ? 'demandes.attendentPlusieurs' : 'demandes.attendent') }}</p>
+  @if (liste.length === 0) {
+    <p class="vs-vide">{{ i18n.t('demandes.aucune') }}</p>
+  } @else {
+    <table class="cartes">
+      <thead><tr>
+        <th scope="col">{{ i18n.t('demandes.organisation') }}</th><th scope="col">{{ i18n.t('demandes.profil') }}</th>
+        <th scope="col">{{ i18n.t('demandes.recueLe') }}</th><th scope="col">{{ i18n.t('demandes.etat') }}</th>
+      </tr></thead>
+      <tbody>
+        @for (d of liste; track d.id) {
+          <tr>
+            <td [attr.data-libelle]="i18n.t('demandes.organisation')"><a [routerLink]="['/demandes', d.id]">{{ nom(d.sujet) }}</a></td>
+            <td [attr.data-libelle]="i18n.t('demandes.profil')"><code>{{ d.profil }}</code></td>
+            <td [attr.data-libelle]="i18n.t('demandes.recueLe')">{{ date(d.demandeLe) }}</td>
+            <td [attr.data-libelle]="i18n.t('demandes.etat')">
+              @if (d.peutDecider) {
+                <span class="vs-pastille neutre">• {{ i18n.t('demandes.aApprouver') }}</span>
+              } @else {
+                <span class="vs-pastille alerte">! {{ i18n.t('demandes.parVous') }}</span>
+              }
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  }
+} @else if (!erreur()) {
+  <p class="vs-chargement">{{ i18n.t('chargement') }}</p>
+}

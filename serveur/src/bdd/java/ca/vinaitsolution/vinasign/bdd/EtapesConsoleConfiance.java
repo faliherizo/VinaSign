@@ -15,6 +15,8 @@ import ca.vinaitsolution.vinasign.confiance.application.exploitation.EntreeJourn
 import ca.vinaitsolution.vinasign.confiance.application.exploitation.ExploitationConfiance;
 import ca.vinaitsolution.vinasign.confiance.application.exploitation.LireReferentielsConfiance;
 import ca.vinaitsolution.vinasign.confiance.application.exploitation.OperateurCourant;
+import ca.vinaitsolution.vinasign.confiance.application.exploitation.OuvrirIncidentConfiance;
+import ca.vinaitsolution.vinasign.confiance.application.exploitation.SuivreIncidentsConfiance;
 import ca.vinaitsolution.vinasign.confiance.application.exploitation.SuivreRevocations;
 import ca.vinaitsolution.vinasign.confiance.application.exploitation.SuperviserConfiance;
 import ca.vinaitsolution.vinasign.confiance.application.exploitation.SupervisionSite;
@@ -60,7 +62,8 @@ public class EtapesConsoleConfiance {
             OperateurCourant operateur = new OperateurCourant(acteur, new ProfilActeurJeton(), annuaire);
             return new ExploitationConfiance(new SuperviserConfiance(s), new SuivreRevocations(new SuivreRevocations.Services(s, s, annuaire), operateur),
                     new DemanderRevocation(s, operateur), new DeciderRevocation(s, operateur), new ConsulterJournalConfiance(s, annuaire),
-                    new LireReferentielsConfiance(s, Set.of("motif-revocation", "etat-service-confiance", "type-operation-confiance")));
+                    new LireReferentielsConfiance(s, Set.of("motif-revocation", "etat-service-confiance", "type-operation-confiance")),
+                    new OuvrirIncidentConfiance(s, operateur), new SuivreIncidentsConfiance(s, annuaire, operateur));
         }
     }
 
@@ -79,6 +82,7 @@ public class EtapesConsoleConfiance {
         Console.SERVICES.certificats.clear();
         Console.SERVICES.journal.clear();
         Console.SERVICES.sites.clear();
+        Console.SERVICES.incidents.clear();
     }
 
     private JwtRequestPostProcessor personne(String nom) {
@@ -134,6 +138,34 @@ public class EtapesConsoleConfiance {
     @Quand("{string} consulte les révocations à confirmer")
     public void enAttente(String nom) throws Exception {
         api.executer(get(CONSOLE + "/revocations").with(personne(nom)));
+    }
+
+    @Quand("{string} ouvre un incident de cause {string} sur le site {string}")
+    public void ouvrirIncident(String nom, String cause, String site) throws Exception {
+        api.executer(post(CONSOLE + "/incidents").with(personne(nom)).contentType(MediaType.APPLICATION_JSON)
+                .content(api.json().writeValueAsString(Map.of("cause", cause, "site", site, "description", "Constat de l'officier de garde."))));
+    }
+
+    @Quand("{string} consulte les incidents ouverts")
+    public void incidents(String nom) throws Exception {
+        api.executer(get(CONSOLE + "/incidents").with(personne(nom)));
+    }
+
+    @Alors("l'incident est ouvert par {string} et indique une procédure du plan de compromission")
+    public void incidentOuvert(String nom) throws Exception {
+        JsonNode i = api.corps();
+        assertThat(i.get("declarantNom").asString()).isEqualTo(nom);
+        assertThat(i.get("ouvertParMoi").asBoolean()).isTrue();
+        assertThat(i.get("incident").get("declarant").asString()).isEqualTo(identifiants.get(nom));
+        assertThat(i.get("incident").get("procedure").get("adresse").asString()).contains("#procedure-");
+    }
+
+    @Alors("un incident ouvert par {string} est listé")
+    public void incidentListe(String nom) throws Exception {
+        assertThat(api.corps()).anySatisfy(i -> {
+            assertThat(i.get("declarantNom").asString()).isEqualTo(nom);
+            assertThat(i.get("ouvertParMoi").asBoolean()).isFalse();
+        });
     }
 
     @Quand("{string} consulte la supervision de la confiance")

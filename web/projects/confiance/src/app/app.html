@@ -23,8 +23,8 @@
   @if (lecteur()) {
     <nav class="navigation" [attr.aria-label]="i18n.t('nav.principale')">
       <a routerLink="/supervision" routerLinkActive="actif" ariaCurrentWhenActive="page">{{ i18n.t('nav.supervision') }}</a>
-      @if (configuration.portailUrl && session.aLeRole(roles.operateur)) {
-        <a [href]="configuration.portailUrl + '/cachets'">{{ i18n.t('nav.demandes') }}</a>
+      @if (session.aLeRole(roles.operateur)) {
+        <a routerLink="/demandes" routerLinkActive="actif" ariaCurrentWhenActive="page">{{ i18n.t('nav.demandes') }}</a>
       }
       @if (session.aLeRole(roles.officier)) {
         <a routerLink="/revocations" routerLinkActive="actif" ariaCurrentWhenActive="page">{{ i18n.t('nav.revocations') }}</a>

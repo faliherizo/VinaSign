@@ -64,7 +64,7 @@ describe('App (console de la confiance)', () => {
 
     client.chargerUtilisateur(utilisateur(['operateur-enregistrement'], { name: 'Sam' }));
     detecter();
-    expect(liens()).toEqual(['/supervision', 'https://portail.essai/cachets', 'https://portail.essai/confiance']);
+    expect(liens()).toEqual(['/supervision', '/demandes', 'https://portail.essai/confiance']);
     expect(texte(el.querySelector('.personne'))).withContext('rôle sans libellé : le nom seul').toBe('Sam');
 
     (el.querySelector('.outils button') as HTMLButtonElement).click();
@@ -81,6 +81,6 @@ describe('App (console de la confiance)', () => {
     expect(texte(el.querySelector('.personne'))).toBe('Lou');
     client.chargerUtilisateur(utilisateur(['operateur-enregistrement'], { name: 'Lou' }));
     detecter();
-    expect(Array.from(el.querySelectorAll('nav a')).map((a) => a.getAttribute('href'))).toEqual(['/supervision']);
+    expect(Array.from(el.querySelectorAll('nav a')).map((a) => a.getAttribute('href'))).toEqual(['/supervision', '/demandes']);
   });
 });
