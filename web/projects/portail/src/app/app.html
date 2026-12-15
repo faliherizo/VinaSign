@@ -38,6 +38,9 @@
     @if (session.aLeRole(roles.operateur)) {
       <a routerLink="/cachets" routerLinkActive="actif" ariaCurrentWhenActive="page">{{ i18n.t('nav.cachets') }}</a>
     }
+    @if (session.aLeRole(roles.plateforme)) {
+      <a routerLink="/liste-de-confiance" routerLinkActive="actif" ariaCurrentWhenActive="page">{{ i18n.t('nav.listeConfiance') }}</a>
+    }
     <a routerLink="/verifier" routerLinkActive="actif" ariaCurrentWhenActive="page">{{ i18n.t('nav.verifier') }}</a>
     <a routerLink="/confiance" routerLinkActive="actif" ariaCurrentWhenActive="page">{{ i18n.t('nav.ancres') }}</a>
     <a routerLink="/etat" routerLinkActive="actif" ariaCurrentWhenActive="page">{{ i18n.t('nav.etat') }}</a>

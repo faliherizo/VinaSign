@@ -19,6 +19,7 @@ import { Modeles } from './modeles/modeles';
 /** Rôles du portail (revendication « roles » du fournisseur d'identité, VS-ADR-009). */
 export const ROLES = {
   administrateur: 'administrateur-organisation', preparateur: 'preparateur', auditeur: 'auditeur', operateur: 'operateur-enregistrement',
+  plateforme: 'administrateur-plateforme',
 };
 
 export const routes: Routes = [
@@ -41,5 +42,7 @@ export const routes: Routes = [
   { path: 'marque', component: MarqueOrganisation, title: 'marque.titre', canActivate: [exigerRole(ROLES.administrateur)] },
   { path: 'cle', component: CleOrganisation, title: 'cle.titre', canActivate: [exigerRole(ROLES.administrateur)] },
   { path: 'cachets', component: DemandesCachet, title: 'cachets.titre', canActivate: [exigerRole(ROLES.operateur)] },
+  { path: 'liste-de-confiance', loadComponent: () => import('./liste-confiance/liste-confiance').then((m) => m.ListeConfiance),
+    title: 'listeConfiance.titre', canActivate: [exigerRole(ROLES.plateforme)] },
   { path: '**', redirectTo: '' },
 ];

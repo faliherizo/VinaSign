@@ -1,0 +1,112 @@
+<header class="entete-ecran">
+  <h1 #titre tabindex="-1">{{ i18n.t('listeConfiance.titre') }}</h1>
+  <p class="aide">{{ i18n.t('listeConfiance.intro') }}</p>
+</header>
+@if (erreur()) {
+  <p class="bandeau erreur" role="alert">{{ i18n.t(erreur()) }}</p>
+}
+@if (confirmation()) {
+  <p class="bandeau succes" role="status">{{ i18n.t(confirmation()) }}</p>
+}
+@if (liste(); as l) {
+  <section aria-labelledby="liste-ancres">
+    <h2 id="liste-ancres">{{ i18n.t('listeConfiance.enVigueur') }}</h2>
+    <p class="aide version">{{ i18n.t('listeConfiance.version') }} {{ l.version }}</p>
+    @if (l.ancres.length === 0) {
+      <p class="vs-vide">{{ i18n.t('listeConfiance.vide') }}</p>
+    } @else {
+      <ul class="elements">
+        @for (a of l.ancres; track a.empreinte; let i = $index) {
+          <li class="vs-carte">
+            <h3 [id]="'ancre-' + i">{{ a.sujet }}</h3>
+            <dl class="valeurs">
+              <div><dt>{{ i18n.t('listeConfiance.empreinte') }}</dt><dd><code class="empreinte">{{ empreinte(a.empreinte) }}</code></dd></div>
+              <div><dt>{{ i18n.t('listeConfiance.fin') }}</dt><dd>{{ date(a.fin) }}</dd></div>
+            </dl>
+            <button type="button" [attr.aria-expanded]="aRetirer() === a.empreinte" [attr.aria-describedby]="'ancre-' + i"
+                    (click)="basculerRetrait(a.empreinte)">{{ i18n.t('listeConfiance.retirer') }}</button>
+            @if (aRetirer() === a.empreinte) {
+              <form class="formulaire" novalidate [attr.aria-labelledby]="'ancre-' + i" (submit)="$event.preventDefault(); retirer(a.empreinte)">
+                <p>{{ i18n.t('listeConfiance.retraitAvertissement') }}</p>
+                <div class="champ">
+                  <label for="motif-retrait">{{ i18n.t('listeConfiance.motifRetrait') }}</label>
+                  <select id="motif-retrait" (change)="motifRetrait.set($any($event.target).value)" [attr.aria-invalid]="defauts().retrait ? 'true' : null"
+                          [attr.aria-describedby]="defauts().retrait ? 'motif-retrait-erreur' : null">
+                    <option value="" [selected]="!motifRetrait()">{{ i18n.t('listeConfiance.choisirMotif') }}</option>
+                    @for (m of motifsRetrait(); track m.code) {
+                      <option [value]="m.code" [selected]="m.code === motifRetrait()">{{ m.libelle }}</option>
+                    }
+                  </select>
+                  @if (defauts().retrait; as cle) { <p id="motif-retrait-erreur" class="erreur">{{ i18n.t(cle) }}</p> }
+                </div>
+                <button type="submit" class="danger" [disabled]="envoi()">{{ i18n.t('listeConfiance.confirmerRetrait') }}</button>
+              </form>
+            }
+          </li>
+        }
+      </ul>
+    }
+  </section>
+
+  <form class="vs-carte formulaire" novalidate aria-labelledby="liste-ajout" (submit)="$event.preventDefault(); ajouter(fichier)">
+    <h2 id="liste-ajout">{{ i18n.t('listeConfiance.ajouterTitre') }}</h2>
+    <p>{{ i18n.t('listeConfiance.ajoutAvertissement') }}</p>
+    <div class="champ">
+      <label for="certificat-ac">{{ i18n.t('listeConfiance.certificat') }}</label>
+      <input #fichier id="certificat-ac" type="file" accept=".cer,.crt,.der,.pem" (change)="choisir(fichier)"
+             [attr.aria-invalid]="defauts().certificat ? 'true' : null" aria-describedby="certificat-ac-aide" />
+      <p id="certificat-ac-aide" [class]="defauts().certificat ? 'erreur' : 'aide'">{{ i18n.t(defauts().certificat ?? 'listeConfiance.certificatAide') }}</p>
+    </div>
+    <div class="lecture" role="status">
+      @if (certificat(); as c) {
+        <p class="intitule">{{ i18n.t('listeConfiance.empreinteLue') }}</p>
+        <code class="empreinte">{{ empreinte(c.empreinte) }}</code>
+      }
+    </div>
+    @if (certificat()) {
+      <div class="champ">
+        <label class="case">
+          <input type="checkbox" [checked]="comparee()" (change)="comparee.set($any($event.target).checked)"
+                 [attr.aria-invalid]="defauts().comparee ? 'true' : null" [attr.aria-describedby]="defauts().comparee ? 'comparaison-erreur' : null" />
+          <span>{{ i18n.t('listeConfiance.comparee') }}</span>
+        </label>
+        @if (defauts().comparee; as cle) { <p id="comparaison-erreur" class="erreur">{{ i18n.t(cle) }}</p> }
+      </div>
+    }
+    <div class="champ">
+      <label for="motif-ajout">{{ i18n.t('listeConfiance.motifAjout') }}</label>
+      <select id="motif-ajout" (change)="motifAjout.set($any($event.target).value)" [attr.aria-invalid]="defauts().motif ? 'true' : null"
+              [attr.aria-describedby]="defauts().motif ? 'motif-ajout-erreur' : null">
+        <option value="" [selected]="!motifAjout()">{{ i18n.t('listeConfiance.choisirMotif') }}</option>
+        @for (m of motifsAjout(); track m.code) {
+          <option [value]="m.code" [selected]="m.code === motifAjout()">{{ m.libelle }}</option>
+        }
+      </select>
+      @if (defauts().motif; as cle) { <p id="motif-ajout-erreur" class="erreur">{{ i18n.t(cle) }}</p> }
+    </div>
+    <button type="submit" class="principal" [disabled]="envoi()">{{ i18n.t('listeConfiance.ajouter') }}</button>
+  </form>
+
+  <section aria-labelledby="liste-historique">
+    <h2 id="liste-historique">{{ i18n.t('listeConfiance.historique') }}</h2>
+    @if (historique().length === 0) {
+      <p class="vs-vide">{{ i18n.t('listeConfiance.historiqueVide') }}</p>
+    } @else {
+      <ol class="elements" reversed>
+        @for (m of historique(); track m.version) {
+          <li class="vs-carte">
+            <h3>{{ i18n.t('listeConfiance.version') }} {{ m.version }} — {{ libelle('operations', m.operation) }}</h3>
+            <dl class="valeurs">
+              <div><dt>{{ i18n.t('listeConfiance.motif') }}</dt><dd>{{ libelle('motifs', m.motif) }}</dd></div>
+              <div><dt>{{ i18n.t('listeConfiance.le') }}</dt><dd><time [attr.datetime]="m.le">{{ instant(m.le) }}</time></dd></div>
+              <div><dt>{{ i18n.t('listeConfiance.par') }}</dt><dd>{{ m.acteur }}</dd></div>
+              <div><dt>{{ i18n.t('listeConfiance.empreinte') }}</dt><dd><code class="empreinte">{{ empreinte(m.empreinte) }}</code></dd></div>
+            </dl>
+          </li>
+        }
+      </ol>
+    }
+  </section>
+} @else if (!erreur()) {
+  <p class="vs-chargement" role="status">{{ i18n.t('listeConfiance.chargement') }}</p>
+}

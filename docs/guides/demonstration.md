@@ -29,13 +29,13 @@ ssh deploy@51.222.86.37 cat ~/projets/VinaSign/deploy/ovh/secrets/comptes-demo.t
 | `operateur@vinasign.vinaitsolution.com` | opérateur d'enregistrement de Vina (plateforme, sans organisation) | Demandes de cachet | **Demandes de cachet** (approuver ou refuser les cachets d'organisation demandés à l'AC Vina). Sur la démonstration, les services de confiance ne sont pas déployés : l'écran le dit |
 | `officier-a@vinasign.vinaitsolution.com`, `officier-b@vinasign.vinaitsolution.com` | officiers de sécurité de Vina (plateforme) | **Console** : Supervision | **Console de la confiance** (voir ci-dessous) : **Supervision** · **Révocations** (A demande, B confirme : la même personne ne peut pas décider) · **Journal** |
 | `auditeur@vinasign.vinaitsolution.com` | auditeur interne de Vina (plateforme) | **Console** : Supervision | **Supervision** · **Journal** (lecture, export) |
-| `plateforme@vinasign.vinaitsolution.com` | administrateur de la plateforme | Accueil | aucun écran : organisations, plans et applications clientes se gèrent **par l'API seulement** |
+| `plateforme@vinasign.vinaitsolution.com` | administrateur de la plateforme | Liste de confiance | **Liste de confiance** (ajouter une autorité après comparaison de son empreinte, la retirer avec un motif, historique). Organisations, plans et applications clientes se gèrent **par l'API seulement** |
 | `demo` (boîte des courriels) | — | — | <https://courriel.vinasign.vinaitsolution.com> : invitations des signataires, codes, confirmations |
 
 Sans compte, tout visiteur voit **Accueil** (vitrine et vidéo), **Référentiels**, **Vérifier un document**, **État du
 service** et **Créer une organisation** (inscription en bac à sable, confirmation reçue dans la boîte des courriels).
-Les rôles `preparateur`, `auditeur`, `administrateur-organisation`, `operateur-enregistrement`, `officier-securite` et
-`auditeur-interne` ne sont accordés
+Les rôles `preparateur`, `auditeur`, `administrateur-organisation`, `operateur-enregistrement`, `officier-securite`,
+`auditeur-interne` et `administrateur-plateforme` ne sont accordés
 qu'après le code à usage unique (MFA) : sans lui, les liens correspondants n'apparaissent pas.
 
 **Console de la confiance** ([VS-ADR-016](../adr/VS-ADR-016-console-d-exploitation-de-la-confiance.md)) : elle n'est

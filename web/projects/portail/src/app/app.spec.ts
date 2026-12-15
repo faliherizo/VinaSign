@@ -8,6 +8,7 @@ import { CLIENT_OIDC } from '@vinasign/commun';
 import { FauxClientOidc, utilisateur } from '../../../commun/src/faux-client-oidc';
 import { Ancres } from './ancres/ancres';
 import { Horodatage } from './horodatage/horodatage';
+import { ListeConfiance } from './liste-confiance/liste-confiance';
 
 describe('App (portail)', () => {
   function cadre(client: FauxClientOidc | null): { el: HTMLElement; detecter: () => void } {
@@ -62,6 +63,13 @@ describe('App (portail)', () => {
     expect(el.querySelector('a[href="/facturation"]')).toBeNull();
     expect(el.querySelector('a[href="/fournisseurs"]')).toBeNull();
 
+    expect(el.querySelector('a[href="/liste-de-confiance"]')).toBeNull();
+
+    client.chargerUtilisateur(utilisateur(['administrateur-plateforme'], { name: 'Alix' }));
+    detecter();
+    expect(el.querySelector('a[href="/liste-de-confiance"]')?.textContent).toBe('nav.listeConfiance');
+    expect(el.querySelector('a[href="/facturation"]')).toBeNull();
+
     client.chargerUtilisateur(utilisateur(['administrateur-organisation'], { name: 'Alix' }));
     detecter();
     expect(el.querySelector('a[href="/facturation"]')?.textContent).toBe('Facturation');
@@ -75,9 +83,10 @@ describe('App (portail)', () => {
     expect(el.querySelector('.personne')).toBeNull();
   });
 
-  it("charge à la demande les écrans des ancres de confiance et de l'horodatage", async () => {
+  it("charge à la demande les écrans des ancres, de l'horodatage et de la liste de confiance", async () => {
     const charger = (chemin: string) => routes.find((r) => r.path === chemin)?.loadComponent?.();
     expect(await charger('confiance')).toBe(Ancres);
     expect(await charger('horodatage')).toBe(Horodatage);
+    expect(await charger('liste-de-confiance')).toBe(ListeConfiance);
   });
 });

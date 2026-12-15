@@ -7,7 +7,7 @@ import { ROLES, routes } from './app.routes';
 /**
  * Écran de travail de la personne qui vient de se connecter, selon ses rôles ; null sans rôle utile au portail (la vitrine
  * reste alors affichée). Les enveloppes d'abord : c'est l'usage courant ; la facturation pour l'administrateur seul ; les
- * demandes de cachet pour l'opérateur d'enregistrement de la plateforme.
+ * demandes de cachet pour l'opérateur d'enregistrement de la plateforme ; la liste de confiance pour son administrateur.
  */
 export function ecranDeTravail(session: SessionPortail): string | null {
   if (session.aLeRole(ROLES.preparateur) || session.aLeRole(ROLES.auditeur)) {
@@ -16,7 +16,10 @@ export function ecranDeTravail(session: SessionPortail): string | null {
   if (session.aLeRole(ROLES.administrateur)) {
     return '/facturation';
   }
-  return session.aLeRole(ROLES.operateur) ? '/cachets' : null;
+  if (session.aLeRole(ROLES.operateur)) {
+    return '/cachets';
+  }
+  return session.aLeRole(ROLES.plateforme) ? '/liste-de-confiance' : null;
 }
 
 /**

@@ -1,0 +1,24 @@
+:host { display: flex; flex-direction: column; gap: var(--vs-espace-5); min-width: 0; }
+h1 { margin: 0; }
+h3 { overflow-wrap: anywhere; }
+.entete-ecran .aide { margin: var(--vs-espace-2) 0 0; }
+.elements { display: flex; flex-direction: column; gap: var(--vs-espace-3); margin: 0; padding: 0; list-style: none; }
+.valeurs { display: flex; flex-direction: column; gap: var(--vs-espace-3); margin: 0 0 var(--vs-espace-4); }
+.valeurs dt { color: var(--vs-texte-doux); font-size: var(--vs-taille-s); }
+.valeurs dd { margin: 0; overflow-wrap: anywhere; }
+
+/* Formulaires sur une seule colonne à toute largeur : aucun contrôle n'en côtoie un autre. */
+.formulaire { display: flex; flex-direction: column; gap: var(--vs-espace-4); max-width: 44rem; min-width: 0; }
+.formulaire h2, .formulaire p { margin: 0; }
+.elements .formulaire { margin-top: var(--vs-espace-4); }
+.formulaire > button { align-self: flex-start; }
+.champ { display: flex; flex-direction: column; gap: var(--vs-espace-2); min-width: 0; }
+.case { display: flex; align-items: flex-start; gap: var(--vs-espace-2); }
+.case span { padding-block: 10px; }
+.lecture:empty { display: none; }
+.intitule { font-weight: 600; }
+
+/* Empreinte complète, en chasse fixe, repliée sur un écran étroit ; sélectionnable d'un trait. */
+.empreinte { display: block; padding: var(--vs-espace-1) var(--vs-espace-2); font-size: var(--vs-taille-s); line-height: 1.6;
+  overflow-wrap: anywhere; user-select: all; }
+.lecture .empreinte { margin-top: var(--vs-espace-2); }

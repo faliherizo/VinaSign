@@ -51,7 +51,7 @@ describe('demarrerSession', () => {
     const cas: [string[], string][] = [[['preparateur'], '/enveloppes'], [['auditeur'], '/enveloppes'],
       [['administrateur-organisation', 'auditeur'], '/enveloppes'], [['administrateur-organisation'], '/facturation'],
       [['operateur-enregistrement'], '/cachets'], [['administrateur-organisation', 'operateur-enregistrement'], '/facturation'],
-      [['administrateur-plateforme'], '/'], [[], '/']];
+      [['administrateur-plateforme'], '/liste-de-confiance'], [[], '/']];
     for (const [roles, attendu] of cas) {
       const h = historique();
       await demarrerSession(connectee(roles), { href: 'https://portail.x/connexion/retour?code=c' } as Location, h);
