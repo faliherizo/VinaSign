@@ -1,0 +1,49 @@
+# VinaSign Time, démonstration (VPS OVH) : ce qui n'est ni secret ni propre au serveur. Le PIN vient de /etat/pin, le mot de
+# passe de la base de l'environnement (demarrer.sh, docker-compose.confiance.yml).
+spring:
+  ssl:
+    bundle:
+      pem:
+        interne:
+          keystore:
+            certificate: file:/etat/serveur.pem
+            private-key: file:/etat/serveur-cle.pem
+          truststore:
+            certificate: file:/etat/ac-mtls.pem
+vinasign:
+  confiance:
+    exposition:
+      clients-autorises: plateforme-demonstration
+    horodatage:
+      # Arc d'exemple de l'IANA (RFC 5612) tant que Vina n'a pas son numéro d'entreprise (décision T0).
+      politique: 1.3.6.1.4.1.32473.1.2
+      module-pkcs11: /etat/pkcs11-horodatage.cfg
+      unites:
+        courante:
+          etiquette: tsa-1
+          chaine: /etat/tsa-chaine.pem
+          emplacement-cle: "SoftHSM2 du VPS (démonstration, sans HSM)"
+      horloge:
+        chronyc: /usr/bin/chronyc
+    supervision:
+      site: demonstration
+    autorite:
+      module-pkcs11: /etat/pkcs11-autorite.cfg
+      # Une seule autorité, en ligne : elle a émis le certificat d'horodatage et publie elle-même sa liste de révocation.
+      # La hiérarchie réelle (racine hors ligne, AC subordonnées) naît en cérémonie (VS-154).
+      autorites:
+        vinasign-time:
+          etiquette: ac-1
+          certificat: /etat/ac.pem
+          condensat: SHA-256
+          emplacement-cle: "SoftHSM2 du VPS (démonstration, sans HSM)"
+    crl:
+      # La première liste paraît avant le premier document scellé : deployer.sh l'attend.
+      verification: PT30S
+      autorites:
+        vinasign-time:
+          periode: PT12H
+          validite: P7D
+    sondes:
+      # Lecture locale : l'adresse publique passe par le Nginx central, hors de ce service.
+      adresse: http://127.0.0.1:8080

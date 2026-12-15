@@ -1,11 +1,13 @@
 #!/usr/bin/env bash
-# Met l'autorité de démonstration (vinasign-icp) sur la liste de confiance de la plateforme, ou l'en retire (idempotent).
+# Met une autorité de démonstration sur la liste de confiance de la plateforme, ou l'en retire (idempotent) : celle des
+# cachets (vinasign-icp, par défaut) ou celle de VinaSign Time (vinasign-confiance, VS-163).
 #
 #   ./ancre-demonstration.sh             ajoute l'ancre si elle n'est pas en vigueur
 #   ./ancre-demonstration.sh --retirer   la retire, par exemple à la mise en service de l'ICP Vina (VS-163)
+#   ./ancre-demonstration.sh --vinasign-time [--retirer]   même chose pour l'autorité de VinaSign Time
 #
 # Effet : /verifier déclare valides, pour tout visiteur, les documents scellés par cette plateforme, y compris ceux des
-# applications clientes. Ses certificats portent « bac à sable » : « valide » ne dit rien de plus que « scellé ici ».
+# applications clientes. Leurs certificats portent « bac à sable » ou « démonstration » : « valide » ne dit rien de plus que « scellé ici ».
 #
 # La voie normale est l'écran « Liste de confiance » du portail (administrateur de la plateforme, MFA). Ce script sert à
 # l'exploitation, qui tient déjà le serveur et la clé de cette autorité. Il reproduit ce que fait ModifierListeDeConfiance :
@@ -15,14 +17,20 @@ ICI="$(cd "$(dirname "$0")" && pwd)"
 valeur() { grep -E "^$1=" "$ICI/.env.vinasign" | cut -d= -f2-; }
 sql() { docker exec -i vinasign-db psql -qtA -v ON_ERROR_STOP=1 -U "$(valeur VINASIGN_DB_UTILISATEUR)" -d vinasign; }
 litteral() { printf "'%s'" "${1//\'/\'\'}"; }
-certificat() { docker exec vinasign-icp cat /etat/ac/ac.pem; }
 
-PUBLIEE="${VINASIGN_AC_PUBLIEE:-https://vinasign.vinaitsolution.com/icp/ac.cer}"
+if [ "${1:-}" = --vinasign-time ]; then
+  shift
+  certificat() { docker exec vinasign-confiance cat /etat/ac.pem; }
+  PUBLIEE="${VINASIGN_AC_PUBLIEE:-$(valeur VINASIGN_CONFIANCE_ADRESSE_PUBLIQUE)/ac/vinasign-time.cer}"
+else
+  certificat() { docker exec vinasign-icp cat /etat/ac/ac.pem; }
+  PUBLIEE="${VINASIGN_AC_PUBLIEE:-https://vinasign.vinaitsolution.com/icp/ac.cer}"
+fi
 ACTEUR="exploitation:ancre-demonstration.sh"
 case "${1:-}" in
   "") OPERATION=ajout; MOTIF=nouvelle-ac ;;
   --retirer) OPERATION=retrait; MOTIF=fin-de-vie ;;
-  *) echo "usage : $0 [--retirer]" >&2; exit 2 ;;
+  *) echo "usage : $0 [--vinasign-time] [--retirer]" >&2; exit 2 ;;
 esac
 
 PEM="$(certificat)"

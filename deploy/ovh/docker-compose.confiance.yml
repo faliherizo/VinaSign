@@ -1,0 +1,44 @@
+# VinaSign Time sur la démonstration (VS-163), ajouté à docker-compose.yml par deployer.sh quand .env.vinasign porte
+# VINASIGN_CONFIANCE_ACTIF=true. Clés dans un jeton logiciel (SoftHSM2), un seul site : démonstration, jamais production.
+services:
+  # Mesure de l'écart à UTC (NTS), sans droit de régler l'horloge de l'hôte : ni capacité, ni option qui le permette.
+  horloge:
+    image: vinasign/confiance-demonstration:${VINASIGN_VERSION:?}
+    container_name: vinasign-horloge
+    restart: unless-stopped
+    logging: { driver: json-file, options: { max-size: "10m", max-file: "3" } }
+    entrypoint: ["chronyd", "-x", "-U", "-u", "vinasign", "-d", "-f", "/opt/demonstration/chrony.conf"]
+    volumes: ["horloge-socket:/run/chrony"]
+    read_only: true
+    tmpfs: ["/tmp:uid=10001,gid=10001,mode=700"]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 48m
+    networks: [interne]
+
+  confiance:
+    image: vinasign/confiance-demonstration:${VINASIGN_VERSION:?}
+    container_name: vinasign-confiance
+    restart: unless-stopped
+    logging: { driver: json-file, options: { max-size: "10m", max-file: "3" } }
+    environment:
+      VINASIGN_CONFIANCE_BD_URL: jdbc:postgresql://vinasign-db:5432/confiance?currentSchema=confiance
+      VINASIGN_CONFIANCE_BD_UTILISATEUR: confiance
+      VINASIGN_CONFIANCE_BD_MOT_DE_PASSE: ${VINASIGN_CONFIANCE_DB_MDP:?lu dans secrets/confiance-bd.mdp par deployer.sh}
+      VINASIGN_CONFIANCE_ADRESSE_PUBLIQUE: ${VINASIGN_CONFIANCE_ADRESSE_PUBLIQUE:?}
+    volumes: ["confiance-etat:/etat", "horloge-socket:/run/chrony"]
+    read_only: true
+    tmpfs: ["/tmp:uid=10001,gid=10001,mode=700,size=128m"]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    depends_on:
+      base: { condition: service_healthy }
+      horloge: { condition: service_started }
+    healthcheck: { test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8080/sante"], interval: 10s, retries: 30, start_period: 60s }
+    mem_limit: 512m
+    # « web » : le Nginx central publie la liste de révocation et le certificat de l'autorité, rien d'autre.
+    networks: [interne, web]
+
+volumes:
+  confiance-etat:
+  horloge-socket:

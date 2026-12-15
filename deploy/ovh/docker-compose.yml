@@ -113,7 +113,8 @@ services:
       VINASIGN_STOCKAGE_CONNEXION: "DefaultEndpointsProtocol=http;AccountName=vinasign;AccountKey=${VINASIGN_AZURITE_CLE};BlobEndpoint=http://vinasign-stockage:10000/vinasign"
       VINASIGN_STOCKAGE_CREER_CONTENEUR: "true"
       VINASIGN_CONVERSION_URL: http://vinasign-conversion:3000
-      VINASIGN_HORODATAGE_URL: http://vinasign-icp:28090/tsa
+      # Autorités d'horodatage, par ordre de préférence. VinaSign Time y est inscrit par vinasign-time.sh (VS-163).
+      VINASIGN_HORODATAGE_URL: ${VINASIGN_HORODATAGE_URL:-http://vinasign-icp:28090/tsa}
       VINASIGN_CACHET_FOURNISSEUR: pkcs12
       VINASIGN_CACHET_MAGASIN: /icp-etat/cachet.p12
       VINASIGN_CACHET_MOT_DE_PASSE: ${VINASIGN_CACHET_MOT_DE_PASSE:?lu dans l'ICP par deployer.sh}
