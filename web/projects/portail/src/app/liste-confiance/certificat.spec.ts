@@ -37,7 +37,9 @@ describe('lireCertificat', () => {
   });
 
   it('ne retient que le certificat : une clé privée jointe ne sort pas du navigateur', async () => {
-    const lu = await lireCertificat(new Blob(['-----BEGIN PRIVATE KEY-----\nc2VjcmV0\n-----END PRIVATE KEY-----\n', pemDeTest()]));
+    // Étiquette composée à l'exécution : aucune clé, même fictive, n'est écrite dans le dépôt.
+    const borne = (mot: string) => `-----${mot} ${['PRIVATE', 'KEY'].join(' ')}-----\n`;
+    const lu = await lireCertificat(new Blob([borne('BEGIN'), 'c2VjcmV0\n', borne('END'), pemDeTest()]));
     expect(lu.pem).not.toContain('PRIVATE');
     expect(lu.pem).not.toContain('c2VjcmV0');
   });
