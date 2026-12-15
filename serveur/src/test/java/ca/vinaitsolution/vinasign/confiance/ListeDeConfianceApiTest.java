@@ -109,6 +109,17 @@ class ListeDeConfianceApiTest {
                 .andReturn().getResponse());
     }
 
+    /** VS-158 : la racine d'une autorité commerciale s'ajoute sous son propre motif, consigné tel quel à l'historique. */
+    @Test
+    void une_autorite_externe_a_son_propre_motif_d_ajout() throws Exception {
+        X509Certificate ac = Certificats.autorite(Certificats.paire("RSA"));
+        assertThat(motifs("ajout")).contains("autorite-externe");
+        MockHttpServletResponse ajout = ajouter(pem(ac), "autorite-externe");
+        assertThat(ajout.getStatus()).as(ajout.getContentAsString()).isEqualTo(201);
+        assertThat(corps(ajout).get("motif").asString()).isEqualTo("autorite-externe");
+        assertThat(retirer(empreinte(ac), motifs("retrait").get(0)).getStatus()).isEqualTo(200);
+    }
+
     @Test
     void un_ajout_puis_un_retrait_produisent_deux_versions_tracees_et_changent_la_reconnaissance() throws Exception {
         // Clé d'AC propre à l'essai : aucune autre ancre de la liste partagée ne la reconnaît.

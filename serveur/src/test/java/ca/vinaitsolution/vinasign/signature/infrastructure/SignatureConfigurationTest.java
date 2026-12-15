@@ -27,7 +27,8 @@ class SignatureConfigurationTest {
 
     @Test
     void le_fournisseur_key_vault_ouvre_la_cle_du_coffre_avec_sa_chaine() throws Exception {
-        var cert = Certificats.pour(Certificats.paire("RSA").getPublic());
+        var paire = Certificats.paire("RSA");
+        var cert = Certificats.pour(paire.getPublic());
         String pem = "-----BEGIN CERTIFICATE-----\n" + Base64.getMimeEncoder().encodeToString(cert.getEncoded()) + "\n-----END CERTIFICATE-----\n";
         var proprietes = org.mockito.Mockito.mock(com.azure.security.keyvault.keys.models.KeyProperties.class);
         var cle = org.mockito.Mockito.mock(com.azure.security.keyvault.keys.models.KeyVaultKey.class);
@@ -35,6 +36,14 @@ class SignatureConfigurationTest {
         org.mockito.Mockito.when(cle.getKeyType()).thenReturn(com.azure.security.keyvault.keys.models.KeyType.RSA_HSM);
         var client = org.mockito.Mockito.mock(com.azure.security.keyvault.keys.cryptography.CryptographyClient.class);
         org.mockito.Mockito.when(client.getKey()).thenReturn(cle);
+        org.mockito.Mockito.when(client.sign(org.mockito.ArgumentMatchers.any(), org.mockito.ArgumentMatchers.any())).thenAnswer(appel -> {
+            // DigestInfo SHA-256 (RFC 8017 § 9.2) devant l'empreinte : ce que RS256 fait signer au coffre.
+            java.security.Signature s = java.security.Signature.getInstance("NONEwithRSA");
+            s.initSign(paire.getPrivate());
+            s.update(java.util.HexFormat.of().parseHex("3031300d060960864801650304020105000420"));
+            s.update(appel.<byte[]>getArgument(1));
+            return new com.azure.security.keyvault.keys.cryptography.models.SignResult(s.sign(), appel.getArgument(0), "cle");
+        });
         java.util.List<String> demandees = new java.util.ArrayList<>();
         var cachet = new SignatureConfiguration(id -> {
             demandees.add(id);

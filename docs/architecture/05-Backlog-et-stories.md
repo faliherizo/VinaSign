@@ -229,6 +229,7 @@ Toute story de la piste ajoute à la définition de « terminé » :
 | VS-155 | En tant qu'auditeur, je veux un journal des opérations de confiance | Émission, révocation, cérémonie, changement de configuration : entrée chaînée (`ChaineScellee`) et ancrée par un jeton VinaSign Time ; export vérifiable ; aucune donnée personnelle | M | 5 | N |
 | VS-156 | En tant qu'officier de sécurité, je veux le double contrôle | Rôles séparés (officier de sécurité, opérateur, auditeur) avec MFA ; une opération sensible (révocation d'AC, changement de profil) exige deux personnes distinctes ; refus testé pour une seule | M | 5 | N |
 | VS-157 | En tant qu'organisation, je veux choisir mon fournisseur de confiance | Référentiel `fournisseur-confiance` (VinaSign Trust par défaut, tiers optionnels) par organisation et juridiction ; choix par configuration, jamais par condition dans le métier ; ajout d'une valeur en base visible sans redéploiement | M | 5 | N |
+| VS-158 | En tant que direction, je veux un cachet au nom de l'entreprise avant l'inscription de la racine Vina | Certificat AATL d'une autorité externe, clé non exportable dans Key Vault Premium ; certificat étranger à la clé refusé au démarrage ; contrôle avant bascule et retour arrière (VS-ADR-017) | S | 5 | N |
 
 ## VS-E16 — VinaSign Time
 

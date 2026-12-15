@@ -27,8 +27,22 @@ else
 fi
 valeur() { grep -E "^$1=" .env.vinasign | cut -d= -f2-; }
 UTILISATEUR_BASE="$(valeur VINASIGN_DB_UTILISATEUR)"
+# Cachet : autorité de démonstration (pkcs12, par défaut) ou certificat externe dans Azure Key Vault (VS-ADR-017).
+FICHIERS=(-f docker-compose.yml); CACHET_CHAINE=""; SECRET_AZURE=""
+CACHET="$(valeur VINASIGN_CACHET_FOURNISSEUR || true)"
+case "${CACHET:-pkcs12}" in
+  pkcs12) ;;
+  key-vault)
+    for f in secrets/cachet-chaine.pem secrets/azure-client-secret; do
+      [ -s "$f" ] || { echo "❌ deploy/ovh/$f absent — voir docs/exploitation/cachet-externe.md"; exit 2; }
+    done
+    FICHIERS+=(-f docker-compose.key-vault.yml)
+    CACHET_CHAINE="$(cat secrets/cachet-chaine.pem)"; SECRET_AZURE="$(cat secrets/azure-client-secret)" ;;
+  *) echo "❌ VINASIGN_CACHET_FOURNISSEUR inconnu : $CACHET (pkcs12 ou key-vault)"; exit 2 ;;
+esac
 composer() {
-  VINASIGN_VERSION="$1" VINASIGN_AZURITE_CLE="$(valeur VINASIGN_AZURITE_CLE)" docker compose -p vinasign --env-file .env.vinasign -f docker-compose.yml "${@:2}"
+  VINASIGN_VERSION="$1" VINASIGN_AZURITE_CLE="$(valeur VINASIGN_AZURITE_CLE)" VINASIGN_CACHET_CHAINE="$CACHET_CHAINE" AZURE_CLIENT_SECRET="$SECRET_AZURE" \
+    docker compose -p vinasign --env-file .env.vinasign "${FICHIERS[@]}" "${@:2}"
 }
 for image in serveur web-portail web-signataire web-confiance icp; do
   docker image inspect "vinasign/$image:$VERSION" >/dev/null 2>&1 || { echo "❌ image vinasign/$image:$VERSION absente (docker load)"; exit 2; }

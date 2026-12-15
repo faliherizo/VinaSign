@@ -39,3 +39,6 @@ web/projects/portail/public/medias/
 deploy/ovh/medias/
 # Services de confiance du poste (infra/demarrer-confiance.sh) : jeton SoftHSM2, PIN, clés et certificats de développement
 infra/confiance-locale/etat/
+# Secrets du serveur de démonstration et dossiers de travail d'une demande de certificat de cachet (VS-ADR-017)
+deploy/ovh/secrets/
+infra/cachet-externe/travail/

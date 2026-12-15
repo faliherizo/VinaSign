@@ -1,0 +1,17 @@
+# Cachet d'une autorité externe, clé dans Azure Key Vault Premium (VS-ADR-017). Ajouté par deployer.sh à docker-compose.yml
+# quand .env.vinasign porte VINASIGN_CACHET_FOURNISSEUR=key-vault ; posé et retiré par cachet-key-vault.sh, jamais à la main.
+# L'ICP de démonstration reste en service : elle publie la révocation des documents déjà scellés par elle.
+services:
+  serveur:
+    environment:
+      VINASIGN_CACHET_FOURNISSEUR: key-vault
+      VINASIGN_CACHET_CLE: ${VINASIGN_CACHET_CLE:?identifiant de la clé, version comprise}
+      VINASIGN_CACHET_CHAINE: ${VINASIGN_CACHET_CHAINE:?lue dans secrets/cachet-chaine.pem par deployer.sh}
+      VINASIGN_CACHET_MAGASIN: ""
+      VINASIGN_CACHET_MOT_DE_PASSE: ""
+      VINASIGN_HORODATAGE_URL: ${VINASIGN_HORODATAGE_URL:?autorité d'horodatage du fournisseur du certificat}
+      AZURE_TENANT_ID: ${AZURE_TENANT_ID:?}
+      AZURE_CLIENT_ID: ${AZURE_CLIENT_ID:?}
+      AZURE_CLIENT_SECRET: ${AZURE_CLIENT_SECRET:?lu dans secrets/azure-client-secret par deployer.sh}
+    # La clé de l'autorité de démonstration n'est plus utile au serveur : son volume n'est plus monté.
+    volumes: !reset []

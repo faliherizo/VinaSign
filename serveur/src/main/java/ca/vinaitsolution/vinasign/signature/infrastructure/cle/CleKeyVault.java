@@ -1,5 +1,7 @@
 package ca.vinaitsolution.vinasign.signature.infrastructure.cle;
 
+import ca.vinaitsolution.vinasign.commun.domain.Condensats;
+import ca.vinaitsolution.vinasign.commun.domain.OperationCryptographique;
 import ca.vinaitsolution.vinasign.signature.application.port.CleDeSignature;
 import ca.vinaitsolution.vinasign.signature.domain.AlgorithmeSignature;
 import com.azure.security.keyvault.keys.cryptography.CryptographyClient;
@@ -7,6 +9,9 @@ import com.azure.security.keyvault.keys.cryptography.models.SignatureAlgorithm;
 import com.azure.security.keyvault.keys.models.KeyType;
 import com.azure.security.keyvault.keys.models.KeyVaultKey;
 import java.math.BigInteger;
+import java.nio.charset.StandardCharsets;
+import java.security.PublicKey;
+import java.security.Signature;
 import java.security.cert.X509Certificate;
 import java.util.Arrays;
 import java.util.List;
@@ -14,6 +19,10 @@ import java.util.List;
 /**
  * Clé de cachet dans Azure Key Vault Premium (VS-031) : la signature se fait dans le HSM, la clé n'en sort jamais. Une
  * clé exportable est refusée au démarrage : elle contredirait la promesse faite aux organisations.
+ *
+ * <p>Une signature d'essai prouve au démarrage que le certificat est bien celui de la clé, et que l'identité de la
+ * plateforme a le droit de signer. Sans elle, un certificat renouvelé sans sa clé ne se découvrirait qu'au premier
+ * contrat scellé, par une signature que tout lecteur dirait fausse.
  */
 public class CleKeyVault implements CleDeSignature {
 
@@ -32,6 +41,25 @@ public class CleKeyVault implements CleDeSignature {
         this.crypto = crypto;
         this.chaine = List.copyOf(chaine);
         this.algorithme = algorithme(cle.getKeyType());
+        exigerConcordance();
+    }
+
+    private void exigerConcordance() {
+        byte[] essai = "VinaSign : concordance de la clé et du certificat du cachet".getBytes(StandardCharsets.UTF_8);
+        boolean concorde = OperationCryptographique.executer("Concordance de la clé et du certificat", () -> {
+            PublicKey publique = chaine.get(0).getPublicKey();
+            boolean ec = algorithme == AlgorithmeSignature.ECDSA_SHA256;
+            if (!publique.getAlgorithm().equals(ec ? "EC" : "RSA")) {
+                return false;
+            }
+            Signature verification = Signature.getInstance(ec ? "SHA256withECDSA" : "SHA256withRSA");
+            verification.initVerify(publique);
+            verification.update(essai);
+            return verification.verify(signerEmpreinte(Condensats.sha256(essai)));
+        });
+        if (!concorde) {
+            throw new IllegalStateException("Le certificat du cachet ne correspond pas à la clé du coffre.");
+        }
     }
 
     static AlgorithmeSignature algorithme(KeyType type) {

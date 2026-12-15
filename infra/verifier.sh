@@ -19,4 +19,6 @@ durcis=$(grep -c 'readOnlyRootFilesystem: true' <<< "$RENDU" || true)
 if helm template vs "$CHART" -n vinasign > /dev/null 2>&1; then
   echo "Le chart doit refuser de se rendre sans les valeurs propres à l'environnement." >&2; exit 1
 fi
+echo "== Cachet d'une autorité externe (VS-ADR-017)"
+"$ICI/cachet-externe/essais/verifier.sh"
 echo "Infrastructure conforme."
