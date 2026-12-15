@@ -26,7 +26,7 @@ services:
       VINASIGN_CONFIANCE_BD_UTILISATEUR: confiance
       VINASIGN_CONFIANCE_BD_MOT_DE_PASSE: ${VINASIGN_CONFIANCE_DB_MDP:?lu dans secrets/confiance-bd.mdp par deployer.sh}
       VINASIGN_CONFIANCE_ADRESSE_PUBLIQUE: ${VINASIGN_CONFIANCE_ADRESSE_PUBLIQUE:?}
-    volumes: ["confiance-etat:/etat", "horloge-socket:/run/chrony"]
+    volumes: ["confiance-etat:/etat", "confiance-cachet:/cachet", "horloge-socket:/run/chrony"]
     read_only: true
     tmpfs: ["/tmp:uid=10001,gid=10001,mode=700,size=128m"]
     cap_drop: [ALL]
@@ -41,4 +41,5 @@ services:
 
 volumes:
   confiance-etat:
+  confiance-cachet:
   horloge-socket:

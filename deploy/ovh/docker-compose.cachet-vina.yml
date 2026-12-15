@@ -1,0 +1,8 @@
+# Cachet émis par l'autorité Vina de démonstration (VS-ADR-019), ajouté par deployer.sh quand .env.vinasign porte
+# VINASIGN_CACHET_FOURNISSEUR=vina ; posé et retiré par cachet-vina.sh. Même format PKCS#12 que l'autorité « bac à sable »,
+# qui reste en service : elle publie la révocation des documents déjà scellés par elle.
+services:
+  serveur:
+    environment:
+      VINASIGN_CACHET_MAGASIN: /cachet/cachet.p12
+    volumes: ["confiance-cachet:/cachet:ro"]

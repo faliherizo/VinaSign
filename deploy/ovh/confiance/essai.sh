@@ -8,7 +8,7 @@
 set -euo pipefail
 IMAGE="${1:?image attendue}"
 P="vs-essai-time-$$"; B="$(mktemp -d)"
-nettoyer() { docker rm -f "$P-service" "$P-base" >/dev/null 2>&1 || true; docker volume rm "$P-etat" >/dev/null 2>&1 || true
+nettoyer() { docker rm -f "$P-service" "$P-base" >/dev/null 2>&1 || true; docker volume rm "$P-etat" "$P-cachet" >/dev/null 2>&1 || true
   docker network rm "$P" >/dev/null 2>&1 || true; rm -rf "$B"; }
 trap nettoyer EXIT
 echec() { echo "✗ $*"; docker logs --tail 30 "$P-service" 2>&1 || true; exit 1; }
@@ -28,7 +28,7 @@ docker exec "$P-base" psql -q -h 127.0.0.1 -U postgres -d confiance -c 'CREATE S
 lancer() { # <options docker…>
   docker rm -f "$P-service" >/dev/null 2>&1 || true
   docker run -d --name "$P-service" --network "$P" --read-only --cap-drop ALL --tmpfs /tmp:uid=10001,gid=10001,mode=700 \
-    -v "$P-etat:/etat" -p 127.0.0.1::8080 \
+    -v "$P-etat:/etat" -v "$P-cachet:/cachet" -p 127.0.0.1::8080 \
     -e VINASIGN_CONFIANCE_BD_URL="jdbc:postgresql://$P-base:5432/confiance?currentSchema=confiance" \
     -e VINASIGN_CONFIANCE_BD_UTILISATEUR=postgres -e VINASIGN_CONFIANCE_BD_MOT_DE_PASSE=essai \
     -e VINASIGN_CONFIANCE_ADRESSE_PUBLIQUE=http://pki.essai.test "$@" "$IMAGE" >/dev/null
@@ -53,13 +53,25 @@ echo "✓ sans horloge mesurée, aucun jeton"
 docker exec "$P-service" cat /etat/ac.pem > "$B/ac.pem"; docker exec "$P-service" cat /etat/tsa-chaine.pem > "$B/tsa.pem"
 contient "$(openssl x509 -in "$B/tsa.pem" -noout -text)" "http://pki.essai.test/crl/vinasign-time.crl" "adresse de révocation absente du certificat"
 
+docker cp -q "$P-service:/cachet/cachet.p12" "$B/cachet.p12"; docker exec "$P-service" cat /etat/ac-signatures.pem > "$B/ac-signatures.pem"
+openssl pkcs12 -in "$B/cachet.p12" -nokeys -clcerts -passin "pass:$(docker exec "$P-service" cat /etat/cachet-mot-de-passe)" 2>/dev/null \
+  | openssl x509 -out "$B/cachet.pem" || echec "magasin du cachet illisible"
+openssl verify -CAfile "$B/ac-signatures.pem" "$B/cachet.pem" >/dev/null || echec "cachet non émis par l'autorité Vina"
+detail="$(openssl x509 -in "$B/cachet.pem" -noout -text)"
+contient "$detail" "http://pki.essai.test/crl/signatures.crl" "adresse de révocation absente du cachet"
+contient "$detail" "Digital Signature, Non Repudiation" "usages du cachet"
+echo "✓ cachet émis par l'autorité Vina de démonstration"
+
 lancer "${LABORATOIRE[@]}"
 demander > /dev/null; verifier_jeton || echec "jeton invalide"
 echo "✓ jeton vérifié avec la seule autorité de démonstration"
 for _ in $(seq 30); do curl -sf -o "$B/liste" "http://127.0.0.1:$PORT/crl/vinasign-time.crl" && break; sleep 2; done
 openssl crl -inform DER -in "$B/liste" -noout -CAfile "$B/ac.pem" 2>&1 | grep -q 'verify OK' || echec "liste de révocation invalide"
-echo "✓ liste de révocation publiée et signée"
+curl -sf -o "$B/liste" "http://127.0.0.1:$PORT/crl/signatures.crl" || echec "liste de l'autorité du cachet absente"
+openssl crl -inform DER -in "$B/liste" -noout -CAfile "$B/ac-signatures.pem" 2>&1 | grep -q 'verify OK' || echec "liste du cachet invalide"
+echo "✓ listes de révocation publiées et signées"
 docker exec "$P-service" cat /etat/ac.pem | cmp -s - "$B/ac.pem" || echec "l'autorité a changé au redémarrage"
+docker cp -q "$P-service:/cachet/cachet.p12" "$B/apres.p12"; cmp -s "$B/cachet.p12" "$B/apres.p12" || echec "le cachet a changé au redémarrage"
 echo "✓ autorité conservée au redémarrage"
 
 docker exec "$P-service" rm /etat/pret; docker rm -f "$P-service" >/dev/null

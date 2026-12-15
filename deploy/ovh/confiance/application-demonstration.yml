@@ -29,7 +29,7 @@ vinasign:
       site: demonstration
     autorite:
       module-pkcs11: /etat/pkcs11-autorite.cfg
-      # Une seule autorité, en ligne : elle a émis le certificat d'horodatage et publie elle-même sa liste de révocation.
+      # Autorités en ligne : celle de l'horodatage et celle du cachet. Chacune publie elle-même sa liste de révocation.
       # La hiérarchie réelle (racine hors ligne, AC subordonnées) naît en cérémonie (VS-154).
       autorites:
         vinasign-time:
@@ -37,11 +37,20 @@ vinasign:
           certificat: /etat/ac.pem
           condensat: SHA-256
           emplacement-cle: "SoftHSM2 du VPS (démonstration, sans HSM)"
+        # Autorité du cachet de la plateforme (VS-ADR-019).
+        signatures:
+          etiquette: ac-signatures
+          certificat: /etat/ac-signatures.pem
+          condensat: SHA-256
+          emplacement-cle: "SoftHSM2 du VPS (démonstration, sans HSM)"
     crl:
       # La première liste paraît avant le premier document scellé : deployer.sh l'attend.
       verification: PT30S
       autorites:
         vinasign-time:
+          periode: PT12H
+          validite: P7D
+        signatures:
           periode: PT12H
           validite: P7D
     sondes:

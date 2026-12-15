@@ -9,9 +9,9 @@ USER root
 # authentifiée.
 RUN apk del --no-cache chrony && apk add --no-cache chrony-nts softhsm openssl \
   && rm -f /etc/chrony/chrony.conf && chronyd --version | grep -q -- '+NTS'
-# /etat : jeton, PIN et certificats (volume). /run/chrony : socket partagé avec le conteneur de l'horloge (volume) ; chronyd
+# /etat : jeton, PIN et certificats (volume). /cachet : magasin du cachet, lu par le serveur (volume). /run/chrony : socket partagé avec le conteneur de l'horloge (volume) ; chronyd
 # exige que ce dossier lui appartienne et ne soit pas ouvert à tous. Un volume neuf reprend ces droits.
-RUN install -d -o 10001 -g 10001 -m 700 /etat && install -d -o 10001 -g 10001 -m 750 /run/chrony
+RUN install -d -o 10001 -g 10001 -m 700 /etat && install -d -o 10001 -g 10001 -m 755 /cachet && install -d -o 10001 -g 10001 -m 750 /run/chrony
 COPY --chmod=755 demarrer.sh /opt/demonstration/demarrer.sh
 COPY --chmod=644 application-demonstration.yml chrony.conf /opt/demonstration/
 USER 10001:10001

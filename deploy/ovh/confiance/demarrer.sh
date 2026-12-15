@@ -2,6 +2,8 @@
 # Démarre VinaSign Time (démonstration). Au premier lancement, crée dans le volume /etat : jeton SoftHSM2, autorité de
 # démonstration, certificat d'horodatage et matériel mTLS du connecteur interne. Les clés de signature naissent dans le
 # jeton, non extractibles, et n'en sortent pas. Rien n'est écrasé : un volume à moitié créé arrête le service.
+# Crée de même, dans /cachet, le cachet électronique de la plateforme (VS-ADR-019), émis par une seconde autorité de
+# démonstration. Ajouté après coup à un volume existant, il ne touche pas à ce qui s'y trouve.
 #
 #   VINASIGN_CONFIANCE_ADRESSE_PUBLIQUE   base des adresses portées par le certificat d'horodatage (liste de révocation et
 #                                         certificat de l'autorité) : http://, sans redirection (RFC 5280 § 4.2.1.13)
@@ -78,6 +80,34 @@ if [ ! -f "$ETAT/pret" ]; then
   [ -z "$(ls -A "$ETAT")" ] || { echo "❌ /etat est incomplet : rien n'est écrasé. Examiner le volume avant de relancer."; exit 1; }
   initialiser
 fi
+# Cachet de la plateforme. Sa clé est un fichier PKCS#12 que le serveur lit par un volume : démonstration seulement, le serveur
+# refuse ce format en production.
+creer_cachet() {
+  ADRESSE="${VINASIGN_CONFIANCE_ADRESSE_PUBLIQUE:?adresse publique attendue}"
+  O="O=Vina IT Solution,C=CA"
+  generer ac-signatures "CN=Autorité Vina Signatures (démonstration),$O" 7300 \
+    -ext bc:critical=ca:true,pathlen:0 -ext ku:critical=keyCertSign,cRLSign
+  exporter ac-signatures > "$ETAT/ac-signatures.pem"
+  openssl req -new -newkey rsa:3072 -nodes -subj "/CN=demande" -keyout /tmp/cachet.key -out /tmp/cachet.csr 2>/dev/null
+  keytool -gencert -rfc -keystore NONE -storetype PKCS11 -addprovider SunPKCS11 -providerarg "$ETAT/pkcs11-autorite.cfg" \
+    -storepass:file "$ETAT/pin" -alias ac-signatures -infile /tmp/cachet.csr -validity 1095 -sigalg SHA256withECDSA \
+    -dname "CN=Vina IT Solution — cachet VinaSign (démonstration),$O" \
+    -ext bc:critical=ca:false -ext ku:critical=digitalSignature,nonRepudiation \
+    -ext "crl=uri:$ADRESSE/crl/signatures.crl" -ext "aia=caIssuers:uri:$ADRESSE/ac/signatures.cer" > /tmp/cachet.pem
+  openssl rand -hex 24 > "$ETAT/cachet-mot-de-passe"
+  openssl pkcs12 -export -name cachet -inkey /tmp/cachet.key -in /tmp/cachet.pem -certfile "$ETAT/ac-signatures.pem" \
+    -passout "file:$ETAT/cachet-mot-de-passe" -out /cachet/cachet.p12
+  # Le serveur le lit sous un autre compte ; le mot de passe, lui, reste dans /etat.
+  chmod 644 /cachet/cachet.p12
+  cp /tmp/cachet.pem "$ETAT/cachet.pem"; rm -f /tmp/cachet.key /tmp/cachet.csr /tmp/cachet.pem
+  touch "$ETAT/cachet-pret"
+  echo "✓ cachet de démonstration créé"
+}
+if [ ! -f "$ETAT/cachet-pret" ]; then
+  [ ! -f "$ETAT/ac-signatures.pem" ] || { echo "❌ cachet incomplet : rien n'est écrasé. Examiner le volume avant de relancer."; exit 1; }
+  creer_cachet
+fi
+
 VINASIGN_CONFIANCE_TSA_PIN="$(cat "$ETAT/pin")"; VINASIGN_CONFIANCE_AC_PIN="$VINASIGN_CONFIANCE_TSA_PIN"
 export VINASIGN_CONFIANCE_TSA_PIN VINASIGN_CONFIANCE_AC_PIN
 exec java -XX:MaxRAMPercentage=60 -Djava.io.tmpdir=/tmp org.springframework.boot.loader.launch.JarLauncher \

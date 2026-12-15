@@ -40,11 +40,14 @@ assert e["VINASIGN_CACHET_CHAINE"] == "-----BEGIN\nAA" and e["VINASIGN_CACHET_MO
 assert not coffre.get("volumes") and coffre["read_only"] and coffre["networks"].keys() == demo["networks"].keys()
 PY
   # VinaSign Time (VS-ADR-018) : aucun port publié, aucune capacité, horloge sans droit de régler l'hôte.
-  assemblage -f "$RACINE/deploy/ovh/docker-compose.yml" -f "$RACINE/deploy/ovh/docker-compose.confiance.yml" > "$B/time.json"
-  reussit "assemblage Docker de VinaSign Time" python3 - "$B/time.json" <<'PY'
+  assemblage -f "$RACINE/deploy/ovh/docker-compose.yml" -f "$RACINE/deploy/ovh/docker-compose.confiance.yml" \
+    -f "$RACINE/deploy/ovh/docker-compose.cachet-vina.yml" > "$B/time.json"
+  reussit "assemblage Docker de VinaSign Time et du cachet Vina" python3 - "$B/time.json" <<'PY'
 import json, sys
 s = json.load(open(sys.argv[1]))["services"]
 assert s["serveur"]["environment"]["VINASIGN_HORODATAGE_URL"] == "http://tsa"
+assert s["serveur"]["environment"]["VINASIGN_CACHET_MAGASIN"] == "/cachet/cachet.p12"
+assert [v["read_only"] for v in s["serveur"]["volumes"] if v["target"] == "/cachet"] == [True]
 for nom in ("confiance", "horloge"):
     assert s[nom]["read_only"] and s[nom]["cap_drop"] == ["ALL"] and not s[nom].get("ports") and s[nom]["mem_limit"]
 assert "-x" in s["horloge"]["entrypoint"]

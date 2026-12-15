@@ -28,18 +28,19 @@ else
 fi
 valeur() { grep -E "^$1=" .env.vinasign | cut -d= -f2-; }
 UTILISATEUR_BASE="$(valeur VINASIGN_DB_UTILISATEUR)"
-# Cachet : autorité de démonstration (pkcs12, par défaut) ou certificat externe dans Azure Key Vault (VS-ADR-017).
+# Cachet : autorité « bac à sable » (pkcs12, par défaut), autorité Vina de démonstration (vina, VS-ADR-019) ou certificat externe dans Azure Key Vault (VS-ADR-017).
 FICHIERS=(-f docker-compose.yml); CACHET_CHAINE=""; SECRET_AZURE=""
 CACHET="$(valeur VINASIGN_CACHET_FOURNISSEUR || true)"
 case "${CACHET:-pkcs12}" in
   pkcs12) ;;
+  vina) [ "$(valeur VINASIGN_CONFIANCE_ACTIF || true)" = true ] || { echo "❌ le cachet Vina exige VINASIGN_CONFIANCE_ACTIF=true"; exit 2; } ;;
   key-vault)
     for f in secrets/cachet-chaine.pem secrets/azure-client-secret; do
       [ -s "$f" ] || { echo "❌ deploy/ovh/$f absent — voir docs/exploitation/cachet-externe.md"; exit 2; }
     done
     FICHIERS+=(-f docker-compose.key-vault.yml)
     CACHET_CHAINE="$(cat secrets/cachet-chaine.pem)"; SECRET_AZURE="$(cat secrets/azure-client-secret)" ;;
-  *) echo "❌ VINASIGN_CACHET_FOURNISSEUR inconnu : $CACHET (pkcs12 ou key-vault)"; exit 2 ;;
+  *) echo "❌ VINASIGN_CACHET_FOURNISSEUR inconnu : $CACHET (pkcs12, vina ou key-vault)"; exit 2 ;;
 esac
 IMAGES=(serveur web-portail web-signataire web-confiance icp)
 CONFIANCE="$(valeur VINASIGN_CONFIANCE_ACTIF || true)"
@@ -51,6 +52,7 @@ composer() {
   local fichiers=("${FICHIERS[@]}") mdp=""
   if [ -s secrets/confiance-bd.mdp ] && avec_confiance "$1"; then
     fichiers+=(-f docker-compose.confiance.yml); mdp="$(cat secrets/confiance-bd.mdp)"
+    [ "$CACHET" != vina ] || fichiers+=(-f docker-compose.cachet-vina.yml)
   fi
   VINASIGN_CONFIANCE_DB_MDP="$mdp" VINASIGN_VERSION="$1" VINASIGN_AZURITE_CLE="$(valeur VINASIGN_AZURITE_CLE)" VINASIGN_CACHET_CHAINE="$CACHET_CHAINE" AZURE_CLIENT_SECRET="$SECRET_AZURE" \
     docker compose -p vinasign --env-file .env.vinasign "${fichiers[@]}" "${@:2}"
@@ -98,7 +100,14 @@ demarrer() {
   VINASIGN_CACHET_MOT_DE_PASSE=attente VINASIGN_JETONS_CLE_PRIVEE=attente composer "$1" up -d base stockage conversion icp courriel keycloak
   local fin=$((SECONDS + 180)); until sain vinasign-icp; do [ $SECONDS -lt $fin ] || { echo "❌ ICP non prête"; return 1; }; sleep 3; done
   if avec_confiance "$1"; then "$ICI/confiance/preparer-base.sh"; fi
-  VINASIGN_CACHET_MOT_DE_PASSE="$(docker exec vinasign-icp cat /etat/mot-de-passe.txt)" \
+  local magasin=(vinasign-icp /etat/mot-de-passe.txt)
+  if [ "$CACHET" = vina ] && avec_confiance "$1"; then
+    # Le service crée le cachet à son premier démarrage : il précède donc le serveur, encore à l'ancienne version ici.
+    VINASIGN_CACHET_MOT_DE_PASSE=attente VINASIGN_JETONS_CLE_PRIVEE=attente composer "$1" up -d horloge confiance
+    fin=$((SECONDS + 180)); until sain vinasign-confiance; do [ $SECONDS -lt $fin ] || { echo "❌ services de confiance non prêts"; return 1; }; sleep 3; done
+    magasin=(vinasign-confiance /etat/cachet-mot-de-passe)
+  fi
+  VINASIGN_CACHET_MOT_DE_PASSE="$(docker exec "${magasin[0]}" cat "${magasin[1]}")" \
   VINASIGN_JETONS_CLE_PRIVEE="$(cat secrets/jetons.pem)" composer "$1" up -d --remove-orphans
   relier_interfaces
 }
