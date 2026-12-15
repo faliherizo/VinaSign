@@ -54,6 +54,9 @@ services:
 
   # Autorité de démonstration : cachet (PKCS#12), horodatage RFC 3161, OCSP et listes de révocation. Ses clés naissent ici,
   # dans le volume icp-etat, et n'en sortent pas. Les certificats portent « bac à sable » : ce n'est pas une AC reconnue.
+  # Liste de révocation, OCSP et certificat de l'autorité sont publiés à l'adresse publique (Nginx central, /icp/, ces
+  # trois chemins seulement) : un vérificateur externe doit pouvoir contrôler la révocation d'un cachet. Le réseau « web »
+  # ne sert qu'à cette publication ; ICP_ADMIN=0 y ferme les opérations de suspension, qui ne sont pas authentifiées.
   icp:
     image: vinasign/icp:${VINASIGN_VERSION:?}
     container_name: vinasign-icp
@@ -61,11 +64,12 @@ services:
     <<: *journal
     environment:
       ICP_PORT: "28090"
-      ICP_URL_PUBLIQUE: http://vinasign-icp:28090
+      ICP_URL_PUBLIQUE: https://vinasign.vinaitsolution.com/icp
+      ICP_ADMIN: "0"
     volumes: ["../../infra/bacs-a-sable/icp:/icp:ro", "icp-etat:/etat"]
     healthcheck: { test: ["CMD", "curl", "-sf", "http://localhost:28090/sante"], interval: 5s, retries: 40 }
     mem_limit: 128m
-    networks: [interne]
+    networks: [interne, web]
 
   keycloak:
     image: quay.io/keycloak/keycloak:26.3

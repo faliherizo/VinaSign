@@ -6,6 +6,8 @@
 - GET  /ac.cer   : certificat de l'autorité (caIssuers) ;
 - POST /admin/cachet/suspendre : suspension du certificat de cachet (motif certificateHold, RFC 5280 § 5.3.1) ;
 - POST /admin/cachet/retablir  : levée de la suspension (removeFromCRL) — liste et OCSP le reflètent aussitôt.
+  Ces deux opérations ne sont pas authentifiées : ICP_ADMIN=0 les ferme (404), là où le service est joignable par
+  d'autres conteneurs que les essais (exploitation).
 Aucune réponse n'est fabriquée à la main : chaque octet sort d'OpenSSL, comme chez une autorité qui l'emploie.
 """
 import os
@@ -19,6 +21,7 @@ AC = "/etat/ac"
 # Horodatage (numéro de série), listes (numéro de liste) et registre partagent des fichiers d'état : comme dans une
 # autorité réelle, les opérations qui les lisent ou les modifient sont sérialisées.
 ETAT = threading.Lock()
+ADMIN = os.environ.get("ICP_ADMIN", "1") == "1"
 
 
 def openssl(*args, entree=None):
@@ -87,6 +90,8 @@ class Icp(BaseHTTPRequestHandler):
                             "-rkey", "/etat/ocsp/ocsp.key", "-reqin", requete, "-respout", reponse, "-ndays", "1")
                     with open(reponse, "rb") as f:
                         return self.repondre(200, "application/ocsp-response", f.read())
+            if self.path.startswith("/admin/") and not ADMIN:
+                return self.repondre(404, "text/plain", b"refus")
             if self.path == "/admin/cachet/suspendre":
                 openssl("ca", "-config", CNF, "-revoke", "/etat/cachet.pem", "-crl_reason", "certificateHold")
                 return self.repondre(200, "text/plain", b"suspendu")
