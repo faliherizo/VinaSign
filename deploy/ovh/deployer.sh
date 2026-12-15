@@ -100,6 +100,15 @@ demarrer() {
   if avec_confiance "$1"; then "$ICI/confiance/preparer-base.sh"; fi
   VINASIGN_CACHET_MOT_DE_PASSE="$(docker exec vinasign-icp cat /etat/mot-de-passe.txt)" \
   VINASIGN_JETONS_CLE_PRIVEE="$(cat secrets/jetons.pem)" composer "$1" up -d --remove-orphans
+  relier_interfaces
+}
+# Le nginx de chaque interface résout l'adresse du serveur à son démarrage seulement. Un déploiement qui ne recrée que le
+# serveur (réglage changé, même version) lui donne une autre adresse : sans ce redémarrage, les interfaces répondent 502.
+relier_interfaces() {
+  local serveur i; serveur="$(docker inspect -f '{{.State.StartedAt}}' vinasign-serveur)"
+  for i in vinasign-portail vinasign-signataire vinasign-console; do
+    if [[ "$(docker inspect -f '{{.State.StartedAt}}' "$i")" < "$serveur" ]]; then docker restart "$i" >/dev/null; fi
+  done
 }
 
 echo "▶ déploiement de VinaSign $VERSION (précédente : ${PRECEDENTE:-aucune})"
