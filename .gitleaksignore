@@ -6,3 +6,7 @@ db29647cf632569c659b2c253988451e18b35339:serveur/src/test/java/ca/vinaitsolution
 db29647cf632569c659b2c253988451e18b35339:serveur/src/test/java/ca/vinaitsolution/vinasign/acces/infrastructure/securite/SecuriteJetonsTest.java:private-key:38
 db29647cf632569c659b2c253988451e18b35339:serveur/src/test/java/ca/vinaitsolution/vinasign/session/VerificationIdentiteApiTest.java:generic-api-key:50
 db29647cf632569c659b2c253988451e18b35339:serveur/src/test/java/ca/vinaitsolution/vinasign/session/infrastructure/identite/FournisseurIdentiteTest.java:generic-api-key:18
+# Clé privée factice (« c2VjcmV0 » = « secret » en Base64) : le test vérifie qu'une clé jointe au certificat ne sort pas du navigateur.
+73caad74e27e679e20539c49e68b8e85488d744d:web/projects/portail/src/app/liste-confiance/certificat.spec.ts:private-key:40
+# Fausse clé d'un test de l'écran « Liste de confiance » : le mot « secret » en base64, pas une clé.
+73caad74e27e679e20539c49e68b8e85488d744d:web/projects/portail/src/app/liste-confiance/certificat.spec.ts:private-key:40
