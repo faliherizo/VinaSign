@@ -21,12 +21,13 @@ contient() { grep -qF -- "$2" "$1" || { echo "✗ $1 ne contient pas « $2 »"; 
 assemblage() { # fichiers compose du dépôt, environnement minimal ; rend la configuration du serveur en JSON
   env VINASIGN_VERSION=essai VINASIGN_DB_UTILISATEUR=u VINASIGN_DB_MDP=m VINASIGN_DB_MDP_APPLICATIF=m KEYCLOAK_DB_MDP=m KEYCLOAK_ADMIN=a \
     KEYCLOAK_ADMIN_MDP=m VINASIGN_AZURITE_CLE=c VINASIGN_CACHET_MOT_DE_PASSE=demo VINASIGN_JETONS_CLE_PRIVEE=j VINASIGN_CACHET_CLE=https://cle \
-    VINASIGN_CACHET_CHAINE=$'-----BEGIN\nAA' VINASIGN_HORODATAGE_URL=http://tsa AZURE_TENANT_ID=t AZURE_CLIENT_ID=i AZURE_CLIENT_SECRET=s \
+    VINASIGN_CACHET_CHAINE=$'-----BEGIN\nAA' VINASIGN_HORODATAGE_URL="${HORODATAGE-http://tsa}" VINASIGN_CONFIANCE_DB_MDP=m \
+    VINASIGN_CONFIANCE_ADRESSE_PUBLIQUE=http://pki.essai.test AZURE_TENANT_ID=t AZURE_CLIENT_ID=i AZURE_CLIENT_SECRET=s \
     docker compose --project-directory "$B/compose" "$@" config --no-env-resolution --format json
 }
 mkdir -p "$B/compose"; : > "$B/compose/.env.vinasign"
 if docker compose version > /dev/null 2>&1; then
-  assemblage -f "$RACINE/deploy/ovh/docker-compose.yml" > "$B/defaut.json"
+  HORODATAGE="" assemblage -f "$RACINE/deploy/ovh/docker-compose.yml" > "$B/defaut.json"
   assemblage -f "$RACINE/deploy/ovh/docker-compose.yml" -f "$RACINE/deploy/ovh/docker-compose.key-vault.yml" > "$B/coffre.json"
   reussit "assemblage Docker des deux cachets" python3 - "$B/defaut.json" "$B/coffre.json" <<'PY'
 import json, sys
@@ -37,6 +38,16 @@ e = coffre["environment"]
 assert e["VINASIGN_CACHET_FOURNISSEUR"] == "key-vault" and e["VINASIGN_HORODATAGE_URL"] == "http://tsa"
 assert e["VINASIGN_CACHET_CHAINE"] == "-----BEGIN\nAA" and e["VINASIGN_CACHET_MOT_DE_PASSE"] == "" == e["VINASIGN_CACHET_MAGASIN"]
 assert not coffre.get("volumes") and coffre["read_only"] and coffre["networks"].keys() == demo["networks"].keys()
+PY
+  # VinaSign Time (VS-ADR-018) : aucun port publié, aucune capacité, horloge sans droit de régler l'hôte.
+  assemblage -f "$RACINE/deploy/ovh/docker-compose.yml" -f "$RACINE/deploy/ovh/docker-compose.confiance.yml" > "$B/time.json"
+  reussit "assemblage Docker de VinaSign Time" python3 - "$B/time.json" <<'PY'
+import json, sys
+s = json.load(open(sys.argv[1]))["services"]
+assert s["serveur"]["environment"]["VINASIGN_HORODATAGE_URL"] == "http://tsa"
+for nom in ("confiance", "horloge"):
+    assert s[nom]["read_only"] and s[nom]["cap_drop"] == ["ALL"] and not s[nom].get("ports") and s[nom]["mem_limit"]
+assert "-x" in s["horloge"]["entrypoint"]
 PY
 else
   echo "- assemblage Docker non contrôlé : docker compose absent"
